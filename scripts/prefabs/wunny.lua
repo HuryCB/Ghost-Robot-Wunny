@@ -728,6 +728,16 @@ local function OnDespawn(inst, migrationdata)
 	if migrationdata ~= nil then
 		ForceDespawnShadowMinions(inst)
 	end
+
+	-- Wendy: Abigail sai junto com a jogadora (wendy.lua, OnDespawn). Isto é da saída do
+	-- jogador, não do petleash: em OnDespawnPet, dispensar qualquer servo apagava a Abigail.
+	local abigail = inst.components.ghostlybond.ghost
+	if abigail ~= nil and abigail.sg ~= nil and not abigail.inlimbo then
+		if not abigail.sg:HasStateTag("dissipate") then
+			abigail.sg:GoToState("dissipate")
+		end
+		abigail:DoTaskInTime(25 * FRAMES, abigail.Remove)
+	end
 end
 
 -- When the character is revived from human
@@ -852,10 +862,28 @@ local function onload(inst, data)
 	end
 
 	if data ~= nil then
+		local kings = require("wunny_globalfunctions")
 		if data.king ~= nil then
-			inst.king = data.king
-			TheWorld:AddTag("hasbunnyking")
-			TheWorld:PushEvent("upgradeBunnys")
+			-- O rei pode ter morrido com ela offline. Só dá pra conferir no shard onde ele
+			-- vive; nos outros (ex.: cavernas) vale o que está no save.
+			local shardid = TheShard:GetShardId()
+			local king_shard = data.king_shard or shardid
+			if king_shard ~= shardid or kings.HasLivingKing() then
+				inst.king = data.king
+				inst.king_shard = king_shard
+				TheWorld:AddTag("hasbunnyking")
+				TheWorld:PushEvent("upgradeBunnys")
+			end
+		elseif TheWorld:HasTag("hasbunnyking") and not kings.HasLivingKing() then
+			-- Tag que sobrou neste shard de um rei de outro shard que já morreu.
+			local known = false
+			for _, player in ipairs(AllPlayers) do
+				known = known or player.king ~= nil
+			end
+			if not known then
+				TheWorld:RemoveTag("hasbunnyking")
+				TheWorld:PushEvent("downgradeBunnys")
+			end
 		end
 		-- restaura o guard de "já recebi o bônus" antes de qualquer
 		-- onbunnykingcreated poder chegar de novo (ver RoyalUpgrade)
@@ -933,18 +961,6 @@ local function onload(inst, data)
 			inst.components.sanity:SetMax(data.maxSanity)
 		end
 
-		--WURT
-		if data.health_percent then
-			inst.health_percent = data.health_percent
-		end
-
-		if data.sanity_percent then
-			inst.sanity_percent = data.sanity_percent
-		end
-
-		if data.hunger_percent then
-			inst.hunger_percent = data.hunger_percent
-		end
 		-- WX-78 needs to manually save/load health, hunger, and sanity, in case their maxes
 		-- were modified by upgrade circuits, because those components only save current,
 		-- and that gets overridden by the default max values during construction.
@@ -985,6 +1001,10 @@ local function onload(inst, data)
 	-- mode. Ele mesmo ainda se adia um frame — ver o comentário grande em
 	-- wunny_bunnyform.lua. Com data == nil (OnNewSpawn) não faz nada.
 	BunnyForm.OnLoad(inst, data)
+
+	-- Alinha o bônus de +50/+50/+50 com o rei (ele pode ter morrido com ela offline).
+	-- Adiado para rodar com os máximos do save já restaurados.
+	inst:DoTaskInTime(0, inst.SyncRoyalBuff)
 end
 
 --------------------------------------------------------------------------------------
@@ -1920,16 +1940,6 @@ local common_postinit = function(inst)
 	inst:AddTag("HASHEATER")
 	inst:AddTag("upgrademoduleowner")
 
-	-- Netvars dos chips plugados (substitui player_classified.upgrademodules,
-	-- que nunca existiu de fato pro player_classified vanilla — ver 12slots.lua,
-	-- que tentava criar esses netvars mas ficou todo comentado e nem está no
-	-- PrefabFiles). Tamanho = WX78_MAXCHARGELEVEL_SKILL pra já cobrir o slot
-	-- extra da skill wx78_circuitry_slot_1.
-	inst._upgrademodules = {}
-	for i = 1, TUNING.WX78_MAXCHARGELEVEL_SKILL do
-		inst._upgrademodules[i] = net_smallbyte(inst.GUID, "wunny.upgrademodules"..i, "upgrademoduleslistdirty")
-	end
-
 	-- wx78 (Chassis/Drones): precisa existir tanto no client quanto no server pois
 	-- é isso que o wx78_classified chama (via OnEntityReplicated) do lado do
 	-- cliente quando a entidade classificada é replicada.
@@ -2068,6 +2078,7 @@ end
 local function OnSave(inst, data)
 	if inst.king then
 		data.king = true
+		data.king_shard = inst.king_shard
 	end
 	-- guarda separado do "quem é o rei atual" (inst.king): controla só se o
 	-- bônus de +50/+50/+50 já foi aplicado, pra RoyalUpgrade/RoyalDowngrade
@@ -2097,10 +2108,6 @@ local function OnSave(inst, data)
 	-- and that gets overridden by the default max values during construction.
 	-- So, if we wait to re-apply them in our OnLoad, we will have them properly
 	-- (as entity OnLoad runs after component OnLoads)
-
-	data.health_percent = inst.health_percent or inst.components.health:GetPercent()
-	data.sanity_percent = inst.sanity_percent or inst.components.sanity:GetPercent()
-	data.hunger_percent = inst.hunger_percent or inst.components.hunger:GetPercent()
 
 	data._wx78_health = inst.components.health.currenthealth
 	data._wx78_sanity = inst.components.sanity.current
@@ -2193,13 +2200,13 @@ local function OnSanityDelta(inst, data)
 		-- print(inst.nivelDaBarba)
 		-- inst.components.sanity.dapperness = -TUNING.DAPPERNESS_TINY
 
-		inst.components.combat:SetAttackPeriod(0.5)
+		BunnyForm.SetBaseAttackPeriod(inst, 0.5)
 		-- inst.components.sanity:DoDelta(-TUNING.WUNNY_SANITY)
 		inst.components.sanity:SetPercent(0)
 		-- inst.components.combat.damagemultiplier = 0.81
 		-- inst.components.combat.damagemultiplier = 0.81
 		inst.components.combat.externaldamagemultipliers:SetModifier("wunnyDamageMultiplier", 1.2)
-		inst.components.health:SetAbsorptionAmount(-0.3)
+		BunnyForm.UpdateFrailty(inst)
 
 		inst.components.beard.prize = "beardhair"
 		-- inst:AddTag("playermonster")
@@ -2245,8 +2252,8 @@ local function OnSanityDelta(inst, data)
 		-- inst.components.sanity.dapperness = 0
 		inst.components.sanity:DoDelta(TUNING.WUNNY_SANITY * BEARDLORD_SANITY_THRESOLD / 2)
 
-		inst.components.health:SetAbsorptionAmount(-0.6)
-		inst.components.combat:SetAttackPeriod(TUNING.WILSON_ATTACK_PERIOD)
+		BunnyForm.UpdateFrailty(inst)
+		BunnyForm.SetBaseAttackPeriod(inst, TUNING.WILSON_ATTACK_PERIOD)
 		-- if TheWorld:HasTag("cave") then
 		-- 	inst.components.combat.damagemultiplier = 0.4
 		-- else
@@ -2328,6 +2335,11 @@ local surfaceSanityfn = function(inst)
 end
 
 local caveDay = function(inst)
+	-- WatchWorldState dispara também quando a fase TERMINA; sem isto a fase que acaba
+	-- sobrescreve a velocidade da que começou.
+	if not TheWorld.state.iscaveday then
+		return
+	end
 	-- inst.components.locomotor.runspeed = 7.8
 	-- inst.components.locomotor.walkspeed = 7.8
 	inst.runningSpeed = 1.4
@@ -2336,6 +2348,9 @@ local caveDay = function(inst)
 end
 
 local caveDusk = function(inst)
+	if not TheWorld.state.iscavedusk then
+		return
+	end
 	-- inst.components.locomotor.runspeed = 7.5
 	-- inst.components.locomotor.walkspeed = 7.5
 	inst.runningSpeed = 1.35
@@ -2375,6 +2390,11 @@ local caveBehaviour = function(inst)
 end
 
 local surfaceDay = function(inst)
+	-- WatchWorldState dispara também quando a fase TERMINA; sem isto a fase que acaba
+	-- sobrescreve a velocidade da que começou.
+	if not TheWorld.state.isday then
+		return
+	end
 	-- inst.components.locomotor.runspeed = 7.8
 	-- inst.components.locomotor.walkspeed = 7.8
 	inst.runningSpeed = 1.4
@@ -2382,6 +2402,9 @@ local surfaceDay = function(inst)
 end
 
 local surfaceDusk = function(inst)
+	if not TheWorld.state.isdusk then
+		return
+	end
 	-- inst.components.locomotor.runspeed = 7.5
 	-- inst.components.locomotor.walkspeed = 7.5
 	inst.runningSpeed = 1.35
@@ -2389,6 +2412,9 @@ local surfaceDusk = function(inst)
 end
 
 local surfaceNight = function(inst)
+	if not TheWorld.state.isnight then
+		return
+	end
 	-- inst.components.locomotor.runspeed = 7.2
 	-- inst.components.locomotor.walkspeed = 7.2
 	inst.runningSpeed = 1.3
@@ -2607,12 +2633,15 @@ local function OnUpgradeModuleAdded(inst, moduleent)
 	local slots_for_module = moduleent.components.upgrademodule.slots
 	inst._chip_inuse = inst._chip_inuse + slots_for_module
 
-	local upgrademodule_defindexes = get_plugged_module_indexes(inst)
-
-	inst:PushEvent("upgrademodulesdirty", upgrademodule_defindexes)
-	local newmodule_index = inst.components.upgrademoduleowner:NumModules()
-	if inst._upgrademodules[newmodule_index] ~= nil then
-		inst._upgrademodules[newmodule_index]:set(moduleent._netid or 0)
+	-- Os chips plugados chegam ao cliente pelo wx78_classified, igual ao wx78.lua.
+	inst:PushEvent("upgrademodulesdirty", inst:GetModulesData())
+	if inst.wx78_classified ~= nil then
+		local moduletype = moduleent.components.upgrademodule:GetType()
+		local index = inst.components.upgrademoduleowner:GetNumModules(moduletype)
+		local netvar = inst.wx78_classified.upgrademodulebars[moduletype][index]
+		if netvar ~= nil then
+			netvar:set(moduleent._netid or 0)
+		end
 	end
 end
 
@@ -2628,12 +2657,14 @@ local function OnUpgradeModuleRemoved(inst, moduleent)
 end
 
 local function OnOneUpgradeModulePopped(inst, moduleent)
-	inst:PushEvent("upgrademodulesdirty", get_plugged_module_indexes(inst))
-	-- This is a callback of the remove, so our current NumModules should be
-	-- 1 lower than the index of the module that was just removed.
-	local top_module_index = inst.components.upgrademoduleowner:NumModules() + 1
-	if inst._upgrademodules[top_module_index] ~= nil then
-		inst._upgrademodules[top_module_index]:set(0)
+	inst:PushEvent("upgrademodulesdirty", inst:GetModulesData())
+	if inst.wx78_classified ~= nil then
+		-- Reescreve a barra toda: o chip retirado pode ser do meio, e os de cima descem.
+		local moduletype = moduleent.components.upgrademodule:GetType()
+		for i, netvar in ipairs(inst.wx78_classified.upgrademodulebars[moduletype]) do
+			local module = inst.components.upgrademoduleowner:GetModule(moduletype, i)
+			netvar:set(module ~= nil and module._netid or 0)
+		end
 	end
 end
 
@@ -2642,8 +2673,12 @@ local function OnAllUpgradeModulesRemoved(inst)
 
 	inst:PushEvent("upgrademoduleowner_popallmodules")
 
-	for i = 1, #inst._upgrademodules do
-		inst._upgrademodules[i]:set(0)
+	if inst.wx78_classified ~= nil then
+		for _, bar in pairs(inst.wx78_classified.upgrademodulebars) do
+			for _, netvar in ipairs(bar) do
+				netvar:set(0)
+			end
+		end
 	end
 end
 
@@ -2774,14 +2809,6 @@ local function OnDespawnPet(inst, pet)
 	elseif inst._OnDespawnPet ~= nil then
 		inst:_OnDespawnPet(pet)
 	end
-
-	local abigail = inst.components.ghostlybond.ghost
-	if abigail ~= nil and abigail.sg ~= nil and not abigail.inlimbo then
-		if not abigail.sg:HasStateTag("dissipate") then
-			abigail.sg:GoToState("dissipate")
-		end
-		abigail:DoTaskInTime(25 * FRAMES, abigail.Remove)
-	end
 end
 
 local function OnReroll(inst)
@@ -2846,7 +2873,8 @@ local function OnUnequip(inst, data)
 	--     inst.AnimState:ClearOverrideSymbol("beard")
 	-- end
 	if data.item and data.item.prefab == "greenamulet" then
-		inst.components.builder.ingredientmod = 0.5
+		-- o amuleto põe 1 ao sair; volta para o desconto natural da Wunny (master_postinit)
+		inst.components.builder.ingredientmod = 0.25
 	end
 end
 
@@ -2891,14 +2919,11 @@ local function UpdateStats(inst, healthAmount, hungerAmount, sanityAmount)
 	print(healthAmount)
 	print(inst.components.health.maxhealth + healthAmount)
 
-	local current_health = inst.health_percent or inst.components.health:GetPercent()
-	inst.health_percent = nil
+	local current_health = inst.components.health:GetPercent()
 
-	local current_hunger = inst.hunger_percent or inst.components.hunger:GetPercent()
-	inst.hunger_percent = nil
+	local current_hunger = inst.components.hunger:GetPercent()
 
-	local current_sanity = inst.sanity_percent or inst.components.sanity:GetPercent()
-	inst.sanity_percent = nil
+	local current_sanity = inst.components.sanity:GetPercent()
 
 	inst.components.health:SetMaxHealth(inst.components.health.maxhealth + healthAmount)
 	print("nova vida ", inst.components.health.maxhealth)
@@ -2918,7 +2943,9 @@ local function RoyalUpgrade(inst)
 	-- existe lá, mas fica sujeita a timing de load/migração entre shards).
 	-- Checando aqui, na própria função, garante que o +50/+50/+50 nunca é
 	-- aplicado duas vezes nem que timing algum consiga furar o guard.
-	if inst._has_royal_buff then
+	-- Morta/fantasma, UpdateStats não faz nada: não marcar como aplicado. SyncRoyalBuff
+	-- resolve quando ela renascer.
+	if inst._has_royal_buff or inst.components.health:IsDead() or inst:HasTag("playerghost") then
 		return
 	end
 	inst._has_royal_buff = true
@@ -2948,7 +2975,7 @@ local function RoyalUpgrade(inst)
 end
 
 local function RoyalDowngrade(inst)
-	if not inst._has_royal_buff then
+	if not inst._has_royal_buff or inst.components.health:IsDead() or inst:HasTag("playerghost") then
 		return
 	end
 	inst._has_royal_buff = false
@@ -3012,6 +3039,7 @@ local master_postinit = function(inst)
 	inst:ListenForEvent("death", Wilson_EmptyBeard)
 
 	inst.components.combat:SetAttackPeriod(TUNING.WILSON_ATTACK_PERIOD)
+	BunnyForm.UpdateFrailty(inst)
 	inst.soundsname = "willow"
 	inst:AddTag("wunny")
 
@@ -3767,6 +3795,7 @@ local master_postinit = function(inst)
 		RoyalUpgrade(wunny)
 		TheWorld:AddTag("hasbunnyking")
 		wunny.king = data.king
+		wunny.king_shard = TheShard:GetShardId()
 		TheWorld:PushEvent("upgradeBunnys")
 	end, TheWorld)
 	inst:ListenForEvent("onbunnykingdestroyed", function(inst)
@@ -3776,10 +3805,22 @@ local master_postinit = function(inst)
 		end
 
 		wunny.king = nil
+		wunny.king_shard = nil
 		RoyalDowngrade(wunny)
 		TheWorld:RemoveTag("hasbunnyking")
 		TheWorld:PushEvent("downgradeBunnys")
 	end, TheWorld)
+	inst.SyncRoyalBuff = function(inst)
+		if inst.king ~= nil then
+			RoyalUpgrade(inst)
+		else
+			RoyalDowngrade(inst)
+		end
+	end
+	-- adiado: no evento ela ainda pode contar como morta/fantasma
+	inst:ListenForEvent("ms_respawnedfromghost", function(inst)
+		inst:DoTaskInTime(0, inst.SyncRoyalBuff)
+	end)
 
 	--Wortox (soul hop / almas)
 	Wortox_ClearSoulhopCounter(inst)

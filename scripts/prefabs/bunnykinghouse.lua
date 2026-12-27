@@ -148,7 +148,9 @@ local function oninit(inst)
                 inst.components.spawner:TakeOwnership(child)
                 inst.components.spawner:GoHome(child)
                 inst.components.spawner:ReleaseChild()
-                TheWorld:AddTag("hasbunnyking")
+                if child:IsValid() then -- onvacate remove o rei se a porta der para a água
+                    TheWorld:AddTag("hasbunnyking")
+                end
             end
             return
         end

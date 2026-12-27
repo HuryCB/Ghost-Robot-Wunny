@@ -636,6 +636,32 @@ local function ClearElementImmunity(inst)
 	end
 end
 
+--Fragilidade da Wunny (dano a mais) conforme a sanidade. Usa externalabsorbmodifiers
+--porque health.absorb é cortado em 0..1 (health.lua, DoDelta): negativo lá não faz nada.
+--Dentro da forma quem manda é form.absorption, então a fragilidade fica suspensa.
+local function UpdateFrailty(inst)
+	local health = inst.components.health
+	if health == nil then
+		return
+	end
+	if inst._bunnyform_prev ~= nil then
+		health.externalabsorbmodifiers:RemoveModifier(inst, "wunny_frailty")
+	else
+		health.externalabsorbmodifiers:SetModifier(inst,
+			inst.isbeardlord and TUNING.WUNNY_ABSORB_BEARDLORD or TUNING.WUNNY_ABSORB_NORMAL,
+			"wunny_frailty")
+	end
+end
+
+--Período de ataque "de fora da forma". Na forma, só troca o valor que será restaurado.
+local function SetBaseAttackPeriod(inst, period)
+	if inst._bunnyform_prev ~= nil then
+		inst._bunnyform_prev.attackperiod = period
+	else
+		inst.components.combat:SetAttackPeriod(period)
+	end
+end
+
 local function ApplyFormEffects(inst, form)
 	local combat = inst.components.combat
 	local loco = inst.components.locomotor
@@ -670,6 +696,7 @@ local function ApplyFormEffects(inst, form)
 	if inst.components.health ~= nil and form.absorption ~= nil then
 		inst.components.health:SetAbsorptionAmount(form.absorption)
 	end
+	UpdateFrailty(inst)
 
 	--"bunnyman": faz o exército de coelhos do mod tratar a Wunny como um dos seus.
 	--"bunnyform": é por esta tag que o SGwilson remendado decide os nomes de animação.
@@ -761,6 +788,7 @@ local function ClearFormEffects(inst)
 	if inst.components.health ~= nil then
 		inst.components.health:SetAbsorptionAmount(0)
 	end
+	UpdateFrailty(inst)
 
 	--Incondicional, não sob "if form.elementimmune": ClearFormEffects não recebe a forma,
 	--e as funções são no-op quando não há nada guardado.
@@ -1705,6 +1733,8 @@ local function PatchClientStategraph(sg)
 end
 
 return {
+	UpdateFrailty = UpdateFrailty,
+	SetBaseAttackPeriod = SetBaseAttackPeriod,
 	FORMS           = FORMS,
 	FORM_ORDER      = FORM_ORDER,
 	HOUSE_TO_FORM   = HOUSE_TO_FORM,

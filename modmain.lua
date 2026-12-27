@@ -264,7 +264,7 @@ AddRecipe("hutch_fishbowl", {
         -- Ingredient("rope", 2)
         -- , Ingredient("beardhair", 2)
     },
-    RECIPETABS.MAGIC_ONE
+    RECIPETABS.MAGIC -- MAGIC_ONE é TECH, não aba: com tab nil o jogo trata como receita só de desmontagem
     , TECH.NONE, nil,
     nil,
     nil,
@@ -272,20 +272,24 @@ AddRecipe("hutch_fishbowl", {
     "wunny")
 --fim
 
-AddRecipe("armor_bramble", { Ingredient("log", 6), Ingredient("stinger", 3) }, RECIPETABS.WAR
+AddRecipe("wunny_armor_bramble", { Ingredient("log", 6), Ingredient("stinger", 3) }, RECIPETABS.WAR
     , TECH.NONE, nil,
     nil,
     nil,
     nil,
-    "wunny")
+    "wunny",
+    nil, nil, nil,
+    "armor_bramble")
 
-AddRecipe("trap_bramble", { Ingredient("log", 1), Ingredient("stinger", 1) },
+AddRecipe("wunny_trap_bramble", { Ingredient("log", 1), Ingredient("stinger", 1) },
     RECIPETABS.WAR
     , TECH.NONE, nil,
     nil,
     nil,
     nil,
-    "wunny")
+    "wunny",
+    nil, nil, nil,
+    "trap_bramble")
 
 local containers_widgetsetup_custom = containers.widgetsetup
 local MAXITEMSLOTS = containers.MAXITEMSLOTS
@@ -378,6 +382,9 @@ STRINGS.CHARACTER_SURVIVABILITY.wunny = "Grim"
 --variables
 TUNING.WUNNY_HUNGER_RATE = TUNING.WILSON_HUNGER_RATE * 0.5
 TUNING.WUNNY_SPEED = 6
+-- Fragilidade: absorção NEGATIVA = dano a mais (-0.6 = +60% de dano recebido). 0 desliga.
+TUNING.WUNNY_ABSORB_NORMAL = -0.6
+TUNING.WUNNY_ABSORB_BEARDLORD = -0.3
 TUNING.WUNNY_RUNNING_HUNGER_RATE = 1
 TUNING.BUNNYPACK_HUNGER = 1.15      --mudar para 1.1
 TUNING.BEARDLORDPACK_HUNGER = 1.175 --mudar para 1.1
@@ -952,20 +959,24 @@ AddRecipe("lucy",
     nil,
     "lucy.tex")
 
-AddRecipe("spear_wathgrithr",
+AddRecipe("wunny_spear_wathgrithr",
     { Ingredient("twigs", 2), Ingredient("flint", 2), Ingredient("goldnugget", 2) },
     RECIPETABS.SURVIVAL, TECH.NONE,
     nil,
     nil,
     nil,
     nil,
-    "wunny")
-AddRecipe("wathgrithrhat", { Ingredient("goldnugget", 2), Ingredient("rocks", 2) }, RECIPETABS.SURVIVAL, TECH.NONE,
+    "wunny",
+    nil, nil, nil,
+    "spear_wathgrithr")
+AddRecipe("wunny_wathgrithrhat", { Ingredient("goldnugget", 2), Ingredient("rocks", 2) }, RECIPETABS.SURVIVAL, TECH.NONE,
     nil,
     nil,
     nil,
     nil,
-    "wunny")
+    "wunny",
+    nil, nil, nil,
+    "wathgrithrhat")
 -- AddRecipe("batbunny",
 --     {
 --         Ingredient("manrabbit_tail", 1)
@@ -1002,7 +1013,7 @@ AddRecipe("wathgrithrhat", { Ingredient("goldnugget", 2), Ingredient("rocks", 2)
 --     "bat_bunny.tex"
 -- )
 --sweing-tape
-AddRecipe("sewing_tape",
+AddRecipe("wunny_sewing_tape",
     { Ingredient("silk", 1), Ingredient("cutgrass", 3) },
     RECIPETABS.SURVIVAL,
     TECH.NONE,
@@ -1011,9 +1022,8 @@ AddRecipe("sewing_tape",
     nil,
     nil,
     "wunny",
-    nil,
-    nil
-)
+    nil, nil, nil,
+    "sewing_tape")
 --end of sweing tape
 --catapult
 AddRecipe("wunny_catapult",
@@ -1111,53 +1121,80 @@ AddRecipe("beardlordhat",
 
 
 -- Willow
-AddRecipe("lighter", { Ingredient("rope", 1), Ingredient("goldnugget", 1), Ingredient("petals", 3) },
+AddRecipe("wunny_lighter", { Ingredient("rope", 1), Ingredient("goldnugget", 1), Ingredient("petals", 3) },
     RECIPETABS.SURVIVAL, TECH.NONE, nil,
     nil,
     nil,
     nil,
-    "wunny")
-AddRecipe("bernie_inactive", { Ingredient("beardhair", 2), Ingredient("beefalowool", 2), Ingredient("silk", 2) },
+    "wunny",
+    nil, nil, nil,
+    "lighter")
+AddRecipe("wunny_bernie_inactive", { Ingredient("beardhair", 2), Ingredient("beefalowool", 2), Ingredient("silk", 2) },
     RECIPETABS.SURVIVAL, TECH
     .NONE, nil,
     nil,
     nil,
     nil,
-    "wunny")
+    "wunny",
+    nil, nil, nil,
+    "bernie_inactive")
 
 -- Wurt
-AddRecipe("mermhouse_crafted", { Ingredient("boards", 4), Ingredient("cutreeds", 3), Ingredient("pondfish", 2) },
+AddRecipe("wunny_mermhouse_crafted", { Ingredient("boards", 4), Ingredient("cutreeds", 3), Ingredient("pondfish", 2) },
     RECIPETABS.SURVIVAL,
     TECH.SCIENCE_ONE, nil,
     nil,
     nil,
     nil,
-    "wunny")
-AddRecipe("mermthrone_construction", { Ingredient("boards", 5), Ingredient("rope", 5) },
+    "wunny",
+    nil, nil, nil,
+    "mermhouse_crafted")
+AddRecipe("wunny_mermthrone_construction", { Ingredient("boards", 5), Ingredient("rope", 5) },
     RECIPETABS.SURVIVAL, TECH.SCIENCE_ONE,
     nil,
     nil,
     nil,
     nil,
-    "wunny")
-AddRecipe("mermwatchtower", { Ingredient("boards", 5), Ingredient("tentaclespots", 1), Ingredient("spear", 2) },
+    "wunny",
+    nil, nil, nil,
+    "mermthrone_construction")
+AddRecipe("wunny_mermwatchtower", { Ingredient("boards", 5), Ingredient("tentaclespots", 1), Ingredient("spear", 2) },
     RECIPETABS.SURVIVAL,
     TECH.SCIENCE_ONE, nil,
     nil,
     nil,
     nil,
-    "wunny")
+    "wunny",
+    nil, nil, nil,
+    "mermwatchtower")
 -- AddRecipe2("wurt_turf_marsh", { Ingredient("cutreeds", 1), Ingredient("spoiled_food", 2) }, TECH.NONE,
 --     { builder_tag = "merm_builder", product = "turf_marsh", numtogive = 4 })
 
-AddRecipe("mermhat", { Ingredient("pondfish", 1), Ingredient("cutreeds", 1), Ingredient("twigs", 2) },
+AddRecipe("wunny_mermhat", { Ingredient("pondfish", 1), Ingredient("cutreeds", 1), Ingredient("twigs", 2) },
     RECIPETABS.SURVIVAL, TECH.NONE,
     nil,
     nil,
     nil,
     nil,
-    "wunny")
+    "wunny",
+    nil, nil, nil,
+    "mermhat")
 
+
+-- As receitas "wunny_*" acima têm nome próprio (e product = item vanilla) de propósito:
+-- AddRecipe com o nome vanilla SUBSTITUI a receita original e a tira do personagem dono.
+-- Aqui só escondemos a original da Wunny, que senão veria as duas (ela tem "plantkin"),
+-- e apontamos o craft automático de ingredientes para a versão dela.
+for _, name in ipairs({
+    "armor_bramble", "trap_bramble", "spear_wathgrithr", "wathgrithrhat", "sewing_tape", "lighter",
+    "bernie_inactive", "mermhouse_crafted", "mermthrone_construction", "mermwatchtower", "mermhat",
+}) do
+    local rec = GLOBAL.AllRecipes[name]
+    if rec ~= nil then
+        rec.no_builder_tag = "wunny"
+        rec.forward_ingredients = { "wunny_" .. name }
+    end
+end
 
 --rabbitamulet
 -- AddRecipe("rabbitamulet",
@@ -2000,146 +2037,50 @@ end
 -- GLOBAL.require porque wunny_bunnyform.lua roda no ambiente global (e' required
 -- por prefabs/wunny.lua), nao no ambiente do modmain.
 AddStategraphPostInit("wilson", function(sg)
-    -- local actionhandler = GLOBAL.ActionHandler(GLOBAL.ACTIONS.PICK, NewQuickAction)
-    sg.actionhandlers[GLOBAL.ACTIONS.PICK] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.PICK, function(inst, action)
-        if inst and inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER) --testando issoo
-            return "doshortaction"
+    -- Cada handler vanilla é EMBRULHADO: a Wunny ganha a ação rápida e todo o resto
+    -- (outros personagens, casos que não valem pra ela) cai no handler original. Não
+    -- copiar o corpo vanilla para cá: ele muda a cada patch do jogo.
+    local function WrapForWunny(action, hungermult, condition)
+        local original = sg.actionhandlers[action]
+        if original == nil then
+            return
         end
-
-        return (inst.components.rider ~= nil and inst.components.rider:IsRiding() and "dolongaction")
-            or (action.target ~= nil
-                and action.target.components.pickable ~= nil
-                and ((action.target.components.pickable.jostlepick and "dojostleaction") or
-                    (action.target.components.pickable.quickpick and "doshortaction") or
-                    (inst:HasTag("fastpicker") and "doshortaction") or
-                    (inst:HasTag("quagmire_fasthands") and "domediumaction") or
-                    "dolongaction"))
-            or nil
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.TAKEITEM] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.TAKEITEM, function(inst, action)
-        if inst and inst:HasTag("wunny") and action.target ~= nil and action.target.takeitem ~= nil then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return action.target ~= nil
-            and action.target.takeitem ~= nil --added for quagmire
-            and "give"
-            or "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.HARVEST] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.HARVEST, function(inst)
-        if inst and inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return inst:HasTag("quagmire_fasthands") and "domediumaction" or "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.COOK] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.COOK, function(inst, action)
-        if inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return inst:HasTag("expertchef") and "domediumaction" or "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.REPAIR] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.REPAIR, function(inst, action)
-        if inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return action.target:HasTag("repairshortaction") and "doshortaction" or "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.MANUALEXTINGUISH] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.MANUALEXTINGUISH,
-        function(inst)
-            if inst:HasTag("wunny") then
-                inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
+        sg.actionhandlers[action] = GLOBAL.ActionHandler(action, function(inst, act, ...)
+            if inst:HasTag("wunny") and (condition == nil or condition(inst, act)) then
+                inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER * hungermult)
                 return "doshortaction"
             end
-            return inst:HasTag("pyromaniac") and "domediumaction" or "dolongaction"
-        end)
-    sg.actionhandlers[GLOBAL.ACTIONS.SHAVE] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.SHAVE, function(inst, action)
-        if inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return "dolongaction"
+            return original.deststate(inst, act, ...)
+        end, original.condition)
+    end
+
+    WrapForWunny(GLOBAL.ACTIONS.PICK, 1)
+    WrapForWunny(GLOBAL.ACTIONS.TAKEITEM, 1, function(inst, act)
+        return act.target ~= nil and act.target.takeitem ~= nil
     end)
-    sg.actionhandlers[GLOBAL.ACTIONS.EAT] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.EAT,
-        function(inst, action)
-            if inst.sg:HasStateTag("busy") then
-                return
-            end
-            local obj = action.target or action.invobject
-            if obj == nil then
-                return
-            elseif obj.components.edible ~= nil then
-                if not inst.components.eater:PrefersToEat(obj) then
-                    inst:PushEvent("wonteatfood", { food = obj })
-                    return
-                end
-            elseif obj.components.soul ~= nil then
-                if inst.components.souleater == nil then
-                    inst:PushEvent("wonteatfood", { food = obj })
-                    return
-                end
-            else
-                return
-            end
+    WrapForWunny(GLOBAL.ACTIONS.HARVEST, 1)
+    WrapForWunny(GLOBAL.ACTIONS.COOK, 1)
+    WrapForWunny(GLOBAL.ACTIONS.REPAIR, 1)
+    WrapForWunny(GLOBAL.ACTIONS.MANUALEXTINGUISH, 1)
+    WrapForWunny(GLOBAL.ACTIONS.SHAVE, 1)
+    WrapForWunny(GLOBAL.ACTIONS.HEAL, 1)
+    WrapForWunny(GLOBAL.ACTIONS.FEED, 1)
+    WrapForWunny(GLOBAL.ACTIONS.BUILD, 2)
+    WrapForWunny(GLOBAL.ACTIONS.MURDER, 1)
 
-
-            if inst:HasTag("wunny") then
+    -- EAT é diferente: o vanilla decide se dá pra comer (nil = não dá); só depois disso
+    -- a Wunny troca "eat" por "quickeat". Os estados "float_*" (nadando) ficam como estão.
+    local original_eat = sg.actionhandlers[GLOBAL.ACTIONS.EAT]
+    if original_eat ~= nil then
+        sg.actionhandlers[GLOBAL.ACTIONS.EAT] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.EAT, function(inst, act, ...)
+            local state = original_eat.deststate(inst, act, ...)
+            if state ~= nil and inst:HasTag("wunny") then
                 inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-                return "quickeat"
+                return state == "eat" and "quickeat" or state
             end
-
-            if obj.components.soul ~= nil
-            then
-                return "eat"
-            end
-
-            if FOODTYPE ~= nil and FOODTYPE.MEAT ~= nil and obj.components.edible.foodtype == FOODTYPE.MEAT
-            then
-                return "eat"
-            end
-
-            return "quickeat"
-        end)
-    sg.actionhandlers[GLOBAL.ACTIONS.HEAL] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.HEAL, function(inst, action)
-        if inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.FEED] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.FEED, function(inst, action)
-        if inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-            return "doshortaction"
-        end
-        return "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.BUILD] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.BUILD, function(inst, action)
-        -- local rec = GetValidRecipe(action.recipe)
-        if inst:HasTag("wunny") then
-            inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER * 2)
-            return "doshortaction"
-        end
-        return
-        -- (rec ~= nil and rec.sg_state)
-        -- or
-            (inst:HasTag("wunny") and "doshortaction")
-            or (inst:HasTag("hungrybuilder") and "dohungrybuild")
-            or (inst:HasTag("fastbuilder") and "domediumaction")
-            or (inst:HasTag("slowbuilder") and "dolongestaction")
-            or "dolongaction"
-    end)
-    sg.actionhandlers[GLOBAL.ACTIONS.MURDER] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.MURDER,
-        function(inst)
-            if inst:HasTag("wunny") then
-                inst.components.hunger:DoDelta(TUNING.WUNNY_QUICK_ACTION_HUNGER)
-                return "doshortaction"
-            end
-            return inst:HasTag("quagmire_fasthands") and "domediumaction" or "dolongaction"
-        end)
+            return state
+        end, original_eat.condition)
+    end
     -- sg.actionhandlers[GLOBAL.ACTIONS.FERTILIZE] = GLOBAL.ActionHandler(GLOBAL.ACTIONS.FERTILIZE, function(inst, action)
     --     return (action.target ~= nil and action.target ~= inst and "doshortaction")
     --         or (action.invobject ~= nil and action.invobject:HasTag("slowfertilize") and "fertilize")

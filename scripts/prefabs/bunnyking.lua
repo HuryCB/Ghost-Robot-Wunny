@@ -81,7 +81,7 @@ local function SpawnSnake(inst)
 end
 
 local function OnDeath(inst)
-    TheWorld:PushEvent("onbunnykingdestroyed")
+    -- "onbunnykingdestroyed" sai de globalFunctions.RegisterKing
     print("morreu, tentando spawnar cobra")
     -- print(lootdropper)
     -- print(inst.components.inventory.lootdropper)--pode crashar
@@ -645,6 +645,7 @@ local function fn()
 
     ------
     inst:ListenForEvent("death", OnDeath)
+    globalFunctions.RegisterKing(inst)
 
     inst.AnimState:OverrideSymbol("swap_object", "swap_cane", "swap_cane")
 

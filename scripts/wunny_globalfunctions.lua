@@ -1,4 +1,44 @@
+-- Reis coelhos vivos NESTE shard. É a fonte da verdade: não depende de haver uma Wunny
+-- online para perceber que o rei nasceu ou morreu.
+local function HasLivingKing()
+    for king in pairs(TheWorld._wunny_bunnykings or {}) do
+        if king:IsValid() and not king.components.health:IsDead() then
+            return true
+        end
+    end
+    return false
+end
+
+local function RegisterKing(king)
+    TheWorld._wunny_bunnykings = TheWorld._wunny_bunnykings or {}
+    TheWorld._wunny_bunnykings[king] = true
+
+    local function OnGone()
+        if TheWorld == nil or not TheWorld._wunny_bunnykings[king] then
+            return
+        end
+        TheWorld._wunny_bunnykings[king] = nil
+        if not HasLivingKing() then
+            TheWorld:RemoveTag("hasbunnyking")
+            TheWorld:PushEvent("onbunnykingdestroyed")
+            TheWorld:PushEvent("downgradeBunnys")
+        end
+    end
+    king:ListenForEvent("death", OnGone)
+    king:ListenForEvent("onremove", OnGone)
+
+    king:DoTaskInTime(0, function()
+        if not king.components.health:IsDead() then
+            TheWorld:AddTag("hasbunnyking")
+            TheWorld:PushEvent("onbunnykingcreated", { king = king })
+            TheWorld:PushEvent("upgradeBunnys")
+        end
+    end)
+end
+
 return {
+    HasLivingKing = HasLivingKing,
+    RegisterKing = RegisterKing,
     RoyalUpgrade = function(inst)
         if inst.components.health:IsDead() then
             return
