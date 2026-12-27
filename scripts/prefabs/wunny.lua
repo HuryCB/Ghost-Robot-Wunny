@@ -3444,6 +3444,8 @@ local master_postinit = function(inst)
 	-- Stats
 	inst.components.health:SetMaxHealth(TUNING.WUNNY_HEALTH)
 	inst.components.hunger:SetMax(TUNING.WUNNY_HUNGER)
+	-- o "locomote" só ajusta a fome quando ela anda; sem isto, nasce com a do Wilson
+	inst.components.hunger.hungerrate = TUNING.WUNNY_HUNGER_RATE
 	inst.components.sanity:SetMax(TUNING.WUNNY_SANITY)
 
 	inst:AddComponent("periodicspawner")
