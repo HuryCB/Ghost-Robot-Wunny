@@ -2422,7 +2422,7 @@ local surfaceNight = function(inst)
 end
 
 local surfaceBehaviour = function(inst)
-	inst.components.sanity.dapperness = 0
+	inst.components.sanity.dapperness = -TUNING.DAPPERNESS_TINY -- longe da toca: cerca de -11 por dia
 	-- if not inst.isbearlord then
 	-- 	-- inst.components.combat.damagemultiplier = 0.28
 	-- 	inst.components.combat.externaldamagemultipliers:SetModifier("wunnyDamageMultiplier", 0.28)
