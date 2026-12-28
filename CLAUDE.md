@@ -140,7 +140,7 @@ line, not at load time, so they're easy to miss without in-game testing of the s
 
 ## Aparência com rei coelho
 
-`scripts/wunny_royal.lua` só cuida do visual (os bônus continuam em `wunny_globalfunctions.lua` e em `prefabs/wunny.lua`). Os builds `anim/royal_*` e `anim/wunny_royal*` saem de `tools/gen_royal_art.py`; não editar à mão. Build novo de bunnyman precisa de entrada em `VARIANTS` (script), em `ROYAL_BUILD` e em `Assets` no modmain. Durante o construtor do prefab `inst.prefab` ainda é nil: por isso o build royal é deduzido do build atual.
+`scripts/wunny_royal.lua` só cuida do visual (os bônus continuam em `wunny_globalfunctions.lua` e em `prefabs/wunny.lua`). Os builds `anim/royal_*` saem de `tools/gen_royal_art.py`; `anim/wunny.zip`, `wunny_beardlord.zip` e `wunny_royal*.zip` saem de `tools/gen_wunny_art.py`, que lê a arte original dela no commit ab34e1a. Não editar à mão. Build novo de bunnyman precisa de entrada em `VARIANTS` (script), em `ROYAL_BUILD` e em `Assets` no modmain. Durante o construtor do prefab `inst.prefab` ainda é nil: por isso o build royal é deduzido do build atual.
 
 ## Equipar bunnymen
 

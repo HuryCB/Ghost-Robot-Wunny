@@ -59,7 +59,7 @@ PrefabFiles = {
 }
 
 Assets = {
-    -- aparência com rei coelho (scripts/wunny_royal.lua, tools/gen_royal_art.py)
+    -- aparência com rei coelho (scripts/wunny_royal.lua, tools/gen_royal_art.py e gen_wunny_art.py)
     Asset("ANIM", "anim/royal_manrabbit_build.zip"),
     Asset("ANIM", "anim/royal_daymanrabbit_build.zip"),
     Asset("ANIM", "anim/royal_everythingmanrabbit_build.zip"),

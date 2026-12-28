@@ -2,10 +2,11 @@
 	APARÊNCIA COM REI COELHO, no espírito da Wurt com o rei merm.
 
 	Bunnymen: pelagem de guarda do rei (builds royal_*), um pouco maiores.
-	Wunny: orelhas maiores com argolas de ouro e coroa; transformada, usa a pelagem royal.
+	Wunny: versão de batalha dela, no mesmo estilo; transformada, usa a pelagem royal.
 
 	Só aparência: os bônus de vida e dano continuam em wunny_globalfunctions.lua (bunnymen) e
-	em prefabs/wunny.lua (Wunny), que chamam este arquivo. Artes: tools/gen_royal_art.py.
+	em prefabs/wunny.lua (Wunny), que chamam este arquivo. Artes: tools/gen_royal_art.py
+	(bunnymen) e tools/gen_wunny_art.py (Wunny).
 ]]
 
 local ROYAL_BUILD = {
@@ -81,15 +82,18 @@ local function IsWunnyRoyal(inst)
 	return inst._wunny_royal ~= nil and inst._wunny_royal:value()
 end
 
-local function RefreshWunnySymbols(inst)
-	local mode = inst.components.skinner.skintype
-	if IsWunnyRoyal(inst) and mode ~= "ghost_skin" then
-		local build = mode == "beardlord_skin" and "wunny_royal_beardlord" or "wunny_royal"
-		inst.AnimState:OverrideSymbol("hair", build, "hair")
-		inst.AnimState:OverrideSymbol("HAIR_HAT", build, "HAIR_HAT")
-	else
-		inst.AnimState:ClearOverrideSymbol("hair")
-		inst.AnimState:ClearOverrideSymbol("HAIR_HAT")
+-- Build de batalha para cada modo do skinner. Fantasma e forma de coelho ficam de fora: a
+-- forma escolhe a pelagem em wunny_bunnyform.lua.
+local BATTLE_BUILD = {
+	normal_skin = "wunny_royal",
+	beardlord_skin = "wunny_royal_beardlord",
+}
+
+-- Só o build muda: as roupas são símbolos por cima dele e continuam no lugar.
+local function ApplyBattleBuild(inst)
+	local build = IsWunnyRoyal(inst) and BATTLE_BUILD[inst.components.skinner.skintype] or nil
+	if build ~= nil and not require("wunny_bunnyform").IsInForm(inst) then
+		inst.AnimState:SetBuild(build)
 	end
 end
 
@@ -101,14 +105,14 @@ local function SetupNetvars(inst, ondirty)
 	end
 end
 
--- Servidor. Todo SetSkinMode (sanidade, forma, morte, guarda-roupa) remonta o rig, então a
--- coroa é reposta depois de cada um.
+-- Servidor. Todo SetSkinMode (sanidade, forma, morte, guarda-roupa) remonta o rig, então o
+-- build de batalha é reposto depois de cada um.
 local function InstallWunny(inst)
 	local skinner = inst.components.skinner
 	local _SetSkinMode = skinner.SetSkinMode
 	skinner.SetSkinMode = function(...)
 		_SetSkinMode(...)
-		RefreshWunnySymbols(inst)
+		ApplyBattleBuild(inst)
 	end
 end
 
@@ -118,8 +122,12 @@ local function SetWunnyRoyal(inst, royal, silent)
 	end
 	inst._wunny_royal:set(royal)
 	inst:ApplyAnimScale("wunny_royal", royal and WUNNY_SCALE or nil)
-	RefreshWunnySymbols(inst)
-	require("wunny_bunnyform").RefreshBuild(inst)
+	local BunnyForm = require("wunny_bunnyform")
+	if BunnyForm.IsInForm(inst) then
+		BunnyForm.RefreshBuild(inst)
+	elseif BATTLE_BUILD[inst.components.skinner.skintype] ~= nil then
+		inst.components.skinner:SetSkinMode(inst.components.skinner.skintype, "wilson")
+	end
 
 	if not silent then
 		Puff(inst, 1.6)
