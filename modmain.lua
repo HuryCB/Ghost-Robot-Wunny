@@ -518,6 +518,7 @@ TUNING.SNAKE_JUNGLETREE_AMOUNT_SMALL = 1     -- num of times to try and spawn a 
 TUNING.SNAKEDEN_MAX_SNAKES = 3
 -- Custom speech strings
 STRINGS.CHARACTERS.WUNNY = require "speech_wunny"
+require("wunny_speechfallback")("WUNNY")
 
 -- The character's name as appears in-game
 STRINGS.NAMES.WUNNY = "Wunny"

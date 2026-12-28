@@ -104,7 +104,10 @@ local function MakeStructure(name, def)
 	local assets = { Asset("ANIM", "anim/" .. name .. ".zip"), Asset("ANIM", "anim/" .. def.bank .. ".zip") }
 	return Prefab(name, fn, assets, def.prefabs),
 		MakePlacer(name .. "_placer", def.bank, name, def.placer, nil, nil, nil, nil, nil, nil,
-			def.hide ~= nil and function(inst) inst.AnimState:Hide(def.hide) end or nil)
+			function(inst)
+				inst.AnimState:Hide("UPGRADED") -- armaria
+				inst.AnimState:Hide("flag") -- torre: só com rei
+			end)
 end
 
 local function IsWorking(inst)
