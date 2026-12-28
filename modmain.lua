@@ -442,7 +442,7 @@ TUNING.WUNNY_BUNNYFORM_LADDER = {
     { damage = 1.50, attackrate = 1.40, speed = 1.30, absorption = 0.35, sanitydrain = 1.5,
       work = { CHOP = 4,   MINE = 2,   DIG = 1.5, HAMMER = 1.5 } },
     -- Tier 5, a ultra. NÃO é "shadow + um pouco": é o topo do braço SUSTENTÁVEL da
-    -- escada. Ela ganha da shadow em todo número bruto e não cobra sanidade, mas não
+    -- escada. Ela ganha da shadow em todo número bruto e cobra fome em vez de sanidade, mas não
     -- tem nenhuma das utilidades da shadow (blink, atravessar estrutura, imunidade a
     -- gelo/fogo). Assim a escolha entre as duas é situacional em vez de "a última é a
     -- melhor": ultra pra farmar e lutar de frente, shadow pra sobreviver e escapar.
@@ -450,7 +450,10 @@ TUNING.WUNNY_BUNNYFORM_LADDER = {
     -- attackrange é exclusivo dela e vem do NPC (ultrabunnyman.lua:738, SetRange(3+2));
     -- é a única variante do mod que estende alcance. O padrão do jogador é
     -- TUNING.DEFAULT_ATTACK_RANGE = 3 (player_common.lua:2705), então aqui é +2.
-    { damage = 1.60, attackrate = 1.50, speed = 1.35, absorption = 0.35, attackrange = 5,
+    --
+    -- hungermult é o custo dela: gasta fome 2x mais rápido enquanto está ativa. Sem isso a
+    -- ultra era melhor que as outras em tudo, por quase o mesmo preço de casa.
+    { damage = 1.60, attackrate = 1.50, speed = 1.35, absorption = 0.35, attackrange = 5, hungermult = 2,
       work = { CHOP = 5,   MINE = 2.5, DIG = 2,   HAMMER = 2 } },
 }
 
@@ -1922,7 +1925,7 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_V, function()
 end)
 
 -- Tecla B: entra/sai da forma de bunnyman SELECIONADA. Quem escolhe a forma é a casa
--- (ação "Sintonizar"), não esta tecla — com quatro formas, uma tecla que ciclasse acabaria
+-- (ação "Sintonizar") ou o seletor (Shift+B) — com cinco formas, uma tecla que ciclasse acabaria
 -- ativando a errada no meio de uma luta, que é justamente quando ela é usada.
 --
 -- Mesmo motivo do salto livre pra ser RPC e não chamada direta: num servidor dedicado o
@@ -1933,6 +1936,13 @@ AddModRPCHandler(modname, "wunny_bunnyform_toggle", function(player)
     GLOBAL.require("wunny_bunnyform").ToggleForm(player)
 end)
 
+-- Escolha feita no seletor. O servidor confere se a forma foi aprendida.
+AddModRPCHandler(modname, "wunny_bunnyform_select", function(player, index)
+    if player.prefab == "wunny" then
+        GLOBAL.require("wunny_bunnyform").SelectForm(player, index)
+    end
+end)
+
 GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_B, function()
     local player = GLOBAL.ThePlayer
     -- HasInputFocus: sem isto, escrever no chat vira coelho no meio da frase.
@@ -1940,6 +1950,14 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_B, function()
         return
     end
     if player:HasTag("wunny") then
+        if GLOBAL.TheInput:IsKeyDown(GLOBAL.KEY_SHIFT) then
+            local selector = player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.wunny_formselector or nil
+            if selector ~= nil then
+                FlashHotkey(player, "Shift+B")
+                selector:Toggle()
+            end
+            return
+        end
         FlashHotkey(player, "B")
         SendModRPCToServer(GetModRPC(modname, "wunny_bunnyform_toggle"))
     end
@@ -1970,8 +1988,15 @@ AddClassPostConstruct("widgets/controls", function(self)
     if position ~= "off" then
         local WunnyHotkeyBar = GLOBAL.require("widgets/wunny_hotkeybar")
         local left = position == "left"
-        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(left and "left" or "center"))
+        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(self.owner, left and "left" or "center"))
     end
+
+    -- Seletor de formas (Shift+B). Existe mesmo com a barra desligada.
+    local WunnyFormSelector = GLOBAL.require("widgets/wunny_formselector")
+    local on_left = position == "left"
+    self.wunny_formselector = (on_left and self.topleft_root or self.top_root):AddChild(WunnyFormSelector(self.owner, on_left, function(index)
+        SendModRPCToServer(GetModRPC(modname, "wunny_bunnyform_select"), index)
+    end))
 end)
 
 GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_H, function()

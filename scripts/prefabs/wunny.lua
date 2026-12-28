@@ -52,6 +52,7 @@ local assets = {
 	Asset("ANIM", "anim/manrabbit_attacks.zip"),
 	Asset("ANIM", "anim/manrabbit_build.zip"),
 	Asset("ANIM", "anim/manrabbit_boat_jump.zip"),
+	Asset("ANIM", "anim/wunny_manrabbit.zip"), --o bank que a forma usa: o de cima com encaixe de armadura
 	--Builds das outras quatro formas jogaveis (FORMS em wunny_bunnyform.lua). Mesmo caso
 	--do manrabbit_build acima: o bank e' compartilhado, mas o BUILD e' declarado pelo
 	--prefab da variante. Sem estes, transformar num mundo onde nenhum daybunnyman/

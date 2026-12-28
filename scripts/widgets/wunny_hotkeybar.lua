@@ -9,17 +9,22 @@
 	inventário e chat. Dá para mudar ou desligar na configuração do mod ("hotkey_bar"),
 	porque mods de barra de vida de chefe costumam usar o topo.
 
-	Só desenha: não consome clique, não lê estado do personagem e não usa rede.
+	Só desenha: não consome clique. O único estado que lê é a forma de coelho escolhida, para
+	mostrar ao lado do B.
 ]]
 
 local Widget = require "widgets/widget"
 local Image = require "widgets/image"
 local Text = require "widgets/text"
 
+local BunnyForm = require "wunny_bunnyform"
+local FORM_NAMES = require("widgets/wunny_formselector").FORM_NAMES
+
 local KEYS = {
 	{ key = "V", desc = "Salto" },
 	{ key = "R", desc = "Toca" },
-	{ key = "B", desc = "Forma" },
+	{ key = "B", desc = "Forma", shows_form = true },
+	{ key = "Shift+B", desc = "Trocar" },
 	{ key = "H", desc = "Ajuda" },
 }
 
@@ -30,45 +35,60 @@ local BAR_H = 28
 local KEY_SIZE = 20
 local PAD, GAP, KEY_GAP = 10, 16, 5
 
-local WunnyHotkeyBar = Class(Widget, function(self, align)
+local WunnyHotkeyBar = Class(Widget, function(self, owner, align)
 	Widget._ctor(self, "WunnyHotkeyBar")
 	self:SetClickable(false)
 
-	local bg = self:AddChild(Image("images/global.xml", "square.tex"))
-	bg:SetTint(0, 0, 0, .45)
+	self.owner = owner
+	self.align = align
 
-	local root = self:AddChild(Widget("keys"))
+	self.bg = self:AddChild(Image("images/global.xml", "square.tex"))
+	self.bg:SetTint(0, 0, 0, .45)
+
+	self.root = self:AddChild(Widget("keys"))
 	self.keys = {}
+	self.rows = {}
 
-	local x = PAD
 	for _, row in ipairs(KEYS) do
-		local cap = root:AddChild(Image("images/global.xml", "square.tex"))
-		cap:SetSize(KEY_SIZE, KEY_SIZE)
+		local cap = self.root:AddChild(Image("images/global.xml", "square.tex"))
 		cap:SetTint(GOLD[1], GOLD[2], GOLD[3], .9)
-		cap:SetPosition(x + KEY_SIZE * .5, 0)
+		local key = self.root:AddChild(Text(HEADERFONT, 19, row.key, { 0, 0, 0, 1 }))
+		local desc = self.root:AddChild(Text(CHATFONT, 19, row.desc, WHITE))
 
-		local key = root:AddChild(Text(HEADERFONT, 19, row.key, { 0, 0, 0, 1 }))
-		key:SetPosition(x + KEY_SIZE * .5, 0)
-		x = x + KEY_SIZE + KEY_GAP
-
-		local desc = root:AddChild(Text(CHATFONT, 19, row.desc, WHITE))
-		local w = desc:GetRegionSize()
-		desc:SetPosition(x + w * .5, 0)
-		x = x + w + GAP
-
+		table.insert(self.rows, { data = row, cap = cap, key = key, desc = desc })
 		self.keys[row.key] = cap
 	end
 
-	local width = x - GAP + PAD
-	bg:SetSize(width, BAR_H)
-	root:SetPosition(-width * .5, 0)
-
-	if align == "left" then
-		self:SetPosition(width * .5 + 12, -BAR_H * .5 - 6)
-	else
-		self:SetPosition(0, -BAR_H * .5 - 6)
-	end
+	self:Refresh()
+	self.inst:ListenForEvent("wunny_formlist", function() self:Refresh() end, owner)
 end)
+
+-- Refaz textos e posições: a largura muda com o nome da forma escolhida.
+function WunnyHotkeyBar:Refresh()
+	local form = FORM_NAMES[BunnyForm.GetChosenIndex(self.owner)]
+
+	local x = PAD
+	for _, row in ipairs(self.rows) do
+		if row.data.shows_form then
+			row.desc:SetString(form ~= nil and (row.data.desc .. ": " .. form) or row.data.desc)
+		end
+
+		local cap_w = math.max(KEY_SIZE, row.key:GetRegionSize() + 8)
+		row.cap:SetSize(cap_w, KEY_SIZE)
+		row.cap:SetPosition(x + cap_w * .5, 0)
+		row.key:SetPosition(x + cap_w * .5, 0)
+		x = x + cap_w + KEY_GAP
+
+		local w = row.desc:GetRegionSize()
+		row.desc:SetPosition(x + w * .5, 0)
+		x = x + w + GAP
+	end
+
+	local width = x - GAP + PAD
+	self.bg:SetSize(width, BAR_H)
+	self.root:SetPosition(-width * .5, 0)
+	self:SetPosition(self.align == "left" and width * .5 + 12 or 0, -BAR_H * .5 - 6)
+end
 
 -- Pisca a tecla apertada: confirma que o jogo recebeu o atalho mesmo quando a habilidade
 -- é recusada pelo servidor (em combate, montada, sem forma sintonizada...).

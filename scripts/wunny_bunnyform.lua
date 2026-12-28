@@ -95,7 +95,7 @@ local function MakeForm(build, tier, extra)
 	local t = LADDER[tier] or {}
 	local form = {
 		--visual
-		bank = "manrabbit",
+		bank = "wunny_manrabbit", --o "manrabbit" com encaixe de armadura (tools/gen_bunny_armor_anim.py)
 		build = build,
 		skinmode = "bunnyman_skin",
 		shadow = { 1.5, .75 },
@@ -130,6 +130,9 @@ local function MakeForm(build, tier, extra)
 		--Dreno de sanidade por segundo enquanto a forma está ativa (0 = nenhum).
 		--Só a shadow usa; ver o comentário em ApplyFormEffects.
 		sanitydrain = t.sanitydrain or 0,
+
+		--Multiplicador de fome enquanto a forma está ativa (nil = nenhum). Só a ultra usa.
+		hungermult = t.hungermult,
 
 		--As três utilidades da shadow. Vêm por `extra` e NÃO por comparação de tier: a
 		--escada deixou de ser monótona quando a ultra entrou como tier 5, então "tier
@@ -366,7 +369,21 @@ local function ShowPlainHead(inst)
 	inst.AnimState:Hide("HEAD_HAT_HELM")
 end
 
+--Armadura e mochila se desenham no swap_body, e o bank da forma tem esse encaixe. Mas os
+--itens pesados carregados nas costas (estátua, barco) usam o mesmo símbolo e sairiam
+--gigantes na barriga do coelho: nesse caso a camada fica escondida.
+local function RefreshBodySymbol(inst)
+	local inventory = inst.replica.inventory
+	if IsInForm(inst) and inventory ~= nil and inventory:IsHeavyLifting() then
+		inst.AnimState:Hide("swap_body")
+	else
+		inst.AnimState:Show("swap_body")
+	end
+end
+
 local function RefreshHatSymbols(inst)
+	RefreshBodySymbol(inst)
+
 	if IsInForm(inst) then
 		--Não tocamos em HAT/HAIR/HAIR_HAT: as orelhas ficarem escondidas sob o chapéu é
 		--o comportamento de mob do próprio jogo, igual aos coelhos vanilla.
@@ -749,6 +766,12 @@ local function ApplyFormEffects(inst, form)
 		end)
 	end
 
+	--Custo da ultra. burnratemodifiers e não hungerrate: a Wunny recalcula hungerrate do
+	--zero a cada evento "locomote" (ver wunny_wormwood_bloom.lua).
+	if form.hungermult ~= nil and inst.components.hunger ~= nil then
+		inst.components.hunger.burnratemodifiers:SetModifier(inst, form.hungermult, "wunny_bunnyform")
+	end
+
 	--Nada de fechar o menu de craft aqui: fechar é coisa de HUD (cliente,
 	--controls.lua:1027 owner.HUD:CloseCrafting), não de componente de servidor.
 	--Craftar simplesmente não surte efeito porque ACTIONS.BUILD está bloqueada.
@@ -799,6 +822,10 @@ local function ClearFormEffects(inst)
 	if inst._bunnyform_sanitytask ~= nil then
 		inst._bunnyform_sanitytask:Cancel()
 		inst._bunnyform_sanitytask = nil
+	end
+
+	if inst.components.hunger ~= nil then
+		inst.components.hunger.burnratemodifiers:RemoveModifier(inst, "wunny_bunnyform")
 	end
 
 	--Trabalho sem ferramenta: a Wunny fora da forma não tem "worker", então o component
@@ -885,21 +912,20 @@ end
 --------------------------------------------------------------------------------------
 -- DESBLOQUEIO E SELEÇÃO
 --
--- Regra do sistema: a CASA destrava e escolhe; a TECLA transforma.
+-- Regra do sistema: a CASA ensina (e já deixa escolhida); o SELETOR (Shift+B,
+-- widgets/wunny_formselector.lua) escolhe entre as aprendidas em qualquer lugar; a TECLA B
+-- transforma. Sintonizar de novo numa casa também escolhe.
 --
 -- Por que a casa não é uma "estação de transformação" (ter de voltar nela toda vez):
 -- a forma é ferramenta de combate, e obrigar uma viagem à base a cada uso a mataria. O
 -- precedente vanilla é o Woodie — o gate é adquirir a maldição, uma vez, e depois o
 -- castor é um toggle livre.
 --
--- Mas a casa não vira conteúdo morto depois do desbloqueio: é ela que define QUAL forma
--- a tecla ativa. Com cinco formas, uma tecla que cicla erraria o alvo em combate; assim
--- a escolha é deliberada e feita fora de perigo, e o uso continua a um toque.
+-- Uma tecla que ciclasse as cinco formas erraria o alvo em combate: por isso o seletor é
+-- uma lista e a B continua ativando uma forma só, a um toque.
 --
--- Tudo aqui é servidor: não há netvar de desbloqueio. A ação da casa é oferecida sempre
--- (o servidor decide se ela destrava ou seleciona) e a tecla passa por RPC, então o
--- cliente nunca precisa saber o estado — o que economiza dois netvars e o risco de eles
--- dessincronizarem.
+-- Quem manda é o servidor (_bunnyform_unlocked e _bunnyform_selected). O cliente só recebe
+-- uma cópia para desenhar, em dois netvars escritos por SyncFormList.
 --------------------------------------------------------------------------------------
 local function IsUnlocked(inst, formname)
 	return inst._bunnyform_unlocked ~= nil and inst._bunnyform_unlocked[formname] == true
@@ -909,6 +935,62 @@ local function Say(inst, msg)
 	if inst.components.talker ~= nil then
 		inst.components.talker:Say(msg)
 	end
+end
+
+--A forma que a tecla ativa. Cai na primeira desbloqueada se a seleção sumiu (forma
+--removida do mod numa atualização, save antigo).
+local function GetSelected(inst)
+	local sel = inst._bunnyform_selected
+	if sel ~= nil and FORMS[sel] ~= nil and IsUnlocked(inst, sel) then
+		return sel
+	end
+	for _, name in ipairs(FORM_ORDER) do
+		if IsUnlocked(inst, name) then
+			return name
+		end
+	end
+	return nil
+end
+
+--Copia o estado do servidor para os netvars que a HUD lê. Chamar sempre que o que foi
+--aprendido ou escolhido mudar.
+local function SyncFormList(inst)
+	local mask = 0
+	for i, name in ipairs(FORM_ORDER) do
+		if IsUnlocked(inst, name) then
+			mask = mask + 2 ^ (i - 1)
+		end
+	end
+	inst._bunnyform_known:set(mask)
+	inst._bunnyform_choice:set(FORM_INDEX[GetSelected(inst)] or 0)
+	--No host o evento do netvar não é garantido, então avisamos a HUD direto.
+	inst:PushEvent("wunny_formlist")
+end
+
+--Leitura para a HUD (cliente): já aprendeu a forma de índice i? Qual é a escolhida?
+local function KnowsFormIndex(inst, i)
+	return inst._bunnyform_known ~= nil
+		and math.floor(inst._bunnyform_known:value() / 2 ^ (i - 1)) % 2 == 1
+end
+
+local function GetChosenIndex(inst)
+	return inst._bunnyform_choice ~= nil and inst._bunnyform_choice:value() or 0
+end
+
+--O que o seletor chama, por RPC. O índice vem do cliente, então é validado aqui. Já
+--transformada, a escolha vale para a próxima vez: trocar de uma forma direto para outra
+--guardaria os números da primeira como se fossem os da Wunny.
+local function SelectForm(inst, index)
+	local formname = type(index) == "number" and FORM_ORDER[index] or nil
+	if formname == nil or not IsUnlocked(inst, formname) then
+		return false
+	end
+	if inst._bunnyform_selected ~= formname then
+		inst._bunnyform_selected = formname
+		SyncFormList(inst)
+	end
+	Say(inst, STRINGS.WUNNY_BUNNYFORM_SELECTED or "É essa forma que eu vou vestir.")
+	return true
 end
 
 --Ponto de entrada da ação na casa. Um único verbo para os dois casos (destravar e
@@ -941,6 +1023,7 @@ local function AttuneAtHouse(inst, house)
 	if not IsUnlocked(inst, formname) then
 		inst._bunnyform_unlocked[formname] = true
 		inst._bunnyform_selected = formname
+		SyncFormList(inst)
 		Say(inst, STRINGS.WUNNY_BUNNYFORM_UNLOCKED or "Agora eu sei virar isso!")
 		return true
 	end
@@ -950,24 +1033,7 @@ local function AttuneAtHouse(inst, house)
 		return false
 	end
 
-	inst._bunnyform_selected = formname
-	Say(inst, STRINGS.WUNNY_BUNNYFORM_SELECTED or "É essa forma que eu vou vestir.")
-	return true
-end
-
---A forma que a tecla ativa. Cai na primeira desbloqueada se a seleção sumiu (forma
---removida do mod numa atualização, save antigo).
-local function GetSelected(inst)
-	local sel = inst._bunnyform_selected
-	if sel ~= nil and FORMS[sel] ~= nil and IsUnlocked(inst, sel) then
-		return sel
-	end
-	for _, name in ipairs(FORM_ORDER) do
-		if IsUnlocked(inst, name) then
-			return name
-		end
-	end
-	return nil
+	return SelectForm(inst, FORM_INDEX[formname])
 end
 
 local function Revert(inst)
@@ -1119,6 +1185,7 @@ local function OnLoad(inst, data)
 		if sel ~= nil and inst._bunnyform_unlocked[sel] then
 			inst._bunnyform_selected = sel
 		end
+		SyncFormList(inst)
 	end
 
 	local formname = data ~= nil and data.bunnyform or nil
@@ -1142,12 +1209,21 @@ local function SetupNetvars(inst)
 	inst._bunnyform = net_tinybyte(inst.GUID, "wunny._bunnyform", "bunnyformdirty")
 	inst:ListenForEvent("bunnyformdirty", OnBunnyFormDirty)
 
+	--Só para a HUD: máscara das formas aprendidas (bit = índice em FORM_ORDER) e a escolhida.
+	inst._bunnyform_known = net_byte(inst.GUID, "wunny._bunnyform_known", "wunny_formlistdirty")
+	inst._bunnyform_choice = net_tinybyte(inst.GUID, "wunny._bunnyform_choice", "wunny_formlistdirty")
+	if not TheWorld.ismastersim then
+		inst:ListenForEvent("wunny_formlistdirty", function(i) i:PushEvent("wunny_formlist") end)
+	end
+
 	--Equipar um chapéu JÁ estando na forma refaz o Hide("HEAD") do hats.lua, então
 	--reaplicamos depois. Fora da forma não mexemos: o hats.lua já deixou certo, e chamar
 	--onequipfn de novo aqui seria trabalho à toa.
 	local function OnEquipChanged(i)
 		if IsInForm(i) then
 			RefreshHatSymbols(i)
+		else
+			RefreshBodySymbol(i)
 		end
 	end
 	inst:ListenForEvent("equip", OnEquipChanged)
@@ -1742,6 +1818,9 @@ return {
 	ToggleForm      = ToggleForm,
 	IsUnlocked      = IsUnlocked,
 	GetSelected     = GetSelected,
+	SelectForm      = SelectForm,
+	KnowsFormIndex  = KnowsFormIndex,
+	GetChosenIndex  = GetChosenIndex,
 	SetupNetvars    = SetupNetvars,
 	SetupServer     = SetupServer,
 	PatchStategraph = PatchStategraph,
