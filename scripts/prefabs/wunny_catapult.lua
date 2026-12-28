@@ -3,6 +3,7 @@ require("prefabutil")
 local assets =
 {
     Asset("ANIM", "anim/winona_catapult.zip"),
+    Asset("ANIM", "anim/wunny_catapult.zip"),
     Asset("ANIM", "anim/winona_catapult_placement.zip"),
     Asset("ANIM", "anim/winona_battery_placement.zip"),
 }
@@ -531,12 +532,12 @@ local function fn()
     inst:AddTag("crazy")
 
     inst.AnimState:SetBank("winona_catapult")
-    inst.AnimState:SetBuild("winona_catapult")
+    inst.AnimState:SetBuild("wunny_catapult")
     inst.AnimState:PlayAnimation("idle_off")
     --This will remove mouseover as well (rather than just :Hide("wire"))
     inst.AnimState:OverrideSymbol("wire", "winona_catapult", "dummy")
 
-    inst.MiniMapEntity:SetIcon("winona_catapult.png")
+    inst.MiniMapEntity:SetIcon("wunny_catapult.tex")
 
     --Dedicated server does not need deployhelper
     if not TheNet:IsDedicated() then
@@ -659,8 +660,8 @@ local function fn()
     -- inst.components.inventoryitem.canbepickedup = true
     -- inst.components.inventoryitem.canbepickedupalive = true
     inst.components.inventoryitem:SetSinks(true)
-    inst.components.inventoryitem.imagename = "winona_catapult"
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/winona_catapult.xml"
+    inst.components.inventoryitem.imagename = "wunny_catapult"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
     inst.components.health.canmurder = false
     -- MakeFeedableSmallLivestock(inst, TUNING.RABBIT_PERISH_TIME, nil, nil)
 
@@ -687,7 +688,7 @@ local function CreatePlacerCatapult()
     inst.Transform:SetTwoFaced()
 
     inst.AnimState:SetBank("winona_catapult")
-    inst.AnimState:SetBuild("winona_catapult")
+    inst.AnimState:SetBuild("wunny_catapult")
     inst.AnimState:PlayAnimation("idle_placer")
     inst.AnimState:SetLightOverride(1)
 
@@ -714,4 +715,4 @@ end
 --------------------------------------------------------------------------
 
 return Prefab("wunny_catapult", fn, assets, prefabs),
-    MakePlacer("winona_catapult_placer", "winona_catapult_placement", "winona_catapult_placement", "idle", true, nil, nil, nil, nil, nil, placer_postinit_fn)
+    MakePlacer("wunny_catapult_placer", "winona_catapult_placement", "winona_catapult_placement", "idle", true, nil, nil, nil, nil, nil, placer_postinit_fn)

@@ -2,7 +2,8 @@ require "prefabutil"
 
 local assets =
 {
-    Asset("ANIM", "anim/ice_box.zip"),
+    Asset("ANIM", "anim/ice_box.zip"), -- animações
+    Asset("ANIM", "anim/wunny_icebox.zip"),
     Asset("ANIM", "anim/ui_chest_3x3.zip"),
 }
 
@@ -52,14 +53,14 @@ local function fn()
     inst.entity:AddMiniMapEntity()
     inst.entity:AddNetwork()
 
-    inst.MiniMapEntity:SetIcon("icebox.png")
+    inst.MiniMapEntity:SetIcon("wunny_icebox.tex")
 
     inst:AddTag("fridge")
     -- inst:AddTag("saltbox")
     inst:AddTag("structure")
 
     inst.AnimState:SetBank("icebox")
-    inst.AnimState:SetBuild("ice_box")
+    inst.AnimState:SetBuild("wunny_icebox")
     inst.AnimState:PlayAnimation("closed")
 
     inst.SoundEmitter:PlaySound("dontstarve/common/ice_box_LP", "idlesound")
@@ -103,4 +104,4 @@ local function fn()
 end
 
 return Prefab("wunnyicebox", fn, assets, prefabs),
-    MakePlacer("icebox_placer", "icebox", "ice_box", "closed")
+    MakePlacer("wunnyicebox_placer", "icebox", "wunny_icebox", "closed")

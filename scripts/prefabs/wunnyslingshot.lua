@@ -1,7 +1,7 @@
 local assets =
 {
-    Asset("ANIM", "anim/slingshot.zip"),
-    Asset("ANIM", "anim/swap_slingshot.zip"),
+    Asset("ANIM", "anim/wunny_slingshot.zip"),
+    Asset("ANIM", "anim/swap_wunny_slingshot.zip"),
 
     Asset("IMAGE", "images/inventoryimages/slingshot.tex"),
     Asset("ATLAS", "images/inventoryimages/slingshot.xml"),
@@ -20,7 +20,7 @@ local function OnEquip(inst, owner)
         owner:PushEvent("equipskinneditem", inst:GetSkinName())
         owner.AnimState:OverrideItemSkinSymbol("swap_object", skin_build, "swap_slingshot", inst.GUID, "swap_slingshot")
     else
-        owner.AnimState:OverrideSymbol("swap_object", "swap_slingshot", "swap_slingshot")
+        owner.AnimState:OverrideSymbol("swap_object", "swap_wunny_slingshot", "swap_slingshot")
     end
     owner.AnimState:Show("ARM_carry")
     owner.AnimState:Hide("ARM_normal")
@@ -81,7 +81,7 @@ local function OnAmmoUnloaded(inst, data)
     end
 end
 
-local floater_swap_data = { sym_build = "swap_slingshot" }
+local floater_swap_data = { sym_build = "swap_wunny_slingshot", sym_name = "swap_slingshot" }
 
 local function fn()
     local inst = CreateEntity()
@@ -93,8 +93,8 @@ local function fn()
 
     MakeInventoryPhysics(inst)
 
-    inst.AnimState:SetBank("slingshot")
-    inst.AnimState:SetBuild("slingshot")
+    inst.AnimState:SetBank("wunny_slingshot")
+    inst.AnimState:SetBuild("wunny_slingshot")
     inst.AnimState:PlayAnimation("idle")
 
     inst:AddTag("rangedweapon")
@@ -145,8 +145,8 @@ local function fn()
     MakeSmallPropagator(inst)
     MakeHauntableLaunch(inst)
 
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/slingshot.xml"
-    inst.components.inventoryitem.imagename = "slingshot"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
+    inst.components.inventoryitem.imagename = "wunny_slingshot"
 
     -- if not TheWorld.ismastersim then
     --     inst.OnEntityReplicated = function(inst) inst.replicas.container:WidgetSetup("slingshot") end

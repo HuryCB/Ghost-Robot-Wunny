@@ -968,8 +968,8 @@ AddRecipe("wunnyslingshot",
     nil,
     "wunny",
     -- "images/inventoryimages/slingshot.xml",
-    nil,
-    "slingshot.tex"
+    "images/wunny_bunnykit.xml",
+    "wunny_slingshot.tex"
 )
 
 
@@ -1070,8 +1070,8 @@ AddRecipe("wunny_catapult",
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/winona_catapult.xml",
-    "winona_catapult.tex")
+    "images/wunny_bunnykit.xml",
+    "wunny_catapult.tex")
 --end catapult
 --wunny_battery_low
 AddRecipe("wunny_battery_low",
@@ -1086,7 +1086,7 @@ AddRecipe("wunny_battery_low",
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/wunny_battery_low.xml",
+    "images/wunny_bunnykit.xml",
     "wunny_battery_low.tex")
 --end wunny_battery_low
 --wunny_battery_high
@@ -1102,7 +1102,7 @@ AddRecipe("wunny_battery_high",
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/wunny_battery_high.xml",
+    "images/wunny_bunnykit.xml",
     "wunny_battery_high.tex")
 --end wunny_battery_high
 --wunny_spotlight
@@ -1118,7 +1118,7 @@ AddRecipe("wunny_spotlight",
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/wunny_spotlight.xml",
+    "images/wunny_bunnykit.xml",
     "wunny_spotlight.tex")
 --end wunny_spotlight
 
@@ -1294,7 +1294,7 @@ AddRecipe2("madscience_lab_perkWunny",                          -- name
 AddRecipe2("wunnyicebox",
     { Ingredient("goldnugget", 4), Ingredient("gears", 2), Ingredient("cutstone", 2), Ingredient("bluegem", 2) },
     TECH.SCIENCE_TWO,
-    { placer = "icebox_placer", min_spacing = 1.5, image = "icebox.tex" })
+    { placer = "wunnyicebox_placer", min_spacing = 1.5, atlas = "images/wunny_bunnykit.xml", image = "wunny_icebox.tex" })
 
 
 AddRecipe2("madscience_lab_perkWunny",                          -- name
@@ -1341,7 +1341,8 @@ AddRecipe2("wunnypickcane", {
         product = "wunnypickcane",
         builder_tag = "wunny",
         nounlock = false,
-        image = "cane.tex"
+        atlas = "images/wunny_bunnykit.xml",
+        image = "wunnypickcane.tex"
     },
     { "CHARACTER" }
 -- { "REWARD", } -- filters )
@@ -1356,7 +1357,8 @@ AddRecipe2("wunnyaxecane", {
         product = "wunnyaxecane",
         builder_tag = "wunny",
         nounlock = false,
-        image = "cane.tex"
+        atlas = "images/wunny_bunnykit.xml",
+        image = "wunnyaxecane.tex"
     },
     { "CHARACTER" }
 -- { "REWARD", } -- filters )
@@ -1371,7 +1373,8 @@ AddRecipe2("wunnypickaxecane", {
         product = "wunnypickaxecane",
         builder_tag = "wunny",
         nounlock = false,
-        image = "cane.tex"
+        atlas = "images/wunny_bunnykit.xml",
+        image = "wunnypickaxecane.tex"
     },
     { "CHARACTER" }
 -- { "REWARD", } -- filters )
@@ -1386,7 +1389,8 @@ AddRecipe2("wunnypicklucycane", {
         product = "wunnypickaxecane",
         builder_tag = "wunny",
         nounlock = false,
-        image = "cane.tex"
+        atlas = "images/wunny_bunnykit.xml",
+        image = "wunnypickaxecane.tex"
     },
     { "CHARACTER" }
 -- { "REWARD", } -- filters )

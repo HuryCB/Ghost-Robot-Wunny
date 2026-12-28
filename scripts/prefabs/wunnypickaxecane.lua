@@ -2,6 +2,7 @@ local assets =
 {
     Asset("ANIM", "anim/cane.zip"),
     Asset("ANIM", "anim/swap_cane.zip"),
+    Asset("ANIM", "anim/swap_wunnypickaxecane.zip"),
 }
 
 local function onequip(inst, owner)
@@ -10,7 +11,7 @@ local function onequip(inst, owner)
         owner:PushEvent("equipskinneditem", inst:GetSkinName())
         owner.AnimState:OverrideItemSkinSymbol("swap_object", skin_build, "swap_cane", inst.GUID, "swap_cane")
     else
-        owner.AnimState:OverrideSymbol("swap_object", "swap_cane", "swap_cane")
+        owner.AnimState:OverrideSymbol("swap_object", "swap_wunnypickaxecane", "swap_cane")
     end
 
     owner.AnimState:Show("ARM_carry")
@@ -38,7 +39,7 @@ local function fn()
     MakeInventoryPhysics(inst)
 
     inst.AnimState:SetBank("cane")
-    inst.AnimState:SetBuild("swap_cane")
+    inst.AnimState:SetBuild("swap_wunnypickaxecane")
     inst.AnimState:PlayAnimation("idle")
 
     --weapon (from weapon component) added to pristine state for optimization
@@ -52,7 +53,7 @@ local function fn()
     inst.components.tool:SetAction(ACTIONS.CHOP, TUNING.MULTITOOL_AXE_PICKAXE_EFFICIENCY * 20)
     inst.components.tool:SetAction(ACTIONS.MINE, TUNING.MULTITOOL_AXE_PICKAXE_EFFICIENCY * 20)
 
-    local swap_data = {sym_build = "swap_cane"}
+    local swap_data = { sym_build = "swap_wunnypickaxecane", sym_name = "swap_cane" }
     MakeInventoryFloatable(inst, "med", 0.05, {0.85, 0.45, 0.85}, true, 1, swap_data)
 
     inst.entity:SetPristine()
@@ -68,7 +69,8 @@ local function fn()
 
     inst:AddComponent("inventoryitem")
     -- inst.components.inventoryitem.atlasname = "cane.xml"
-    inst.components.inventoryitem.imagename = "cane"
+    inst.components.inventoryitem.imagename = "wunnypickaxecane"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
 
     inst:AddComponent("equippable")
 

@@ -216,12 +216,21 @@ ICONS = {
     "wunny_carrotshrine": ("yotr_rabbitshrine", "idle", ()),
     "wunny_bunnygarden": ("merm_toolshed", "idle", ("UPGRADED",)),
     "wunny_carrotbomb": ("mosquitobomb", "idle", ("shadow",)),
+    "wunny_icebox": ("ice_box", "closed", ("shadow",)),
+    "wunny_slingshot": (os.path.join(ROOT, "anim", "wunny_slingshot"), "idle", ()),
+    "wunnypickcane": ("cane", "idle", (), "swap_wunnypickcane"),
+    "wunnyaxecane": ("cane", "idle", (), "swap_wunnyaxecane"),
+    "wunnypickaxecane": ("cane", "idle", (), "swap_wunnypickaxecane"),
+    "wunny_catapult": ("winona_catapult", "idle_off", ("shadow", "wire")),
+    "wunny_battery_low": ("winona_battery_low", "idle_charge", ("shadow",)),
+    "wunny_battery_high": ("winona_battery_high", "idle_empty", ("shadow",)),
+    "wunny_spotlight": ("winona_spotlight", "idle", ("shadow", "wire")),
 }
 
 
-def draw(name, source, anim, hidden):
+def draw(name, source, anim, hidden, build=None):
     """Primeiro quadro da animação com o build novo."""
-    b = Build(name, os.path.join(ROOT, "anim"))
+    b = Build(build or name, os.path.join(ROOT, "anim"))
     symbols = dict(b.symbols)
     hidden = {smallhash(h) for h in hidden}
     frame = next(a for a in parse(os.path.join(DST, source + ".zip"))[1] if a[0] == anim)[4][0]
@@ -245,7 +254,8 @@ def icons():
     width = 2 ** math.ceil(math.log2(len(ICONS) * k))
     sheet = Image.new("RGBA", (width, k))
     for i, (name, args) in enumerate(ICONS.items()):
-        img = fit(draw(name, *args), k - 4, k - 4)
+        img = draw(name, *args)
+        img = fit(img, k - 4, k - 4)
         sheet.alpha_composite(img, (i * k + (k - img.width) // 2, (k - img.height) // 2))
     os.makedirs(os.path.join(ROOT, "images"), exist_ok=True)
     rgb, alpha = np.asarray(sheet)[..., :3].astype(float), np.asarray(sheet)[..., 3:].astype(float)
@@ -259,5 +269,7 @@ def icons():
 if __name__ == "__main__":
     import gen_bunny_structures_art as houses  # torre, armaria, comedouro e horta
     houses.tower(), houses.armory(), houses.feeder(), houses.garden()
+    import gen_bunny_copies_art as copies  # geladeira, estilingue, bengalas e máquinas
+    copies.everything()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

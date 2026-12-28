@@ -171,3 +171,7 @@ Ordem dos nós na árvore de cada coelho, de cima para baixo: toca, ordens, enfe
 Tudo em `scripts/wunny_burrowdash.lua` (tempos em `SETTINGS`, dois estados do SGwilson só no servidor) e `prefabs/wunny_burrowdash_fx.lua`. O monte com orelhas e os torrões têm animação própria, gerada por `tools/gen_burrow_art.py`. Para ver em câmera lenta, desacelere servidor e cliente juntos, senão a animação do cliente termina antes.
 
 A tropa cava junto por `scripts/wunny_burrowarmy.lua`: só mergulha quem está livre (`CanDive`), e embaixo ninguém arranja briga. Não existe "rede de tocas" para a tropa de propósito: o componente `follower` do jogo já traz os seguidores (medido: a 170 unidades, 0,1 s para reaparecer perto e 2 a 3 s para encostar).
+
+## Itens que copiavam a arte de outros
+
+Geladeira, estilingue, bengalas e máquinas da Winona têm builds próprios, gerados por `tools/gen_bunny_copies_art.py` (animações do jogo, desenho novo). Zip, bank e placer precisam de nome próprio: com o nome do jogo eles substituem o original para todo mundo. As receitas com `product` de outro personagem (lança da Wigfrid, Bernie, casas dos merms...) entregam o item original, com a arte original.

@@ -2,6 +2,7 @@ local assets =
 {
     Asset("ANIM", "anim/cane.zip"),
     Asset("ANIM", "anim/swap_cane.zip"),
+    Asset("ANIM", "anim/swap_wunnypickaxecane.zip"),
 }
 
 
@@ -126,7 +127,7 @@ local function onequip(inst, owner)
         owner.AnimState:OverrideItemSkinSymbol("lantern_overlay", skin_build, "lantern_overlay", inst.GUID,
         "swap_lantern")
     else
-        owner.AnimState:OverrideSymbol("swap_object", "swap_cane", "swap_cane")
+        owner.AnimState:OverrideSymbol("swap_object", "swap_wunnypickaxecane", "swap_cane")
         owner.AnimState:OverrideSymbol("lantern_overlay", "swap_lantern", "lantern_overlay")
     end
 
@@ -237,7 +238,7 @@ local function fn()
     MakeInventoryPhysics(inst)
 
     inst.AnimState:SetBank("cane")
-    inst.AnimState:SetBuild("swap_cane")
+    inst.AnimState:SetBuild("swap_wunnypickaxecane")
     inst.AnimState:PlayAnimation("idle")
 
 
@@ -252,7 +253,7 @@ local function fn()
     inst.components.tool:SetAction(ACTIONS.CHOP, TUNING.MULTITOOL_AXE_PICKAXE_EFFICIENCY)
     inst.components.tool:SetAction(ACTIONS.MINE, TUNING.MULTITOOL_AXE_PICKAXE_EFFICIENCY)
 
-    local swap_data = { sym_build = "swap_cane" }
+    local swap_data = { sym_build = "swap_wunnypickaxecane", sym_name = "swap_cane" }
     MakeInventoryFloatable(inst, "med", 0.05, { 0.85, 0.45, 0.85 }, true, 1, swap_data)
 
     inst.entity:SetPristine()
@@ -270,7 +271,8 @@ local function fn()
     inst.components.inventoryitem:SetOnDroppedFn(ondropped)
     inst.components.inventoryitem:SetOnPutInInventoryFn(turnoff)
     -- inst.components.inventoryitem.atlasname = "cane.xml"
-    inst.components.inventoryitem.imagename = "cane"
+    inst.components.inventoryitem.imagename = "wunnypickaxecane"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
 
     inst:AddComponent("equippable")
 

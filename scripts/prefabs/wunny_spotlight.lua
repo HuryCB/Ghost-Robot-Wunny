@@ -3,6 +3,7 @@ require("prefabutil")
 local assets =
 {
     Asset("ANIM", "anim/winona_spotlight.zip"),
+    Asset("ANIM", "anim/wunny_spotlight.zip"),
     Asset("ANIM", "anim/winona_spotlight_placement.zip"),
     Asset("ANIM", "anim/winona_battery_placement.zip"),
 }
@@ -764,7 +765,7 @@ local function fn()
     inst:AddTag("structure")
 
     inst.AnimState:SetBank("winona_spotlight")
-    inst.AnimState:SetBuild("winona_spotlight")
+    inst.AnimState:SetBuild("wunny_spotlight")
     inst.AnimState:PlayAnimation("idle", true)
     inst.AnimState:Hide("light")
     inst.AnimState:Hide("light_tilt1")
@@ -777,7 +778,7 @@ local function fn()
     --This will remove mouseover as well (rather than just :Hide("wire"))
     inst.AnimState:OverrideSymbol("wire", "winona_spotlight", "dummy")
 
-    inst.MiniMapEntity:SetIcon("winona_spotlight.png")
+    inst.MiniMapEntity:SetIcon("wunny_spotlight.tex")
 
     inst._lightinst = CreateLight()
     inst._lightinst.entity:SetParent(inst.entity)
@@ -859,7 +860,7 @@ local function fn()
     inst.components.inventoryitem.canbepickedup = true
     inst.components.inventoryitem.nobounce = true
     inst.components.inventoryitem.imagename = "wunny_spotlight"
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/wunny_spotlight.xml"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
     inst:ListenForEvent("onpickup", OnPickup)
     inst:ListenForEvent("ondropped", OnDropped)
     -- inst.components.health.canmurder = false
@@ -890,7 +891,7 @@ local function headfn()
     inst.Transform:SetEightFaced()
 
     inst.AnimState:SetBank("winona_spotlight")
-    inst.AnimState:SetBuild("winona_spotlight")
+    inst.AnimState:SetBuild("wunny_spotlight")
     inst.AnimState:PlayAnimation("idle", true)
     inst.AnimState:Hide("leg")
     inst.AnimState:Hide("ground_shadow")
@@ -934,7 +935,7 @@ local function CreatePlacerSpotlight()
     inst.Transform:SetTwoFaced()
 
     inst.AnimState:SetBank("winona_spotlight")
-    inst.AnimState:SetBuild("winona_spotlight")
+    inst.AnimState:SetBuild("wunny_spotlight")
     inst.AnimState:PlayAnimation("idle_placer")
     inst.AnimState:SetLightOverride(1)
 
@@ -960,5 +961,5 @@ end
 
 return Prefab("wunny_spotlight", fn, assets, prefabs),
     Prefab("wunny_spotlight_head", headfn, assets_head),
-    MakePlacer("winona_spotlight_placer", "winona_spotlight_placement", "winona_spotlight_placement", "idle", true, nil,
+    MakePlacer("wunny_spotlight_placer", "winona_spotlight_placement", "winona_spotlight_placement", "idle", true, nil,
         nil, nil, nil, nil, placer_postinit_fn)

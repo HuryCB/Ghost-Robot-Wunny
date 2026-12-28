@@ -3,6 +3,7 @@ require("prefabutil")
 local assets =
 {
     Asset("ANIM", "anim/winona_battery_high.zip"),
+    Asset("ANIM", "anim/wunny_battery_high.zip"),
     Asset("ANIM", "anim/winona_battery_placement.zip"),
     Asset("ANIM", "anim/gems.zip"),
 }
@@ -366,8 +367,8 @@ local function OnFuelEmpty(inst)
     BroadcastCircuitChanged(inst)
     StopBattery(inst)
     StopSoundLoop(inst)
-    inst.AnimState:OverrideSymbol("m2", "winona_battery_high", "m1")
-    inst.AnimState:OverrideSymbol("plug", "winona_battery_high", "plug_off")
+    inst.AnimState:OverrideSymbol("m2", "wunny_battery_high", "m1")
+    inst.AnimState:OverrideSymbol("plug", "wunny_battery_high", "plug_off")
     if inst.AnimState:IsCurrentAnimation("idle_charge") then
         inst.AnimState:PlayAnimation("idle_empty")
         StopIdleChargeSounds(inst)
@@ -379,7 +380,7 @@ local function OnFuelEmpty(inst)
 end
 
 local function OnFuelSectionChange(new, old, inst)
-    inst.AnimState:OverrideSymbol("m2", "winona_battery_high", "m" .. tostring(math.clamp(new + 1, 1, 7)))
+    inst.AnimState:OverrideSymbol("m2", "wunny_battery_high", "m" .. tostring(math.clamp(new + 1, 1, 7)))
     inst.AnimState:ClearOverrideSymbol("plug")
     UpdateSoundLoop(inst, new)
     if new > 0 then
@@ -697,12 +698,12 @@ local function fn()
     inst:AddTag("trader")
 
     inst.AnimState:SetBank("winona_battery_high")
-    inst.AnimState:SetBuild("winona_battery_high")
+    inst.AnimState:SetBuild("wunny_battery_high")
     inst.AnimState:PlayAnimation("idle_empty")
-    inst.AnimState:OverrideSymbol("m2", "winona_battery_high", "m1")
-    inst.AnimState:OverrideSymbol("plug", "winona_battery_high", "plug_off")
+    inst.AnimState:OverrideSymbol("m2", "wunny_battery_high", "m1")
+    inst.AnimState:OverrideSymbol("plug", "wunny_battery_high", "plug_off")
 
-    inst.MiniMapEntity:SetIcon("winona_battery_high.png")
+    inst.MiniMapEntity:SetIcon("wunny_battery_high.tex")
 
     --Dedicated server does not need deployhelper
     if not TheNet:IsDedicated() then
@@ -805,7 +806,7 @@ local function fn()
     inst.components.inventoryitem.nobounce = true
     inst.components.inventoryitem:SetSinks(true)
     inst.components.inventoryitem.imagename = "wunny_battery_high"
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/wunny_battery_high.xml"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
     inst:ListenForEvent("onpickup", OnPickup)
     inst:ListenForEvent("ondropped", OnDropped)
 
@@ -831,7 +832,7 @@ local function placer_postinit_fn(inst)
     placer2:AddTag("placer")
 
     placer2.AnimState:SetBank("winona_battery_high")
-    placer2.AnimState:SetBuild("winona_battery_high")
+    placer2.AnimState:SetBuild("wunny_battery_high")
     placer2.AnimState:PlayAnimation("idle_placer")
     placer2.AnimState:SetLightOverride(1)
 
@@ -873,6 +874,6 @@ end
 --------------------------------------------------------------------------
 
 return Prefab("wunny_battery_high", fn, assets, prefabs),
-    MakePlacer("winona_battery_high_placer", "winona_battery_placement", "winona_battery_placement", "idle", true, nil,
+    MakePlacer("wunny_battery_high_placer", "winona_battery_placement", "winona_battery_placement", "idle", true, nil,
         nil, nil, nil, nil, placer_postinit_fn),
     Prefab("wunny_battery_high_shatterfx", fxfn, assets_fx)
