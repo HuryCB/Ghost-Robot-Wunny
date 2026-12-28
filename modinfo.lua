@@ -59,10 +59,20 @@ configuration_options = {
 	{
 		name = "bunnies_spare_players", -- vale para o mundo todo
 		label = "Coelhos poupam jogadores",
-		hover = "Em mundo sem PvP, os coelhos da Wunny nunca atacam jogadores.",
+		hover = "Em mundo sem PvP, os coelhos da Wunny não atacam jogadores, e só a Wunny pode mirar neles.",
 		options = {
 			{ description = "Sempre", data = true, hover = "Nem se um jogador bater neles." },
-			{ description = "Até apanhar", data = false, hover = "Revidam se um jogador bater neles." },
+			{ description = "Até apanhar", data = false, hover = "Todos podem mirar neles, e eles revidam." },
+		},
+		default = true,
+	},
+	{
+		name = "calm_bunnies", -- vale para o mundo todo
+		label = "Movimento dos coelhos",
+		hover = "Quanto os coelhos passeiam quando não têm nada para fazer.",
+		options = {
+			{ description = "Calmos", data = true, hover = "Ficam quase sempre parados." },
+			{ description = "Agitados", data = false, hover = "Como no jogo original." },
 		},
 		default = true,
 	},

@@ -11,6 +11,8 @@
 	3. Sem PvP, coelho da Wunny nunca ataca jogador, nem para revidar. O bunnyman comum do
 	   jogo só entra nessa regra enquanto segue uma Wunny. Com a opção do mod desligada
 	   (spare_players = false), ele só não procura briga: se um jogador bater nele, revida.
+	4. A trégua da regra 3 vale para os dois lados: quem não é Wunny nem vê "Atacar" nesses
+	   coelhos (nem com Ctrl). A Wunny só vê segurando Ctrl. Roda também no cliente.
 
 	Fora disso nada muda: aranha selvagem, sem Webber no mundo, segue inimiga, e a rainha
 	aranha é sempre inimiga. Com PvP ligado, só vale a regra 1 entre seguidores do mesmo dono.
@@ -33,7 +35,8 @@ local SPIDERS = {
 local IS_BUNNY = table.invert(BUNNIES)
 
 local function GetPlayerLeader(ent)
-	local leader = ent.components.follower ~= nil and ent.components.follower:GetLeader() or nil
+	local follower = ent.components.follower or ent.replica.follower -- no cliente só há a réplica
+	local leader = follower ~= nil and follower:GetLeader() or nil
 	if leader ~= nil and leader.components.inventoryitem ~= nil then
 		leader = leader.components.inventoryitem:GetGrandOwner()
 	end
@@ -75,14 +78,39 @@ end
 
 local SETTINGS = { spare_players = true }
 
-local function IsSparedPlayer(bunny, target)
-	if not (target.isplayer and SETTINGS.spare_players) or TheNet:GetPVPEnabled() then
+-- Coelhos do mod são sempre da Wunny; o bunnyman comum, só enquanto segue uma.
+local function BelongsToWunny(ent)
+	if not IS_BUNNY[ent.prefab] then
 		return false
-	elseif bunny.prefab ~= "bunnyman" then
+	elseif ent.prefab ~= "bunnyman" then
 		return true
 	end
-	local leader = GetPlayerLeader(bunny)
-	return leader ~= nil and leader:HasTag("wunny")
+	local leader = GetPlayerLeader(ent)
+	return leader ~= nil and leader.prefab == "wunny"
+end
+
+local function IsSparedPlayer(bunny, target)
+	return target.isplayer and SETTINGS.spare_players and not TheNet:GetPVPEnabled() and BelongsToWunny(bunny)
+end
+
+-- Toda oferta de "Atacar" (mouse, Ctrl, tecla F, controle) consulta CanBeAttacked do alvo.
+local function InstallTruce(CombatReplica)
+	local _CanBeAttacked = CombatReplica.CanBeAttacked
+	CombatReplica.CanBeAttacked = function(self, attacker, ...)
+		if attacker ~= nil and attacker.prefab ~= "wunny" and IsSparedPlayer(self.inst, attacker) then
+			return false
+		end
+		return _CanBeAttacked(self, attacker, ...)
+	end
+end
+
+-- Para a própria Wunny: com arma na mão, só oferece "Atacar" segurando Ctrl.
+local function InstallForceAttackOnly(wunny)
+	local _TargetForceAttackOnly = wunny.TargetForceAttackOnly
+	wunny.TargetForceAttackOnly = function(inst, target, ...)
+		return IsSparedPlayer(target, inst)
+			or (_TargetForceAttackOnly ~= nil and _TargetForceAttackOnly(inst, target, ...))
+	end
 end
 
 local function IsFriend(inst, target)
@@ -149,6 +177,9 @@ return {
 	BUNNIES = BUNNIES,
 	SPIDERS = SPIDERS,
 	SETTINGS = SETTINGS,
+	BelongsToWunny = BelongsToWunny,
+	InstallTruce = InstallTruce,
+	InstallForceAttackOnly = InstallForceAttackOnly,
 	Install = Install,
 	IsFriendlySpider = IsFriendlySpider,
 }

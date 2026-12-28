@@ -1865,6 +1865,17 @@ do
             end)
         end
     end
+    -- Nos dois lados: é o cliente que mostra a opção "Atacar".
+    BunnyAlly.InstallTruce(GLOBAL.require("components/combat_replica"))
+    AddPrefabPostInit("wunny", BunnyAlly.InstallForceAttackOnly)
+end
+
+-- Coelhos param de andar à toa (números em wunny_calmbunnies.lua).
+if GetModConfigData("calm_bunnies") ~= false then
+    local CalmBunnies = GLOBAL.require("wunny_calmbunnies")
+    for _, name in ipairs(CalmBunnies.BRAINS) do
+        AddBrainPostInit(name, CalmBunnies.Install)
+    end
 end
 
 -- Relógio de cura da Wanda: o vanilla chama oldager:StopDamageOverTime() sem checar, e só a
