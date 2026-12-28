@@ -91,6 +91,8 @@
 --------------------------------------------------------------------------------------
 local LADDER = TUNING.WUNNY_BUNNYFORM_LADDER or {}
 
+local Royal = require("wunny_royal")
+
 local function MakeForm(build, tier, extra)
 	local t = LADDER[tier] or {}
 	local form = {
@@ -484,14 +486,23 @@ local function ApplyVisual(inst)
 		inst.components.skinner:HideAllClothing(inst.AnimState)
 	end
 	inst.AnimState:SetBank(form.bank)
+	--com rei coelho vivo, a pelagem é a de guarda do rei
+	local build = Royal.IsWunnyRoyal(inst) and Royal.ROYAL_BUILD[form.build] or form.build
 	if inst.components.skinner ~= nil then
-		inst.components.skinner:SetSkinMode(form.skinmode, form.build)
+		inst.components.skinner:SetSkinMode(form.skinmode, build)
 	else
 		--cliente sem skinner replicado ainda: pelo menos o build certo
-		inst.AnimState:SetBuild(form.build)
+		inst.AnimState:SetBuild(build)
 	end
 	inst.DynamicShadow:SetSize(unpack(form.shadow))
 	RefreshHatSymbols(inst)
+end
+
+--O rei nasceu ou morreu: na forma, a pelagem muda.
+local function RefreshBuild(inst)
+	if IsInForm(inst) then
+		ApplyVisual(inst)
+	end
 end
 
 local function OnBunnyFormDirty(inst)
@@ -1208,6 +1219,7 @@ end
 local function SetupNetvars(inst)
 	inst._bunnyform = net_tinybyte(inst.GUID, "wunny._bunnyform", "bunnyformdirty")
 	inst:ListenForEvent("bunnyformdirty", OnBunnyFormDirty)
+	Royal.SetupNetvars(inst, RefreshBuild)
 
 	--Só para a HUD: máscara das formas aprendidas (bit = índice em FORM_ORDER) e a escolhida.
 	inst._bunnyform_known = net_byte(inst.GUID, "wunny._bunnyform_known", "wunny_formlistdirty")
@@ -1822,6 +1834,7 @@ return {
 	KnowsFormIndex  = KnowsFormIndex,
 	GetChosenIndex  = GetChosenIndex,
 	SetupNetvars    = SetupNetvars,
+	RefreshBuild    = RefreshBuild,
 	SetupServer     = SetupServer,
 	PatchStategraph = PatchStategraph,
 	PatchClientStategraph = PatchClientStategraph,

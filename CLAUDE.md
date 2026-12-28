@@ -137,3 +137,11 @@ assets.
 lines, action failure strings, etc.), required by every vanilla and modded action/item Wunny can interact
 with. Missing keys here surface as nil-string errors at the point the game tries to display that specific
 line, not at load time, so they're easy to miss without in-game testing of the specific action.
+
+## Aparência com rei coelho
+
+`scripts/wunny_royal.lua` só cuida do visual (os bônus continuam em `wunny_globalfunctions.lua` e em `prefabs/wunny.lua`). Os builds `anim/royal_*` e `anim/wunny_royal*` saem de `tools/gen_royal_art.py`; não editar à mão. Build novo de bunnyman precisa de entrada em `VARIANTS` (script), em `ROYAL_BUILD` e em `Assets` no modmain. Durante o construtor do prefab `inst.prefab` ainda é nil: por isso o build royal é deduzido do build atual.
+
+## Equipar bunnymen
+
+`scripts/wunny_outfit.lua` (servidor) + `widgets/wunny_outfitpanel.lua` (cliente). A ação `WUNNY_OUTFIT` usa o único slot de coletor `("SCENE", "trader")` do mod: ação nova sobre `trader` entra nele. Todo item vestido passa por `Outfit.Wear`, que devolve o antigo a quem deu.

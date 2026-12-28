@@ -2951,6 +2951,7 @@ local function RoyalUpgrade(inst)
 	end
 	inst._has_royal_buff = true
 	UpdateStats(inst, 50, 50, 50)
+	require("wunny_royal").SetWunnyRoyal(inst, true)
 
 	-- if inst == nil or inst.components == nil or inst.components.health == nil or inst.components.health:IsDead() or inst:HasTag("playerghost")
 	-- then
@@ -2981,6 +2982,7 @@ local function RoyalDowngrade(inst)
 	end
 	inst._has_royal_buff = false
 	UpdateStats(inst, -50, -50, -50)
+	require("wunny_royal").SetWunnyRoyal(inst, false)
 end
 
 local master_postinit = function(inst)
@@ -3819,7 +3821,10 @@ local master_postinit = function(inst)
 		else
 			RoyalDowngrade(inst)
 		end
+		-- carregou já com o bônus: só falta a aparência
+		require("wunny_royal").SetWunnyRoyal(inst, inst._has_royal_buff == true, true)
 	end
+	require("wunny_royal").InstallWunny(inst)
 	-- adiado: no evento ela ainda pode contar como morta/fantasma
 	inst:ListenForEvent("ms_respawnedfromghost", function(inst)
 		inst:DoTaskInTime(0, inst.SyncRoyalBuff)

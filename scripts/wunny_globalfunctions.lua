@@ -62,7 +62,7 @@ return {
 
         inst.components.combat.externaldamagemultipliers:SetModifier("royalUpgrade", 1.4)
         inst:AddTag("hasKing")
-        -- inst.Transform:SetScale(1.05, 1.05, 1.05)
+        require("wunny_royal").SetBunnyRoyal(inst, true)
     end,
     RoyalDowngrade = function(inst)
         if inst.components.health:IsDead() then
@@ -84,7 +84,7 @@ return {
 
         inst.components.combat.externaldamagemultipliers:SetModifier("royalUpgrade", 1)
         inst.components.combat.externaldamagemultipliers:RemoveModifier("royalUpgrade")
-        -- inst.Transform:SetScale(1.05, 1.05, 1.05)
+        require("wunny_royal").SetBunnyRoyal(inst, false)
     end,
     OnPickup = function(inst)
 

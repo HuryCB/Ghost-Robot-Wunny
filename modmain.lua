@@ -59,6 +59,16 @@ PrefabFiles = {
 }
 
 Assets = {
+    -- aparência com rei coelho (scripts/wunny_royal.lua, tools/gen_royal_art.py)
+    Asset("ANIM", "anim/royal_manrabbit_build.zip"),
+    Asset("ANIM", "anim/royal_daymanrabbit_build.zip"),
+    Asset("ANIM", "anim/royal_everythingmanrabbit_build.zip"),
+    Asset("ANIM", "anim/royal_shadowmanrabbit_build.zip"),
+    Asset("ANIM", "anim/royal_ultramanrabbit_build.zip"),
+    Asset("ANIM", "anim/wunny_royal.zip"),
+    Asset("ANIM", "anim/wunny_royal_beardlord.zip"),
+    Asset("ANIM", "anim/smoke_puff_small.zip"),
+
     Asset( "IMAGE", "images/map_icons/cinnabunnfarm.tex" ),
 	Asset( "ATLAS", "images/map_icons/cinnabunnfarm.xml" ),
 
@@ -706,6 +716,24 @@ AddAction(bunnyform_attune)
 -- pra manter em sincronia. Com um verbo só, o servidor decide o significado.
 --
 -- A coleta em si fica no coletor único de "workable" lá em cima, junto com o salto.
+
+-- Equipar um coelho: abre o painel de chapéu, armadura e mão (scripts/wunny_outfit.lua).
+-- "instant" para não ter de andar até ele, que está sempre em movimento; a distância é
+-- conferida em CanOutfit, nos dois lados.
+local outfit_action = GLOBAL.Action({ rmb = true, instant = true, priority = 3 })
+outfit_action.id = "WUNNY_OUTFIT"
+outfit_action.str = "Equipar"
+outfit_action.fn = function(act)
+    return act.doer ~= nil and act.target ~= nil and act.doer.prefab == "wunny"
+        and GLOBAL.require("wunny_outfit").Toggle(act.doer, act.target)
+end
+AddAction(outfit_action)
+
+AddComponentAction("SCENE", "trader", function(inst, doer, actions, right)
+    if right and GLOBAL.require("wunny_outfit").CanOutfit(doer, inst) then
+        table.insert(actions, GLOBAL.ACTIONS.WUNNY_OUTFIT)
+    end
+end)
 
 GLOBAL.ACTIONS.WUNNY_BUNNYFORM_ATTUNE.fn = function(act)
     local doer, target = act.doer, act.target
@@ -1943,6 +1971,28 @@ AddModRPCHandler(modname, "wunny_bunnyform_select", function(player, index)
     end
 end)
 
+-- Painel de equipamento dos coelhos: cliques para o servidor, estado para o cliente.
+do
+    local Outfit = GLOBAL.require("wunny_outfit")
+    for name, fn in pairs({ slot = Outfit.ClickSlot, command = Outfit.Command, close = Outfit.Close }) do
+        AddModRPCHandler(modname, "wunny_outfit_" .. name, function(player, index)
+            if player.prefab == "wunny" then
+                fn(player, index)
+            end
+        end)
+    end
+    AddClientModRPCHandler(modname, "wunny_outfit_state", function(state)
+        local player = GLOBAL.ThePlayer
+        local panel = player ~= nil and player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.wunny_outfitpanel or nil
+        if panel ~= nil then
+            panel:SetState(state ~= "" and GLOBAL.json.decode(state) or nil)
+        end
+    end)
+    Outfit.SetSender(function(player, state)
+        SendModRPCToClient(GetClientModRPC(modname, "wunny_outfit_state"), player.userid, state)
+    end)
+end
+
 GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_B, function()
     local player = GLOBAL.ThePlayer
     -- HasInputFocus: sem isto, escrever no chat vira coelho no meio da frase.
@@ -1997,6 +2047,12 @@ AddClassPostConstruct("widgets/controls", function(self)
     self.wunny_formselector = (on_left and self.topleft_root or self.top_root):AddChild(WunnyFormSelector(self.owner, on_left, function(index)
         SendModRPCToServer(GetModRPC(modname, "wunny_bunnyform_select"), index)
     end))
+
+    local WunnyOutfitPanel = GLOBAL.require("widgets/wunny_outfitpanel")
+    self.wunny_outfitpanel = self.bottom_root:AddChild(WunnyOutfitPanel(self.owner,
+        function(index) SendModRPCToServer(GetModRPC(modname, "wunny_outfit_slot"), index) end,
+        function(index) SendModRPCToServer(GetModRPC(modname, "wunny_outfit_command"), index) end,
+        function() SendModRPCToServer(GetModRPC(modname, "wunny_outfit_close")) end))
 end)
 
 GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_H, function()

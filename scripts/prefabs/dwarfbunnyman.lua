@@ -107,7 +107,7 @@ local function OnTimerDone(inst, data)
             DoShadowFx(inst, false)
         end
         inst:RemoveEventCallback("timerdone", OnTimerDone)
-        inst.AnimState:SetBuild("manrabbit_build")
+        inst.AnimState:SetBuild(require("wunny_royal").GetBunnyBuild(inst, "manrabbit_build"))
         if inst.clearbeardlordtask == nil then
             inst.beardlord = nil
         end
@@ -217,44 +217,9 @@ local function OnGetItemFromPlayer(inst, giver, item)
         end
     end
 
-    --I wear hats
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HEAD then
-        local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
-        if current ~= nil then
-            inst.components.inventory:DropItem(current)
-        end
-        inst.components.inventory:Equip(item)
-        inst.AnimState:Show("hat")
-    end
-    --I wear weapons
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
-        local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        if current ~= nil then
-            inst.components.inventory:DropItem(current)
-        end
-        inst.components.inventory:Equip(item)
-        -- inst.AnimState:Show("hat")
-    end
-
-    --I wear armors
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.BODY then
-        local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY)
-        if current ~= nil then
-            inst.components.inventory:DropItem(current)
-        end
-        inst.components.inventory:Equip(item)
-        -- inst.AnimState:Show("hat")
-        return
-    end
-
-    --I wear back (armors)
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.BACK then
-        local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BACK)
-        if current ~= nil then
-            inst.components.inventory:DropItem(current)
-        end
-        inst.components.inventory:Equip(item)
-        -- inst.AnimState:Show("hat")
+    --I wear it (o que ele usava volta para quem deu)
+    if item.components.equippable ~= nil then
+        require("wunny_outfit").Wear(inst, giver, item)
     end
 end
 
@@ -419,6 +384,7 @@ local function fn()
     inst.AnimState:Hide("HAIR_HAT")
 
     inst.AnimState:SetClientsideBuildOverride("insane", "manrabbit_build", "manrabbit_beard_build")
+    inst.AnimState:SetClientsideBuildOverride("insane", "royal_manrabbit_build", "manrabbit_beard_build")
 
     --trader (from trader component) added to pristine state for optimization
     inst:AddTag("trader")
