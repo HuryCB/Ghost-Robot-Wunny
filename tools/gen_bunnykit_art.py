@@ -20,7 +20,6 @@ FUR = [(0, (0, 0, 0)), (60, (26, 22, 30)), (120, (58, 50, 64)), (170, (88, 78, 9
 CREAM = [(0, (0, 0, 0)), (60, (66, 54, 48)), (120, (164, 142, 122)), (170, (224, 206, 180)), (210, (246, 234, 212)), (255, (255, 250, 238))]
 CLOTH = [(0, (0, 0, 0)), (45, (58, 50, 46)), (80, (176, 168, 160)), (122, (243, 238, 228)), (255, (255, 252, 246))]
 GORE = [(0, (0, 0, 0)), (60, (48, 14, 34)), (110, (112, 28, 66)), (255, (214, 120, 160))]
-FLAG = [(0, (0, 0, 0)), (35, (92, 14, 24)), (60, (150, 28, 36)), (120, (206, 150, 48)), (255, (250, 214, 110))]
 
 
 def straight(img):
@@ -94,71 +93,6 @@ def fit(img, w, h):
     return img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
 
 
-def tower():
-    b = Build("merm_guard_tower")
-    b.edit("tree_bottom", lambda im, i: ramp(im, CARROT))
-    b.edit("tree_top", lambda im, i: ramp(im, LEAF))
-    b.edit("flag", lambda im, i: ramp(im, FLAG))
-    b.save("wunny_bunnytower")
-
-
-def armory():
-    b = Build("merm_armory")
-    b.edit("armory", lambda im, i: ramp(im, CARROT))
-    b.edit("reed", lambda im, i: ramp(im, LEAF))
-    b.save("wunny_bunnyarmory")
-
-
-def feeder():
-    b = Build("offering_pot")
-    carrot = Build("carrot")
-    whole = max((carrot.image("carrot01", i) for i in range(len(carrot.frames("carrot01")))), key=lambda im: (im.width > im.height * 1.4) * im.width)
-    statue = Build("yotr_decor_1")
-
-    def carrots(im, i):
-        """Um monte de cenouras no lugar do de alga; os fiapos soltos somem."""
-        out = Image.new("RGBA", im.size)
-        if im.width < 90 or i == 3:  # o 3 cobriria a cara do coelho
-            return out
-        size = min(im.width, 118)
-        base = round(im.height * .66) if im.height > 120 else im.height  # os altos escorreriam da tigela
-        rows = max(1, round((base - 34) / 27))
-        for row in range(rows - 1, -1, -1):  # as de baixo ficam na frente
-            span = (im.width - size) * (1 - row / rows)
-            cols = max(1, round(span / 40) + 1)
-            for col in range(cols):
-                c = whole if (row + col + i) % 2 else whole.transpose(Image.FLIP_LEFT_RIGHT)
-                c = fit(c.rotate((row * 37 + col * 53 + i * 29) % 36 - 18, Image.BICUBIC, expand=True), size, 70)
-                x = (im.width - span) / 2 + (span * col / (cols - 1) if cols > 1 else span / 2) - c.width / 2
-                y = base - c.height - row * 27
-                out.alpha_composite(c, (int(min(max(0, x), im.width - c.width)), int(max(0, y))))
-        return out
-
-    b.edit("kelp", carrots)
-    head = ramp(statue.image("body", 1), CREAM)
-    if head.height > head.width:
-        head = ramp(statue.image("body", 0), CREAM)
-
-    def pot(im, i):
-        rgb, alpha = straight(im)
-        area = (alpha[..., 0] > 60).sum()
-        if im.width > 90 and .5 < im.width / im.height < 1.3 and area > 6000:
-            out = ramp(im, CREAM)  # corpo da estátua, com a cara do coelho por cima
-            face = fit(head, im.width, im.height)
-            # cobre a cara do peixe antes de pôr a nova
-            out.paste(Image.new("RGBA", (im.width, int(face.height * .8))), (0, 0))
-            out.alpha_composite(face, ((im.width - face.width) // 2, 0))
-            return out
-        blue = (rgb[..., 2] > rgb[..., 0] + 8).mean()
-        if blue > .1 and im.width > 90:  # tigela
-            return ramp(im, CARROT)
-        # braços: finos e com manchas roxas (os juncos são verdes)
-        return ramp(im, CREAM) if im.width < 60 and (rgb[..., 2] > rgb[..., 1] + 12).mean() > .02 else im
-
-    b.edit("offering_pot_01", pot)
-    b.save("wunny_carrotfeeder")
-
-
 def lantern():
     b = Build("yotr_decor_2")
     for h, _ in b.symbols:
@@ -228,15 +162,6 @@ def shrine():
     b.save("wunny_carrotshrine")
 
 
-def garden():
-    """O galpão dos merms como uma vagem, com galhos de cenoura."""
-    b = Build("merm_toolshed")
-    b.edit("toolshed", lambda im, i: ramp(im, LEAF))
-    b.edit("branch", lambda im, i: ramp(im, [(l * .7, c) for l, c in CARROT]))
-    b.edit("flag", lambda im, i: ramp(im, FLAG))
-    b.save("wunny_bunnygarden")
-
-
 def bomb():
     for source, name, symbols in (("mosquitobomb", "wunny_carrotbomb", None), ("swap_mosquitobomb", "swap_wunny_carrotbomb", ("swap_mosquitobomb",))):
         b = Build(source)
@@ -279,7 +204,7 @@ def bat():
 
 # ícone -> (zip das animações, animação, camadas escondidas)
 ICONS = {
-    "wunny_bunnytower": ("merm_guard_tower", "idle", ()),
+    "wunny_bunnytower": ("merm_guard_tower", "idle", ("flag",)),
     "wunny_bunnyarmory": ("merm_armory", "idle", ("UPGRADED",)),
     "wunny_carrotfeeder": ("offering_pot", "idle", ()),
     "wunny_carrotlantern": ("yotr_decor_2", "idle", ("shadow",)),
@@ -332,5 +257,7 @@ def icons():
 
 
 if __name__ == "__main__":
-    tower(), armory(), feeder(), lantern(), armors(), bat(), clinic(), bell(), shrine(), garden(), bomb()
+    import gen_bunny_structures_art as houses  # torre, armaria, comedouro e horta
+    houses.tower(), houses.armory(), houses.feeder(), houses.garden()
+    lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

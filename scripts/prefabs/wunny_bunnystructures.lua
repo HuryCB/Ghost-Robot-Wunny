@@ -71,6 +71,9 @@ local function MakeStructure(name, def)
 			def.common(inst)
 		end
 		MakeSnowCoveredPristine(inst)
+		if def.snow then
+			inst.AnimState:OverrideSymbol("snow", name, "wunny_snow") -- neve no lugar certo da silhueta nova
+		end
 
 		inst.entity:SetPristine()
 		if not TheWorld.ismastersim then
@@ -212,7 +215,7 @@ local function DressNearby(inst)
 end
 
 local armory = {
-	bank = "merm_armory", placer = "placer", radius = .5, material = "wood", hide = "UPGRADED",
+	bank = "merm_armory", snow = true, placer = "placer", radius = .5, material = "wood", hide = "UPGRADED",
 	prefabs = { "collapse_small" },
 	master = function(inst)
 		inst:AddComponent("container")
@@ -278,7 +281,7 @@ local function FeedHouses(inst)
 end
 
 local feeder = {
-	bank = "offering_pot", placer = "placer", radius = .5, material = "stone",
+	bank = "offering_pot", snow = true, placer = "placer", radius = .5, material = "stone",
 	prefabs = { "collapse_small" },
 	master = function(inst)
 		inst:AddComponent("container")
@@ -658,7 +661,7 @@ local shrine = {
 -- Horta: a casa do jardineiro, com as sementes e a colheita
 --------------------------------------------------------------------------------
 local garden = {
-	bank = "merm_toolshed", placer = "placer", radius = .6, material = "wood", hide = "UPGRADED",
+	bank = "merm_toolshed", snow = true, placer = "placer", radius = .6, material = "wood", hide = "UPGRADED",
 	prefabs = { "wunny_gardenerbunnyman", "collapse_small" },
 	master = function(inst)
 		inst:AddComponent("container")

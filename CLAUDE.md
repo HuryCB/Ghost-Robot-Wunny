@@ -162,6 +162,8 @@ A enfermaria tem dois lados: a tenda guarda o remédio e cura (`wunny_bunnystruc
 
 O ringue segue a mesma divisão: vagas e cenouras no prefab, treino e nível do coelho em `scripts/wunny_training.lua` (nível salvo no coelho; aplicado no `OnPreLoad`, antes de a vida salva entrar). O altar guarda uma única bênção por mundo (`TheWorld._wunny_shrine`) e o efeito está em `scripts/wunny_blessing.lua`. A horta é a casa do `wunny_gardenerbunnyman`, cujo trabalho todo está em `scripts/brains/wunny_gardenerbrain.lua`; ele não aduba nem colhe gigantes de propósito. Bomba e coelhinhos-isca: `prefabs/wunny_carrotbomb.lua`.
 
+Torre, armaria, comedouro e horta usam as animações dos merms com peças próprias, desenhadas em `tools/gen_bunny_structures_art.py` (peças de qualquer tamanho vão para uma folha extra do build). Mudou a silhueta, confira a neve: `Parts.snow` cria o símbolo `wunny_snow`, ligado por `snow = true` em `wunny_bunnystructures.lua`.
+
 Ordem dos nós na árvore de cada coelho, de cima para baixo: toca, ordens, enfermaria, ringue, cérebro original. Depende da ordem dos `AddPrefabPostInit`: quem instala por último fica em cima.
 
 ## Toca-relâmpago
