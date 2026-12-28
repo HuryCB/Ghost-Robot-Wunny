@@ -178,6 +178,7 @@ require("wunny_modactionguard").Install()
 -- _G.speedMultiplier = 1
 
 modimport("strings.lua")
+modimport("wunny_bunnykit.lua") -- torre, armaria, comedouro, lampião, armaduras e bastão
 
 local containers = require "containers"
 

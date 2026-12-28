@@ -11,7 +11,7 @@
 
 local BUNNIES = table.invert({
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
-	"ultrabunnyman", "containerbunnyman",
+	"ultrabunnyman", "containerbunnyman", "wunny_guardbunnyman",
 })
 
 local OPEN_DIST = 14
@@ -105,12 +105,13 @@ local function GetScore(item, slot)
 	return armor ~= nil and item.components.container == nil and (armor.absorb_percent or 0) or 0
 end
 
-local function DressFromBag(bunny, player)
+-- source: componente inventory ou container; player: a quem devolver (nil na armaria).
+local function DressFrom(bunny, source, player)
 	local count = 0
 	for _, slot in ipairs(SLOTS) do
 		if bunny.components.inventory:GetEquippedItem(slot) == nil then
 			local best, bestscore
-			for _, item in ipairs(player.components.inventory:FindItems(function(item)
+			for _, item in ipairs(source:FindItems(function(item)
 				return item.components.equippable ~= nil and item.components.equippable.equipslot == slot
 			end)) do
 				local score = GetScore(item, slot)
@@ -124,6 +125,23 @@ local function DressFromBag(bunny, player)
 		end
 	end
 	return count
+end
+
+local function DressFromBag(bunny, player)
+	return DressFrom(bunny, player.components.inventory, player)
+end
+
+-- Armaria (wunny_bunnystructures.lua): veste os espaços vazios do coelho.
+local function DressFromContainer(bunny, container)
+	if not BUNNIES[bunny.prefab] or bunny:IsInLimbo() or bunny.components.health:IsDead() then
+		return 0
+	end
+	return DressFrom(bunny, container)
+end
+
+-- Coelho de alguma casa do exército (as do mod e a comum)?
+local function IsArmyPrefab(prefab)
+	return prefab == "bunnyman" or BUNNIES[prefab] ~= nil
 end
 
 local function Strip(bunny, player)
@@ -275,6 +293,8 @@ return {
 	COMMANDS = COMMANDS,
 	CanOutfit = CanOutfit,
 	Wear = Wear,
+	DressFromContainer = DressFromContainer,
+	IsArmyPrefab = IsArmyPrefab,
 	Toggle = Toggle,
 	Close = Close,
 	ClickSlot = ClickSlot,

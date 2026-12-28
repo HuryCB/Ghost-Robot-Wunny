@@ -137,6 +137,7 @@ end
 
 return {
 	ROYAL_BUILD = ROYAL_BUILD,
+	BUNNY_SCALE = BUNNY_SCALE,
 	GetBunnyBuild = GetBunnyBuild,
 	SetBunnyRoyal = SetBunnyRoyal,
 	IsWunnyRoyal = IsWunnyRoyal,

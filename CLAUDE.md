@@ -151,3 +151,9 @@ line, not at load time, so they're easy to miss without in-game testing of the s
 `scripts/wunny_orders.lua` (servidor) + `widgets/wunny_orderspanel.lua` (cliente); a ordem dos botões é a de `COMMANDS`. `Install` põe o nó de obediência no topo da árvore de cada prefab de `ARMY` e o estado `wunny_order` entra nos quatro stategraphs pelo modmain: coelho novo precisa estar em `ARMY` e, se tiver stategraph próprio, na lista do modmain. Serviço novo é uma função em `FIND` que devolve `{ target ou pos, anim, fn, valid }`.
 
 Armadilhas: bunnyman cochila de dia (a ordem acorda); criatura bloqueia plantio (`IgnoringArmy`); a distância de chegada tem de ser maior que a soma dos raios físicos.
+
+## Pacote do exército
+
+`wunny_bunnykit.lua` (modimport no modmain) concentra números (`TUNING.WUNNY_KIT`), receitas, nomes e janelas de baú; os prefabs são `wunny_bunnygear.lua` (armaduras, bastão), `wunny_bunnystructures.lua` (torre, armaria, comedouro, lampião) e `wunny_guardbunnyman.lua` (reaproveita o fn do everythingbunnyman). Presentes e pagamento do rei: `scripts/wunny_kinggifts.lua`. Builds e ícones saem de `tools/gen_bunnykit_art.py`; não editar à mão.
+
+O comedouro adianta o timer `Spawner_SpawnDelay` das casas cujo filho passa em `Outfit.IsArmyPrefab`. O guarda não está na lista de recrutamento de `wunny.lua` nem em `ARMY` de propósito: ele não segue ninguém.

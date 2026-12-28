@@ -1,6 +1,7 @@
 local assets =
 {
     Asset("ANIM", "anim/manrabbit_basic.zip"),
+    Asset("ANIM", "anim/wunny_manrabbit.zip"),
     Asset("ANIM", "anim/manrabbit_actions.zip"),
     Asset("ANIM", "anim/manrabbit_attacks.zip"),
     Asset("ANIM", "anim/manrabbit_build.zip"),
@@ -34,40 +35,10 @@ local forced_beardlordloot = { "nightmarefuel", "beardhair", "beardhair", "monst
 
 local brain = require("brains/bunnykingbrain")
 local globalFunctions = require("wunny_globalfunctions")
+local KingGifts = require("wunny_kinggifts")
 
 local MAX_TARGET_SHARES = 5
 local SHARE_TARGET_DIST = 30
-
-local trading_items =
-{
-    { prefabs = { "poop" }, min_count = 2, max_count = 4, reset = false, add_filler = false, },
-    { prefabs = { "kelp" }, min_count = 2, max_count = 3, reset = false, add_filler = false, },
-    { prefabs = { "seeds" }, min_count = 4, max_count = 6, reset = false, add_filler = false, },
-    { prefabs = { "dug_grass" }, min_count = 1, max_count = 1, reset = false, add_filler = true, },
-    { prefabs = { "cutreeds" }, min_count = 1, max_count = 2, reset = false, add_filler = true, },
-    -- { prefabs = { "rabbit" }, min_count = 1, max_count = 2, reset = false, add_filler = true, },
-
-    {
-        prefabs = { -- These trinkets are generally good for team play, but tend to be poor for solo play.
-            -- Theme
-            "trinket_12", -- Dessicated Tentacle
-            "trinket_25", -- Air Unfreshener
-            -- Team
-            "trinket_1", -- Melted Marbles
-            -- Fishing
-            "trinket_17", -- Bent Spork
-            "trinket_8", -- Rubber Bung
-        },
-        min_count = 1, max_count = 1, reset = false, add_filler = true,
-    },
-
-    {
-        prefabs = { "durian_seeds", "pepper_seeds", "eggplant_seeds", "pumpkin_seeds", "onion_seeds", "garlic_seeds" },
-        min_count = 1, max_count = 2, reset = false, add_filler = true,
-    },
-}
-
-local trading_filler = { "seeds", "kelp", "seeds", "seeds" }
 
 local isStarving = false
 
@@ -195,32 +166,38 @@ local function ShouldAcceptItem(inst, item)
     -- print(item.prefab)
     local can_eat = (item.components.edible and inst.components.eater:CanEat(item)) and
         (inst.components.hunger and inst.components.hunger:GetPercent() < 1)
-    return can_eat or item:HasTag("fish") 
+    return can_eat or KingGifts.CanGive(inst, item) or KingGifts.GetValue(item) ~= nil
     -- or item.prefab == "rabbit"
 end
 
+local MakeThrower
+
 local function OnGetItemFromPlayer(inst, giver, item)
-    if item.components.edible ~= nil then
+    if KingGifts.CanGive(inst, item) then
+        KingGifts.Give(inst, item)
+        return
+    end
+    if item.components.edible ~= nil and inst.components.eater:CanEat(item) then
         if inst.components.combat:TargetIs(giver) then
             inst.components.combat:SetTarget(nil)
         end
-
-        if inst.components.eater:CanEat(item) then
-            local hunger = item.components.edible:GetHunger(inst)
-            local chews = 2 -- Most crockpot foods.
-            if hunger < TUNING.CALORIES_SMALL then -- 12.5
-                chews = 0
-            elseif hunger < TUNING.CALORIES_MEDSMALL then -- 18.75
-                chews = 1
-            end
-            inst.sg:GoToState("eat", { chews = chews, })
-            inst.components.eater:Eat(item)
-        else
-            inst.sg:GoToState("trade")
-            inst.itemtotrade = item
-            inst.tradegiver = giver
+        local hunger = item.components.edible:GetHunger(inst)
+        local chews = 2 -- Most crockpot foods.
+        if hunger < TUNING.CALORIES_SMALL then -- 12.5
+            chews = 0
+        elseif hunger < TUNING.CALORIES_MEDSMALL then -- 18.75
+            chews = 1
         end
+        if item:HasTag("preparedfood") then
+            KingGifts.Thank(inst, MakeThrower(inst, giver))
+        end
+        inst.sg:GoToState("eat", { chews = chews, })
+        inst.components.eater:Eat(item)
+        return
     end
+    inst.sg:GoToState("trade")
+    inst.itemtotrade = item
+    inst.tradegiver = giver
 end
 
 local function OnRefuseItem(inst, item)
@@ -315,7 +292,6 @@ local function OnLoad(inst)
 end
 
 local function launchitem(item, angle)
-    print("launchitem: ", item)
     local speed = math.random() * 4 + 2
     angle = (angle + math.random() * 60 - 30) * DEGREES
     item.Physics:SetVel(speed * math.cos(angle), math.random() * 2 + 8, speed * math.sin(angle))
@@ -343,75 +319,25 @@ local function OnSpawned(inst)
     -- TheWorld:PushEvent("onbunnykingcreated", {king = inst})
 end
 
-local function TradeItem(inst)
-    print("tradeItem")
-
-    local item = inst.itemtotrade
-    local giver = inst.tradegiver
-
+-- Joga itens do alto do rei na direção de quem deu.
+function MakeThrower(inst, giver)
     local x, y, z = inst.Transform:GetWorldPosition()
-    y = 5.5
-
-    local angle
-    if giver ~= nil and giver:IsValid() then
-        angle = 180 - giver:GetAngleToPoint(x, 0, z)
-    else
-        local down = TheCamera:GetDownVec()
-        angle = math.atan2(down.z, down.x) / DEGREES
-        giver = nil
+    local angle = giver ~= nil and giver:IsValid() and 180 - giver:GetAngleToPoint(x, 0, z) or math.random() * 360
+    return function(prefab)
+        local item = SpawnPrefab(prefab)
+        item.Transform:SetPosition(x, 5.5, z)
+        launchitem(item, angle)
     end
+end
 
-    local selected_index = math.random(1, #inst.trading_items)
-    local selected_item = inst.trading_items[selected_index]
-
-    local isabigheavyfish = item.components.weighable and
-        item.components.weighable:GetWeightPercent() >= TUNING.WEIGHABLE_HEAVY_WEIGHT_PERCENT or false
-    local bigheavyreward = isabigheavyfish and math.random(1, 2) or 0
-
-    local filler_min = 2 -- Not biasing minimum for filler.
-    local filler_max = 4 + bigheavyreward
-    local reward_count = math.random(selected_item.min_count, selected_item.max_count) + bigheavyreward
-
-    for k = 1, reward_count do
-        local reward_item = SpawnPrefab(selected_item.prefabs[math.random(1, #selected_item.prefabs)])
-        reward_item.Transform:SetPosition(x, y, z)
-        launchitem(reward_item, angle)
+local function TradeItem(inst)
+    local item = inst.itemtotrade
+    if item ~= nil and item:IsValid() then
+        KingGifts.Pay(inst, item, MakeThrower(inst, inst.tradegiver))
+        item:Remove()
     end
-
-    if selected_item.add_filler then
-        for i = filler_min, filler_max do
-            local filler_item = SpawnPrefab(trading_filler[math.random(1, #trading_filler)])
-            filler_item.Transform:SetPosition(x, y, z)
-            launchitem(filler_item, angle)
-        end
-    end
-    if item:HasTag("oceanfish") then
-        local goldmin, goldmax, goldprefab = 1, 2, "goldnugget"
-        if item.prefab:find("oceanfish_medium_") == 1 then
-            goldmin, goldmax = 2, 4
-            if item.prefab == "oceanfish_medium_6_inv" or item.prefab == "oceanfish_medium_7_inv" then -- YoT events.
-                goldprefab = "lucky_goldnugget"
-            end
-        end
-
-        local amt = math.random(goldmin, goldmax) + bigheavyreward
-        for i = 1, amt do
-            local reward_item = SpawnPrefab(goldprefab)
-            reward_item.Transform:SetPosition(x, y, z)
-            launchitem(reward_item, angle)
-        end
-    end
-
-    -- Cycle out rewards.
-    table.remove(inst.trading_items, selected_index)
-    if #inst.trading_items == 0 or selected_item.reset then
-        inst.trading_items = deepcopy(trading_items)
-    end
-
     inst.itemtotrade = nil
-    inst.tradegiver  = nil
-
-    item:Remove()
+    inst.tradegiver = nil
 end
 
 local function AnnounceKingAlive(inst)
@@ -496,7 +422,7 @@ local function fn()
  inst:AddTag("notraptrigger")
     -- inst:AddTag("scarytoprey")
 
-    inst.AnimState:SetBank("manrabbit")
+    inst.AnimState:SetBank("wunny_manrabbit") -- mesmo rig, com encaixe de armadura
     inst.AnimState:PlayAnimation("idle_loop", true)
     inst.AnimState:Hide("hat")
     inst.AnimState:Hide("ARM_carry")
@@ -594,7 +520,6 @@ local function fn()
     inst.components.trader.onrefuse = OnRefuseItem
     inst.components.trader.deleteitemonaccept = false
 
-    inst.trading_items = deepcopy(trading_items)
     inst.TradeItem = TradeItem
 
     ------------------------------------------
@@ -645,6 +570,7 @@ local function fn()
 
     ------
     inst:ListenForEvent("death", OnDeath)
+    KingGifts.InstallKing(inst)
     globalFunctions.RegisterKing(inst)
 
     inst.AnimState:OverrideSymbol("swap_object", "swap_cane", "swap_cane")

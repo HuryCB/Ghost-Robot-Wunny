@@ -20,7 +20,7 @@
 
 local BUNNIES = {
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
-	"ultrabunnyman", "containerbunnyman", "bunnyking", "wunnywalrus",
+	"ultrabunnyman", "containerbunnyman", "bunnyking", "wunnywalrus", "wunny_guardbunnyman",
 	"bunnyman", -- vanilla, das casas de coelho comuns
 }
 
