@@ -8,6 +8,10 @@ if not STRINGS.CHARACTERS.WATHGRITHR then
 	STRINGS.CHARACTERS.WATHGRITHR = {DESCRIBE = {}}
 end
 
+-- Os coelhos ajudando a cortar e minerar (antes usavam as falas dos merms e dos porcos)
+STRINGS.WUNNY_BUNNY_HELP_CHOP_WOOD = { "CHOP!", "TREE FALL!", "HELP!" }
+STRINGS.WUNNY_BUNNY_HELP_MINE_ROCK = { "DIG!", "ROCK BREAK!", "HELP!" }
+
 STRINGS.NAMES.BEARDLORDHAT = "Beardlord hat"
 STRINGS.RECIPE_DESC.BEARDLORDHAT = "550 hp, 85% dmg reduction, loses small sanity on use, and gives small insulation"
 

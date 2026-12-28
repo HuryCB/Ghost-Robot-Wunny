@@ -76,4 +76,14 @@ configuration_options = {
 		},
 		default = true,
 	},
+	{
+		name = "ground_food", -- vale para o mundo todo
+		label = "Comida no chão",
+		hover = "Se os coelhos da Wunny comem o que acham no chão.",
+		options = {
+			{ description = "Não tocam", data = false, hover = "Só comem o que ganham." },
+			{ description = "Comem", data = true, hover = "Como no jogo original." },
+		},
+		default = false,
+	},
 }

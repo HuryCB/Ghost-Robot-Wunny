@@ -243,22 +243,22 @@ function WunnyWalrusBrain:OnStart()
                 BrainCommon.PanicWhenScared(self.inst, .25, "RABBIT_PANICBOSS"),
                 BrainCommon.NodeAssistLeaderDoAction(self, {
                     action = "CHOP", -- Required.
-                    chatterstring = "MERM_TALK_HELP_CHOP_WOOD",
+                    chatterstring = "WUNNY_BUNNY_HELP_CHOP_WOOD",
                 }),
                 BrainCommon.NodeAssistLeaderDoAction(self, {
                     action = "MINE", -- Required.
-                    chatterstring = "MERM_TALK_HELP_MINE_ROCK",
+                    chatterstring = "WUNNY_BUNNY_HELP_MINE_ROCK",
                 }),
                 IfThenDoWhileNode(function() return StartChoppingCondition(self.inst) end,
                     function() return KeepChoppingAction(self.inst) end, "chop",
                     LoopNode {
-                        ChattyNode(self.inst, "PIG_TALK_HELP_CHOP_WOOD",
+                        ChattyNode(self.inst, "WUNNY_BUNNY_HELP_CHOP_WOOD",
                             DoAction(self.inst, FindTreeToChopAction))
                     }),
                 IfThenDoWhileNode(function() return StartMiningCondition(self.inst) end,
                     function() return KeepMiningAction(self.inst) end, "MINE",
                     LoopNode {
-                        ChattyNode(self.inst, "PIG_TALK_HELP_MINE_ROCK",
+                        ChattyNode(self.inst, "WUNNY_BUNNY_HELP_MINE_ROCK",
                             DoAction(self.inst, FindRockToMineAction))
                     }),
                 WhileNode(function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end,

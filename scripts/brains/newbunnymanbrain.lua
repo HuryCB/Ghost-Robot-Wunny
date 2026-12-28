@@ -187,11 +187,11 @@ function NewBunnymanBrain:OnStart()
             BrainCommon.PanicWhenScared(self.inst, .25, "RABBIT_PANICBOSS"),
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 action = "CHOP", -- Required.
-                chatterstring = "MERM_TALK_HELP_CHOP_WOOD",
+                chatterstring = "WUNNY_BUNNY_HELP_CHOP_WOOD",
             }),
             IfThenDoWhileNode(function() return StartChoppingCondition(self.inst) end, function() return KeepChoppingAction(self.inst) end, "chop",
                 LoopNode{
-                    ChattyNode(self.inst, "PIG_TALK_HELP_CHOP_WOOD",
+                    ChattyNode(self.inst, "WUNNY_BUNNY_HELP_CHOP_WOOD",
                         DoAction(self.inst, FindTreeToChopAction ))}),
             WhileNode( function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted",
                 ChattyNode(self.inst, "RABBIT_PANICHAUNT",

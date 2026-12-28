@@ -1870,11 +1870,16 @@ do
     AddPrefabPostInit("wunny", BunnyAlly.InstallForceAttackOnly)
 end
 
--- Coelhos param de andar à toa (números em wunny_calmbunnies.lua).
-if GetModConfigData("calm_bunnies") ~= false then
+-- Coelhos sem manias: não andam à toa nem comem do chão (wunny_calmbunnies.lua).
+do
     local CalmBunnies = GLOBAL.require("wunny_calmbunnies")
+    CalmBunnies.SETTINGS.calm = GetModConfigData("calm_bunnies") ~= false
+    CalmBunnies.SETTINGS.ground_food = GetModConfigData("ground_food") == true
     for _, name in ipairs(CalmBunnies.BRAINS) do
         AddBrainPostInit(name, CalmBunnies.Install)
+    end
+    for _, sg in ipairs({ "bunnyman", "newbunnyman", "everythingbunnyman", "ultrabunnyman" }) do
+        AddStategraphPostInit(sg, CalmBunnies.PatchStategraph)
     end
 end
 

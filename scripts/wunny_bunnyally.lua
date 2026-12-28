@@ -176,6 +176,7 @@ end
 return {
 	BUNNIES = BUNNIES,
 	SPIDERS = SPIDERS,
+	IS_BUNNY = IS_BUNNY,
 	SETTINGS = SETTINGS,
 	BelongsToWunny = BelongsToWunny,
 	InstallTruce = InstallTruce,
