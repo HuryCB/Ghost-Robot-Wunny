@@ -56,6 +56,8 @@ TUNING.WUNNY_KIT = {
 	-- Horta: 'rest' é o descanso entre duas tarefas do jardineiro, 'water' uma regada
 	GARDEN = { range = 10, rest = 2, water = 25, respawn = DAY / 2, perish = .5 },
 	-- Bomba: a explosão é fraca; o que ela faz é atrair os inimigos para os coelhinhos (menos chefes)
+	-- Carregador: 'max' por Wunny; 'reach' é a distância em que ele recebe o que não cabe nela
+	PACK = { enabled = true, max = 1, health = 300, absorb = .5, reach = 12 },
 	BOMB = { damage = 40, radius = 3, decoys = 4, decoy_time = 12, decoy_health = 50, taunt = 10, stray = 5 },
 }
 
@@ -106,6 +108,11 @@ params.wunny_bunnyclinic = GLOBAL.deepcopy(params.treasurechest)
 function params.wunny_bunnyclinic.itemtestfn(container, item, slot)
 	return not container.inst:HasTag("burnt") and TUNING.WUNNY_KIT.CLINIC.medicine[item.prefab] ~= nil
 end
+
+-- Baú do carregador. Tipo próprio: fica aberto junto com um baú comum, para passar itens de um ao outro.
+params.wunny_packbunny = GLOBAL.deepcopy(params.dragonflychest)
+params.wunny_packbunny.type = "wunny_pack"
+params.wunny_packbunny.widget.pos = Vector3(-330, 220, 0)
 
 params.wunny_bunnyring = GLOBAL.deepcopy(params.wunny_carrotfeeder)
 
@@ -185,6 +192,25 @@ AddItem("wunny_bunnygarden", "Bunny Garden", "Home of a gardener who plants, wat
 	{ Ingredient("boards", 4), Ingredient("carrot", 5), Ingredient("manrabbit_tail", 2), Ingredient("farm_hoe", 1) }, "GARDENING", TECH.SCIENCE_ONE, 2)
 AddItem("wunny_carrotbomb", "Carrot Bomb", "Bursts into little bunnies that lure enemies away. Bosses don't fall for it",
 	{ Ingredient("carrot", 4), Ingredient("nitre", 3), Ingredient("silk", 2) }, "WEAPONS", TECH.SCIENCE_ONE)
+
+if TUNING.WUNNY_KIT.PACK.enabled then
+	AddItem("wunny_bunnypack", "Bunny Chest Pack", "Give it to a bunnyman who follows you: he will carry 12 slots for you",
+		{ Ingredient("boards", 4), Ingredient("rope", 3), Ingredient("manrabbit_tail", 2) }, "CONTAINERS", TECH.SCIENCE_ONE)
+end
+
+local Pack = GLOBAL.require("wunny_packbunny")
+for _, name in ipairs(Pack.CARRIERS) do
+	AddPrefabPostInit(name, function(inst)
+		if GLOBAL.TheWorld.ismastersim then
+			Pack.InstallTrader(inst)
+		end
+	end)
+end
+AddPrefabPostInit("wunny", function(inst)
+	if GLOBAL.TheWorld.ismastersim then
+		Pack.InstallPlayer(inst)
+	end
+end)
 
 STRINGS.NAMES.WUNNY_DECOYBUNNY = "Decoy Bunny"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_DECOYBUNNY = "Look at me! Look at me!"

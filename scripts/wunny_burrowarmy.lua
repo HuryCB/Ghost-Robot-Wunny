@@ -58,9 +58,6 @@ end
 -- Sumir e voltar
 --------------------------------------------------------------------------------
 local function SetGone(inst, gone)
-	if inst._wunny_chesthidden ~= nil then
-		inst._wunny_chesthidden:set(gone) -- baú do containerbunnyman, que só existe no cliente
-	end
 	inst:AddOrRemoveTag("NOCLICK", gone)
 end
 

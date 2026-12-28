@@ -15,7 +15,7 @@ local NO_TAGS = { "INLIMBO", "burnt", "fire" }
 
 local TRAINEES = {
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
-	"ultrabunnyman", "containerbunnyman", "bunnyman",
+	"ultrabunnyman", "bunnyman",
 }
 
 local function GetLevel(bunny)

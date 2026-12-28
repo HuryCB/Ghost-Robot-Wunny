@@ -225,6 +225,7 @@ ICONS = {
     "wunny_battery_low": ("winona_battery_low", "idle_charge", ("shadow",)),
     "wunny_battery_high": ("winona_battery_high", "idle_empty", ("shadow",)),
     "wunny_spotlight": ("winona_spotlight", "idle", ("shadow", "wire")),
+    "wunny_bunnypack": ("treasure_chest", "closed", ("shadow",)),
 }
 
 
@@ -275,5 +276,7 @@ if __name__ == "__main__":
     houses.tower(), houses.armory(), houses.feeder(), houses.garden()
     import gen_bunny_copies_art as copies  # geladeira, estilingue, bengalas e máquinas
     copies.everything()
+    import gen_packbunny_art as pack  # coelho carregador
+    pack.everything()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

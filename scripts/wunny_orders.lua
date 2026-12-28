@@ -19,6 +19,8 @@ local ARMY = table.invert({
 	"bunnyman", -- das casas de coelho comuns
 })
 
+local Pack = require("wunny_packbunny") -- o carregador só obedece a Pack.ORDERS
+
 local RANGE = 25 -- em volta da Wunny: andar com ela leva o serviço junto
 local STRAY = 35 -- até onde ela pode se afastar do que estava ao alcance
 local GIVE_DIST = 3
@@ -192,6 +194,9 @@ local function CollectJob(bunny, order, recent)
 		anim = "pig_pickup",
 		valid = function() return not item.components.inventoryitem:IsHeld() end,
 		fn = function()
+			if bunny.prefab == Pack.PREFAB and Pack.Stow(bunny, item) then
+				return -- o carregador guarda no próprio baú
+			end
 			bunny._wunny_hauling = true
 			inventory:GiveItem(item, nil, item:GetPosition())
 		end,
@@ -843,6 +848,17 @@ local function Command(player, index)
 			Say(player, "Peguem!")
 		end
 	else
+		if not Pack.ORDERS[name] then
+			for i = #army, 1, -1 do
+				if army[i].prefab == Pack.PREFAB then
+					table.remove(army, i)
+				end
+			end
+			if #army == 0 then
+				Say(player, "O carregador só carrega.")
+				return
+			end
+		end
 		if FIND[name] ~= nil then
 			-- Ensaio com um coelho: sem serviço, a ordem nem começa e o que eles faziam continua.
 			local trial = NewOrder(player, name)

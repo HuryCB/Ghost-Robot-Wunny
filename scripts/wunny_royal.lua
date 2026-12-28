@@ -15,6 +15,7 @@ local ROYAL_BUILD = {
 	everythingmanrabbit_build = "royal_everythingmanrabbit_build",
 	shadowmanrabbit_build = "royal_shadowmanrabbit_build",
 	ultramanrabbit_build = "royal_ultramanrabbit_build",
+	wunny_packbunnyman_build = "royal_wunny_packbunnyman_build",
 }
 
 local COMMON_BUILD = table.invert(ROYAL_BUILD)

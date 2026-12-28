@@ -84,6 +84,7 @@ STRINGS.NAMES.SHADOWBUNNYMAN = "Shadow Bunnyman"
 STRINGS.NAMES.DWARFBUNNYMAN = "Dwarf Bunnyman"
 -- Este é o que carrega coisas (tem componente "container").
 STRINGS.NAMES.CONTAINERBUNNYMAN = "Pack Bunnyman"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.CONTAINERBUNNYMAN = "He never complains about the weight."
 
 STRINGS.NAMES.WUNNYRABBITHOUSE = "Wunny's Bunnyhouse"
 STRINGS.NAMES.RABBITAMULET = "Bunny Amulet"

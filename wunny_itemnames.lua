@@ -24,7 +24,7 @@ local ITEMS = {
 	"wunny_bunnyring", "wunny_carrotshrine", "wunny_bunnygarden", "wunny_carrotbomb",
 	"armor_bunnyman", "armor_beardlord", "beardlordbat",
 	-- Vestir e carregar
-	"birchnuthat", "beardlordhat", "coolerpack", "beardlordpack", "rabbitamulet",
+	"birchnuthat", "beardlordhat", "coolerpack", "beardlordpack", "wunny_bunnypack", "rabbitamulet",
 	-- Ferramentas, armas e máquinas
 	"wunnypickcane", "wunnyaxecane", "wunnypickaxecane", "wunnypickaxecanelantern", "wunnypicklucycane",
 	"wunnyslingshot", "bunnybat", "wunnyicebox",
