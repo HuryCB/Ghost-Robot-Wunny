@@ -30,7 +30,7 @@ local PLANT_RADIUS, PLANT_SPACING = 14, 3
 local COMMANDS = {
 	"chop", "mine", "stump", "pick", "plant", "collect",
 	"follow", "stay", "attack",
-	"toggle_tree", "toggle_dest", "toggle_bring", "toggle_fight",
+	"toggle_tree", "toggle_dest", "toggle_bring", "toggle_fight", "toggle_dig",
 }
 
 -- Quais tamanhos valem em cada opção de árvore: 1 só grandes, 2 médias e grandes, 3 qualquer.
@@ -68,7 +68,7 @@ local NOTHING = {
 	collect = "Não vejo nada no chão para trazer.",
 }
 
-local DEFAULTS = { tree = 1, chest = false, bring = true, peaceful = false }
+local DEFAULTS = { tree = 1, chest = false, bring = true, peaceful = false, dig = true }
 
 local send -- function(jogadora, texto), ligada ao RPC pelo modmain
 local Drop
@@ -350,7 +350,10 @@ local FIND = {
 			valid = function() return target.components.pickable ~= nil and target.components.pickable:CanBePicked() end,
 			fn = function()
 				bunny._wunny_hauling = true
-				if not target.components.pickable:Pick(bunny) then
+				local picked, loot = target.components.pickable:Pick(bunny)
+				if picked then
+					require("wunny_blessing").OnHarvest(bunny, loot)
+				else
 					order.ignore[target] = true
 				end
 			end,
@@ -431,7 +434,7 @@ local function SendState(player)
 	end
 	send(player, json.encode({
 		count = #army, status = status,
-		tree = prefs.tree, chest = prefs.chest, bring = prefs.bring, peaceful = prefs.peaceful,
+		tree = prefs.tree, chest = prefs.chest, bring = prefs.bring, peaceful = prefs.peaceful, dig = prefs.dig,
 	}))
 end
 
@@ -481,6 +484,7 @@ local function Give(player, army, type)
 		end
 		bunny._wunny_order = order
 		order.members[bunny] = true
+		require("wunny_training").Interrupt(bunny, type == "follow")
 		if type == "stay" then
 			-- Em volta dela, sem se empilhar; e sem o teleporte que traz seguidor distante.
 			local angle, radius = i * 2.4, 1.5 + .7 * math.sqrt(i)
@@ -793,6 +797,7 @@ local TOGGLES = {
 	toggle_tree = function(prefs) prefs.tree = prefs.tree % 3 + 1 end,
 	toggle_dest = function(prefs) prefs.chest = not prefs.chest end,
 	toggle_bring = function(prefs) prefs.bring = not prefs.bring end,
+	toggle_dig = function(prefs) prefs.dig = not prefs.dig end,
 	toggle_fight = function(prefs, player)
 		prefs.peaceful = not prefs.peaceful
 		if prefs.peaceful then
@@ -829,7 +834,11 @@ local function Command(player, index)
 					Drop(bunny)
 				end
 				WakeUp(bunny)
-				bunny.components.combat:SetTarget(enemy)
+				if bunny._wunny_burrowed then -- está na toca com ela: sobe e ataca
+					require("wunny_burrowarmy").SurfaceToAttack(bunny, enemy)
+				else
+					bunny.components.combat:SetTarget(enemy)
+				end
 			end
 			Say(player, "Peguem!")
 		end
@@ -873,6 +882,11 @@ end
 
 return {
 	ARMY = ARMY,
+	GetWunny = GetWunny,
+	GetArmy = GetArmy,
+	GetPrefs = GetPrefs,
+	HasCargo = function(bunny) return #GetCargo(bunny) > 0 end,
+	WakeUp = WakeUp,
 	COMMANDS = COMMANDS,
 	Install = Install,
 	MakeState = MakeState,

@@ -38,6 +38,7 @@ local OPTIONS = {
 	{ id = "toggle_dest", text = function(s) return "Entregar: " .. (s.chest and "nos baús" or "para mim") end, tip = "Baús perto de você, de preferência o que já tem o item" },
 	{ id = "toggle_bring", text = function(s) return "Trazer o que cair: " .. (s.bring and "sim" or "não") end, tip = "Depois de cortar, minerar ou arrancar, recolhem sozinhos" },
 	{ id = "toggle_fight", text = function(s) return "Lutar: " .. (s.peaceful and "não" or "sim") end, tip = "Em 'não', não atacam nem revidam" },
+	{ id = "toggle_dig", text = function(s) return "Cavar comigo (R): " .. (s.dig and "sim" or "não") end, tip = "Quem está ocupado ou lutando termina antes de descer" },
 }
 
 local GOLD = { 1, .86, .38, 1 }
@@ -118,7 +119,7 @@ local WunnyOrdersPanel = Class(Widget, function(self, owner, oncommand)
 	AddHeader("COMO FAZER")
 	AddGrid(OPTIONS, 2, function() end)
 
-	self:SetState({ count = 0, tree = 1, bring = true })
+	self:SetState({ count = 0, tree = 1, bring = true, dig = true })
 	self:Hide()
 end)
 

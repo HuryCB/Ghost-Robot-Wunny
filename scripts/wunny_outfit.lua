@@ -175,7 +175,9 @@ local function GetPercent(item)
 end
 
 local function Describe(bunny)
-	local state = { name = bunny:GetDisplayName(), slots = {} }
+	local level = require("wunny_training").GetLevel(bunny)
+	local name = bunny:GetDisplayName()
+	local state = { name = level > 0 and (name .. " (treino " .. level .. ")") or name, slots = {} }
 	for i, slot in ipairs(SLOTS) do
 		local item = bunny.components.inventory:GetEquippedItem(slot)
 		if item ~= nil then

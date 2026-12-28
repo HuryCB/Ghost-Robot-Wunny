@@ -160,6 +160,12 @@ O comedouro adianta o timer `Spawner_SpawnDelay` das casas cujo filho passa em `
 
 A enfermaria tem dois lados: a tenda guarda o remédio e cura (`wunny_bunnystructures.lua`); o coelho decide ir (`scripts/wunny_clinic.lua`, nó na árvore dele, logo abaixo das ordens, que cedem a vez enquanto ele se trata).
 
+O ringue segue a mesma divisão: vagas e cenouras no prefab, treino e nível do coelho em `scripts/wunny_training.lua` (nível salvo no coelho; aplicado no `OnPreLoad`, antes de a vida salva entrar). O altar guarda uma única bênção por mundo (`TheWorld._wunny_shrine`) e o efeito está em `scripts/wunny_blessing.lua`. A horta é a casa do `wunny_gardenerbunnyman`, cujo trabalho todo está em `scripts/brains/wunny_gardenerbrain.lua`; ele não aduba nem colhe gigantes de propósito. Bomba e coelhinhos-isca: `prefabs/wunny_carrotbomb.lua`.
+
+Ordem dos nós na árvore de cada coelho, de cima para baixo: toca, ordens, enfermaria, ringue, cérebro original. Depende da ordem dos `AddPrefabPostInit`: quem instala por último fica em cima.
+
 ## Toca-relâmpago
 
 Tudo em `scripts/wunny_burrowdash.lua` (tempos em `SETTINGS`, dois estados do SGwilson só no servidor) e `prefabs/wunny_burrowdash_fx.lua`. O monte com orelhas e os torrões têm animação própria, gerada por `tools/gen_burrow_art.py`. Para ver em câmera lenta, desacelere servidor e cliente juntos, senão a animação do cliente termina antes.
+
+A tropa cava junto por `scripts/wunny_burrowarmy.lua`: só mergulha quem está livre (`CanDive`), e embaixo ninguém arranja briga. Não existe "rede de tocas" para a tropa de propósito: o componente `follower` do jogo já traz os seguidores (medido: a 170 unidades, 0,1 s para reaparecer perto e 2 a 3 s para encostar).

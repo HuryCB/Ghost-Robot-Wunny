@@ -387,6 +387,18 @@ local function fn()
     inst.components.talker.offset = Vector3(0, -500, 0)
     inst.components.talker:MakeChatter()
 
+    -- Na toca com a Wunny (wunny_burrowarmy.lua) o baú some junto com ele.
+    inst._wunny_chesthidden = net_bool(inst.GUID, "containerbunnyman._chesthidden", "wunny_chesthiddendirty")
+    if inst.chestfx ~= nil then
+        inst:ListenForEvent("wunny_chesthiddendirty", function()
+            if inst._wunny_chesthidden:value() then
+                inst.chestfx:Hide()
+            else
+                inst.chestfx:Show()
+            end
+        end)
+    end
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then

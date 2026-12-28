@@ -1,10 +1,11 @@
 --[[
-	PACOTE DO EXÉRCITO: torre de guarda, armaria, comedouro, lampião, enfermaria, armaduras e bastão.
+	PACOTE DO EXÉRCITO: torre de guarda, armaria, comedouro, lampião, enfermaria, ringue, altar, horta, bomba,
+	armaduras e bastão.
 
 	Aqui ficam números, receitas, nomes, ícones e janelas de baú. Para desligar tudo, basta tirar o
 	modimport deste arquivo no modmain (os presentes e o pagamento do rei ficam em
-	scripts/wunny_kinggifts.lua). Prefabs: wunny_bunnygear, wunny_bunnystructures e
-	wunny_guardbunnyman. Arte: tools/gen_bunnykit_art.py.
+	scripts/wunny_kinggifts.lua). Prefabs: wunny_bunnygear, wunny_bunnystructures,
+	wunny_carrotbomb, wunny_guardbunnyman e wunny_gardenerbunnyman. Arte: tools/gen_bunnykit_art.py.
 ]]
 
 local STRINGS = GLOBAL.STRINGS
@@ -36,6 +37,26 @@ TUNING.WUNNY_KIT = {
 		range = 25, leader_range = 30, reach = 4, seek = .7, retreat = .33, calm = 4, travel_time = 15,
 		beds = 5, period = 1, heal = 10, medicine = { carrot = 60, honey = 150 }, perish = .5,
 	},
+	-- Ringue: cada nível leva 'seconds' de treino e dá vida e dano; do 0 ao máximo, 10 cenouras por coelho
+	TRAINING = {
+		range = 12, leader_range = 12, seats = 4, max_level = 5, seconds = 90, seconds_per_carrot = 45,
+		health = 8, damage = .03, min_health = .7, blow_min = 1.6, blow_max = 3, called = 30, ring_scale = .36,
+	},
+	-- Altar: a oferenda escolhe a bênção, que dura um dia. haste: velocidade; mend: fração da vida
+	-- máxima a cada 'period' s; harvest: chance de vir um a mais em cada colheita dos coelhos
+	BLESSING = {
+		time = DAY, period = 2, speed = 1.15, heal = .005, extra = .25,
+		kinds = { carrot = "haste", honey = "mend", seeds = "harvest" },
+		says = {
+			haste = "Hoje eles vão correr como o vento!",
+			mend = "Hoje as feridas deles fecham sozinhas!",
+			harvest = "Hoje a colheita vai render mais!",
+		},
+	},
+	-- Horta: 'rest' é o descanso entre duas tarefas do jardineiro, 'water' uma regada
+	GARDEN = { range = 10, rest = 2, water = 25, respawn = DAY / 2, perish = .5 },
+	-- Bomba: a explosão é fraca; o que ela faz é atrair os inimigos para os coelhinhos (menos chefes)
+	BOMB = { damage = 40, radius = 3, decoys = 4, decoy_time = 12, decoy_health = 50, taunt = 10, stray = 5 },
 }
 
 -- Combustível próprio: só cenoura crua entra no lampião.
@@ -48,7 +69,7 @@ AddPrefabPostInit("carrot", function(inst)
 	end
 end)
 
-for _, name in ipairs({ "wunny_bunnygear", "wunny_guardbunnyman", "wunny_bunnystructures" }) do
+for _, name in ipairs({ "wunny_bunnygear", "wunny_guardbunnyman", "wunny_gardenerbunnyman", "wunny_carrotbomb", "wunny_bunnystructures" }) do
 	table.insert(PrefabFiles, name)
 end
 table.insert(Assets, Asset("IMAGE", "images/wunny_bunnykit.tex"))
@@ -64,7 +85,7 @@ params.wunny_bunnyarmory = GLOBAL.deepcopy(params.treasurechest)
 -- Roda também no cliente: só tags e replica.
 function params.wunny_bunnyarmory.itemtestfn(container, item, slot)
 	local equippable = item.replica.equippable
-	if container.inst:HasTag("burnt") or equippable == nil or item:HasAnyTag("backpack", "heavy")
+	if container.inst:HasTag("burnt") or equippable == nil or item:HasAnyTag("backpack", "heavy", "complexprojectile")
 		or item:HasAnyTag("CHOP_tool", "MINE_tool", "DIG_tool", "HAMMER_tool") then -- ferramenta fica com a Wunny
 		return false
 	end
@@ -84,6 +105,34 @@ end
 params.wunny_bunnyclinic = GLOBAL.deepcopy(params.treasurechest)
 function params.wunny_bunnyclinic.itemtestfn(container, item, slot)
 	return not container.inst:HasTag("burnt") and TUNING.WUNNY_KIT.CLINIC.medicine[item.prefab] ~= nil
+end
+
+params.wunny_bunnyring = GLOBAL.deepcopy(params.wunny_carrotfeeder)
+
+-- Horta: sementes e o que nasce delas.
+local CROPS = { seeds = true, spoiled_food = true }
+for _, def in pairs(GLOBAL.require("prefabs/farm_plant_defs").PLANT_DEFS) do
+	if def.product ~= nil then
+		CROPS[def.product] = true
+	end
+	if def.seed ~= nil then
+		CROPS[def.seed] = true
+	end
+end
+params.wunny_bunnygarden = GLOBAL.deepcopy(params.treasurechest)
+function params.wunny_bunnygarden.itemtestfn(container, item, slot)
+	return not container.inst:HasTag("burnt") and CROPS[item.prefab] == true
+end
+
+-- O treino entra antes: assim a enfermaria fica acima dele na árvore, e as ordens acima das duas.
+local Training = GLOBAL.require("wunny_training")
+for _, name in ipairs(Training.TRAINEES) do
+	AddPrefabPostInit(name, function(inst)
+		if GLOBAL.TheWorld.ismastersim then
+			inst._wunny_trainee = true
+			Training.Install(inst)
+		end
+	end)
 end
 
 local Clinic = GLOBAL.require("wunny_clinic")
@@ -128,6 +177,18 @@ AddItem("wunny_carrotlantern", "Carrot Lantern", "Lights up in the dark. Burns c
 	{ Ingredient("cutstone", 1), Ingredient("carrot", 3), Ingredient("goldnugget", 1) }, "LIGHT", TECH.SCIENCE_ONE, 1.5)
 AddItem("wunny_bunnyclinic", "Bunny Infirmary", "Wounded bunnymen come here to heal. Uses up carrots or honey",
 	{ Ingredient("silk", 6), Ingredient("twigs", 4), Ingredient("carrot", 4), Ingredient("honey", 2) }, "STRUCTURES", TECH.SCIENCE_ONE, 3)
+AddItem("wunny_bunnyring", "Bunny Ring", "Idle bunnymen spar here and get tougher, up to a limit. Uses up carrots",
+	{ Ingredient("boards", 3), Ingredient("rope", 4), Ingredient("carrot", 6), Ingredient("goldnugget", 2) }, "STRUCTURES", TECH.SCIENCE_ONE, 5)
+AddItem("wunny_carrotshrine", "Carrot Shrine", "One offering a day: carrot for speed, honey for healing, seeds for harvest",
+	{ Ingredient("cutstone", 3), Ingredient("goldnugget", 4), Ingredient("carrot", 6) }, "STRUCTURES", TECH.SCIENCE_ONE, 2)
+AddItem("wunny_bunnygarden", "Bunny Garden", "Home of a gardener who plants, waters and harvests the farm plots around it",
+	{ Ingredient("boards", 4), Ingredient("carrot", 5), Ingredient("manrabbit_tail", 2), Ingredient("farm_hoe", 1) }, "GARDENING", TECH.SCIENCE_ONE, 2)
+AddItem("wunny_carrotbomb", "Carrot Bomb", "Bursts into little bunnies that lure enemies away. Bosses don't fall for it",
+	{ Ingredient("carrot", 4), Ingredient("nitre", 3), Ingredient("silk", 2) }, "WEAPONS", TECH.SCIENCE_ONE)
 
+STRINGS.NAMES.WUNNY_DECOYBUNNY = "Decoy Bunny"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_DECOYBUNNY = "Look at me! Look at me!"
+STRINGS.NAMES.WUNNY_GARDENERBUNNYMAN = "Gardener Bunnyman"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_GARDENERBUNNYMAN = "He even talks to the plants."
 STRINGS.NAMES.WUNNY_GUARDBUNNYMAN = "Guard Bunnyman"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_GUARDBUNNYMAN = "He takes his job very seriously."

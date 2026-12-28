@@ -168,6 +168,11 @@ local function Finish(inst)
 	inst:PushEvent("locomote")
 end
 
+-- Embaixo ou descendo; a partir do momento em que começa a sair, não.
+local function IsUnder(inst)
+	return inst.is_burrowdashing and inst.sg.currentstate.name ~= "wunny_burrow_out"
+end
+
 local function CanChangeState(inst)
 	return not (inst.sg == nil or inst.sg:HasStateTag("busy") or inst.sg:HasStateTag("attack")
 		or inst.components.health:IsDead() or inst:HasTag("playerghost"))
@@ -179,6 +184,7 @@ local function Toggle(inst)
 	elseif inst.is_burrowdashing then
 		inst:ClearBufferedAction()
 		inst.sg:GoToState("wunny_burrow_out")
+		inst:PushEvent("wunny_burrowdash_stop")
 		return
 	end
 	-- Não serve para fugir de briga nem para usar montada.
@@ -188,6 +194,7 @@ local function Toggle(inst)
 	end
 	inst:ClearBufferedAction()
 	inst.sg:GoToState("wunny_burrow_in")
+	inst:PushEvent("wunny_burrowdash_start") -- a tropa cava junto (wunny_burrowarmy.lua)
 end
 
 --------------------------------------------------------------------------------------
@@ -309,4 +316,12 @@ return {
 	SETTINGS = SETTINGS,
 	Install = Install,
 	PatchStategraph = PatchStategraph,
+	IsUnder = IsUnder,
+	-- peças usadas também pela tropa
+	SpawnAt = SpawnAt,
+	RemoveFx = RemoveFx,
+	SetHidden = SetHidden,
+	SetNoTarget = SetNoTarget,
+	StartTravel = StartTravel,
+	StopTravel = StopTravel,
 }

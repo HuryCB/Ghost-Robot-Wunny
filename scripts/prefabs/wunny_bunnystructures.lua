@@ -1,4 +1,4 @@
--- Torre de guarda, armaria, comedouro, lampião e enfermaria (números e receitas em wunny_bunnykit.lua).
+-- Torre de guarda, armaria, comedouro, lampião, enfermaria, ringue, altar e horta (números e receitas em wunny_bunnykit.lua).
 
 require "prefabutil"
 require "worldsettingsutil"
@@ -101,13 +101,34 @@ local function MakeStructure(name, def)
 		return inst
 	end
 
-	local assets = { Asset("ANIM", "anim/" .. name .. ".zip"), Asset("ANIM", "anim/" .. def.bank .. ".zip") }
+	local assets = { Asset("ANIM", "anim/" .. name .. ".zip"), Asset("ANIM", "anim/" .. (def.zip or def.bank) .. ".zip") }
+	for _, zip in ipairs(def.extra or {}) do
+		table.insert(assets, Asset("ANIM", "anim/" .. zip .. ".zip"))
+	end
 	return Prefab(name, fn, assets, def.prefabs),
 		MakePlacer(name .. "_placer", def.bank, name, def.placer, nil, nil, nil, nil, nil, nil,
 			function(inst)
 				inst.AnimState:Hide("UPGRADED") -- armaria
 				inst.AnimState:Hide("flag") -- torre: só com rei
+				if def.placerinit ~= nil then
+					def.placerinit(inst)
+				end
 			end)
+end
+
+-- Soma dados ao que a estrutura já salva (queimada ou não).
+local function AddSave(inst, onsave, onload)
+	local _OnSave, _OnLoad = inst.OnSave, inst.OnLoad
+	inst.OnSave = function(_, data)
+		_OnSave(inst, data)
+		onsave(data)
+	end
+	inst.OnLoad = function(_, data)
+		if data ~= nil then
+			onload(data)
+		end
+		_OnLoad(inst, data)
+	end
 end
 
 local function IsWorking(inst)
@@ -427,14 +448,234 @@ local clinic = {
 		inst.components.preserver:SetPerishRateMultiplier(CLINIC.perish)
 		inst:DoPeriodicTask(CLINIC.period, TreatPatients)
 
-		local _OnSave, _OnLoad = inst.OnSave, inst.OnLoad
-		inst.OnSave = function(_, data)
-			_OnSave(inst, data)
-			data.dose = inst._dose
+		AddSave(inst, function(data) data.dose = inst._dose end, function(data) inst._dose = data.dose end)
+	end,
+}
+
+--------------------------------------------------------------------------------
+-- Ringue: vagas e cenouras do treino (quem decide treinar é o coelho, em wunny_training.lua)
+--------------------------------------------------------------------------------
+local TRAINING = KIT.TRAINING
+local RING_OFFSET = 2.3 -- o sino fica na beirada de trás, na câmera padrão
+local SEAT = .65
+
+-- Duas duplas, cada uma de frente para o colega: 1 com 2, 3 com 4.
+local SEATS = {
+	Vector3(SEAT * 2, 0, 0), Vector3(0, 0, SEAT * 2),
+	Vector3(0, 0, -SEAT * 2), Vector3(-SEAT * 2, 0, 0),
+}
+local PARTNER = { 2, 1, 4, 3 }
+
+-- Só desenho, criado em cada tela (e na prévia de construção).
+local function AddRingArt(inst)
+	if TheNet:IsDedicated() then
+		return
+	end
+	local ring = CreateEntity()
+	ring:AddTag("DECOR")
+	ring:AddTag("NOCLICK")
+	ring.entity:SetCanSleep(false)
+	ring.persists = false
+	ring.entity:AddTransform()
+	ring.entity:AddAnimState()
+	ring.AnimState:SetBank("yotr_fightring")
+	ring.AnimState:SetBuild("yotr_fightring")
+	ring.AnimState:PlayAnimation("idle")
+	ring.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+	ring.AnimState:SetLayer(LAYER_BACKGROUND)
+	ring.AnimState:SetSortOrder(1)
+	ring.AnimState:SetScale(TRAINING.ring_scale, TRAINING.ring_scale)
+	ring.entity:SetParent(inst.entity)
+	ring.Transform:SetPosition(RING_OFFSET, 0, RING_OFFSET)
+	if inst.components.placer ~= nil then
+		inst.components.placer:LinkEntity(ring)
+	end
+end
+
+local function GetCenter(inst)
+	return inst:GetPosition() + Vector3(RING_OFFSET, 0, RING_OFFSET)
+end
+
+-- Lugar deste coelho e o colega dele; nil se não há vaga.
+local function GetSeat(inst, bunny)
+	local mine
+	for i = 1, TRAINING.seats do
+		local other = inst._trainees[i]
+		if other ~= nil and other ~= bunny and (not other:IsValid() or other._wunny_ring ~= inst or other:IsInLimbo()
+			or GetTime() - other._wunny_ringtime > 3) then -- foi fazer outra coisa
+			inst._trainees[i] = nil
+			other = nil
 		end
-		inst.OnLoad = function(_, data)
-			inst._dose = data ~= nil and data.dose or nil
-			_OnLoad(inst, data)
+		if other == bunny then
+			mine = i
+		end
+	end
+	if mine == nil then
+		for i = 1, TRAINING.seats do
+			if inst._trainees[i] == nil then
+				mine = i
+				break
+			end
+		end
+		if mine == nil then
+			return nil
+		end
+		inst._trainees[mine] = bunny
+	end
+	return GetCenter(inst) + SEATS[mine], inst._trainees[PARTNER[mine]]
+end
+
+local function HasFood(inst, bunny)
+	return IsWorking(inst) and ((bunny._wunny_fed or 0) > 0 or inst.components.container:Has("carrot", 1))
+end
+
+-- Cada cenoura sustenta um coelho por um tempo de treino.
+local function TakeFood(inst, bunny, dt)
+	bunny._wunny_fed = (bunny._wunny_fed or 0) - dt
+	if bunny._wunny_fed <= 0 then
+		if not inst.components.container:Has("carrot", 1) then
+			bunny._wunny_fed = nil
+			return false
+		end
+		inst.components.container:ConsumeByName("carrot", 1)
+		bunny._wunny_fed = TRAINING.seconds_per_carrot
+		inst.AnimState:PlayAnimation("ring")
+		inst.AnimState:PushAnimation("idle", true)
+		inst.SoundEmitter:PlaySound("yotr_2023/common/arena_round_end_bell")
+	end
+	return true
+end
+
+-- Quem cochila de dia não pensa: o ringue chama.
+local function CallTrainees(inst)
+	if not IsWorking(inst) or not inst.components.container:Has("carrot", 1) then
+		return
+	end
+	local Training = require("wunny_training")
+	local x, y, z = inst.Transform:GetWorldPosition()
+	for _, bunny in ipairs(TheSim:FindEntities(x, y, z, TRAINING.range, BUNNY_TAGS, NO_TAGS)) do
+		local sleeper = bunny.components.sleeper
+		if sleeper ~= nil and sleeper:IsAsleep() and bunny._wunny_trainee
+			and bunny.components.follower:GetLeader() ~= nil and Training.GetRing(bunny) ~= nil then
+			sleeper:WakeUp()
+		end
+	end
+end
+
+local ring = {
+	bank = "yotr_fightring_bell", placer = "idle", radius = .4, material = "wood",
+	extra = { "yotr_fightring" },
+	prefabs = { "collapse_small", "carnival_confetti_fx" },
+	placerinit = AddRingArt,
+	common = function(inst)
+		inst:AddTag("wunny_ring")
+		AddRingArt(inst)
+	end,
+	master = function(inst)
+		inst._trainees = {}
+		inst.GetCenter = GetCenter
+		inst.GetSeat = GetSeat
+		inst.HasFood = HasFood
+		inst.TakeFood = TakeFood
+		inst:AddComponent("container")
+		inst.components.container:WidgetSetup("wunny_bunnyring")
+		inst:DoPeriodicTask(3, function()
+			if inst.components.container ~= nil then -- o que estragou trancaria o espaço
+				inst.components.container:DropEverythingByFilter(function(_, item) return item.prefab ~= "carrot" end)
+				CallTrainees(inst)
+			end
+		end)
+	end,
+}
+
+--------------------------------------------------------------------------------
+-- Altar: guarda a bênção do dia (o que ela faz está em wunny_blessing.lua)
+--------------------------------------------------------------------------------
+local BLESSING = KIT.BLESSING
+
+local function SetBlessing(inst, kind)
+	inst._blessing = kind
+	if kind ~= nil then
+		TheWorld._wunny_shrine = inst
+		inst.AnimState:Show("offering")
+	else
+		if TheWorld._wunny_shrine == inst then
+			TheWorld._wunny_shrine = nil
+		end
+		inst.AnimState:Hide("offering")
+	end
+end
+
+local function Say(giver, text)
+	if giver ~= nil and giver.components.talker ~= nil then
+		giver.components.talker:Say(text)
+	end
+end
+
+local shrine = {
+	bank = "rabbitshrine", zip = "yotr_rabbitshrine", placer = "placer", radius = .6, material = "stone",
+	prefabs = { "collapse_small" },
+	placerinit = function(inst)
+		inst.AnimState:Hide("offering")
+	end,
+	master = function(inst)
+		local Blessing = require("wunny_blessing")
+		inst:AddComponent("timer")
+		inst:AddComponent("trader")
+		inst.components.trader:SetAcceptTest(function(_, item)
+			return BLESSING.kinds[item.prefab] ~= nil and Blessing.GetKind() == nil
+		end)
+		inst.components.trader.onrefuse = function(_, giver, item)
+			Say(giver, BLESSING.kinds[item.prefab] == nil and "Ele aceita cenoura, mel ou sementes."
+				or "A bênção de hoje ainda está valendo.")
+		end
+		inst.components.trader.onaccept = function(_, giver, item)
+			local kind = BLESSING.kinds[item.prefab]
+			SetBlessing(inst, kind)
+			inst.components.timer:StartTimer("blessing", BLESSING.time)
+			inst.AnimState:PlayAnimation("use")
+			inst.AnimState:PushAnimation("idle", true)
+			inst.SoundEmitter:PlaySound("dontstarve/common/plant")
+			Say(giver, BLESSING.says[kind])
+		end
+		inst:ListenForEvent("timerdone", function() SetBlessing(inst, nil) end)
+		inst:ListenForEvent("onremove", function() SetBlessing(inst, nil) end)
+		inst:DoPeriodicTask(BLESSING.period, function()
+			if TheWorld._wunny_shrine == inst then
+				Blessing.Tick()
+			end
+		end)
+		SetBlessing(inst, nil)
+		AddSave(inst, function(data) data.blessing = inst._blessing end, function(data)
+			if data.blessing ~= nil and inst.components.timer:TimerExists("blessing") then
+				SetBlessing(inst, data.blessing)
+			end
+		end)
+	end,
+}
+
+--------------------------------------------------------------------------------
+-- Horta: a casa do jardineiro, com as sementes e a colheita
+--------------------------------------------------------------------------------
+local garden = {
+	bank = "merm_toolshed", placer = "placer", radius = .6, material = "wood", hide = "UPGRADED",
+	prefabs = { "wunny_gardenerbunnyman", "collapse_small" },
+	master = function(inst)
+		inst:AddComponent("container")
+		inst.components.container:WidgetSetup("wunny_bunnygarden")
+		inst:AddComponent("preserver")
+		inst.components.preserver:SetPerishRateMultiplier(KIT.GARDEN.perish)
+		inst.OnStored = function()
+			inst.AnimState:PlayAnimation("use")
+			inst.AnimState:PushAnimation("idle", true)
+			inst.SoundEmitter:PlaySound("dontstarve/common/rabbit_hutch_door")
+		end
+
+		inst:AddComponent("spawner")
+		WorldSettings_Spawner_SpawnDelay(inst, KIT.GARDEN.respawn, TUNING.RABBITHOUSE_ENABLED)
+		inst.components.spawner:Configure("wunny_gardenerbunnyman", KIT.GARDEN.respawn)
+		inst.OnPreLoad = function(_, data)
+			WorldSettings_Spawner_PreLoad(inst, data, KIT.GARDEN.respawn)
 		end
 	end,
 }
@@ -443,6 +684,7 @@ local prefabs = {}
 for name, def in pairs({
 	wunny_bunnytower = tower, wunny_bunnyarmory = armory,
 	wunny_carrotfeeder = feeder, wunny_carrotlantern = lantern, wunny_bunnyclinic = clinic,
+	wunny_bunnyring = ring, wunny_carrotshrine = shrine, wunny_bunnygarden = garden,
 }) do
 	for _, prefab in ipairs({ MakeStructure(name, def) }) do
 		table.insert(prefabs, prefab)

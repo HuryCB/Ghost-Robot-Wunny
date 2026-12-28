@@ -13,7 +13,7 @@ local NO_TAGS = { "INLIMBO", "burnt", "fire" }
 -- Os que se tratam: o exército e o guarda da torre.
 local PATIENTS = {
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
-	"ultrabunnyman", "containerbunnyman", "bunnyman", "wunny_guardbunnyman",
+	"ultrabunnyman", "containerbunnyman", "bunnyman", "wunny_guardbunnyman", "wunny_gardenerbunnyman",
 }
 
 local function IsBusyFighting(bunny)

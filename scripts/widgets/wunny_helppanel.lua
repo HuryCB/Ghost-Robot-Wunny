@@ -47,6 +47,7 @@ local ROWS = {
 	{ orders = "Shift + ", desc = "Os coelhos param tudo e voltam para você." },
 	{ key = "H", desc = "Abre e fecha este painel." },
 	{ note = "A toca-relâmpago corre 60% mais rápido, e a fome sobe na mesma proporção." },
+	{ note = "Os coelhos livres cavam junto; quem luta ou cumpre ordem termina antes. Desliga em Ordens." },
 
 	{ header = "BOTÃO DIREITO" },
 	{ key = "numa parede", desc = "Saltar: pula pro outro lado." },

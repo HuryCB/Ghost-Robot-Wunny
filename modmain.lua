@@ -2029,6 +2029,25 @@ do
         AddStategraphState(sg, Orders.MakeState())
     end
 
+    -- A tropa cava junto com a Wunny (scripts/wunny_burrowarmy.lua). Depois das ordens: o nó da
+    -- toca fica acima do delas na árvore.
+    local BurrowArmy = GLOBAL.require("wunny_burrowarmy")
+    for prefab in pairs(Orders.ARMY) do
+        AddPrefabPostInit(prefab, function(inst)
+            if GLOBAL.TheWorld.ismastersim then
+                BurrowArmy.Install(inst)
+            end
+        end)
+    end
+    for _, sg in ipairs({ "bunnyman", "newbunnyman", "everythingbunnyman", "ultrabunnyman" }) do
+        AddStategraphPostInit(sg, BurrowArmy.PatchStategraph)
+    end
+    AddPrefabPostInit("wunny", function(inst)
+        if GLOBAL.TheWorld.ismastersim then
+            BurrowArmy.InstallLeader(inst)
+        end
+    end)
+
     -- Tecla G (ou a escolhida na configuração): painel de ordens. Com Shift, "parar e seguir" na hora.
     GLOBAL.TheInput:AddKeyDownHandler(GLOBAL["KEY_" .. ORDERS_KEY], function()
         local player = GLOBAL.ThePlayer
