@@ -34,12 +34,26 @@ configuration_options = {
 		name = "hotkey_bar",
 		client = true, -- preferência de cada jogador
 		label = "Barra de atalhos",
-		hover = "Onde mostrar as teclas da Wunny (V, R, B, H) durante o jogo.",
+		hover = "Onde mostrar as teclas da Wunny (V, R, B, G, H) durante o jogo.",
 		options = {
 			{ description = "Topo, centro", data = "center" },
 			{ description = "Topo, esquerda", data = "left" },
 			{ description = "Desligada", data = "off", hover = "O painel completo continua abrindo com o H." },
 		},
 		default = "center",
+	},
+	{
+		name = "orders_key",
+		client = true,
+		label = "Tecla das ordens",
+		hover = "Abre as ordens para os coelhos. Com Shift, eles param tudo e voltam para você.",
+		options = {
+			{ description = "G", data = "G" },
+			{ description = "J", data = "J" },
+			{ description = "K", data = "K" },
+			{ description = "N", data = "N" },
+			{ description = "Z", data = "Z" },
+		},
+		default = "G",
 	},
 }

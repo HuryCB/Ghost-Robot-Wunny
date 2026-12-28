@@ -25,6 +25,8 @@ local KEYS = {
 	{ key = "R", desc = "Toca" },
 	{ key = "B", desc = "Forma", shows_form = true },
 	{ key = "Shift+B", desc = "Trocar" },
+	{ orders = "", desc = "Ordens" },
+	{ orders = "Shift+", desc = "Chamar" },
 	{ key = "H", desc = "Ajuda" },
 }
 
@@ -35,7 +37,7 @@ local BAR_H = 28
 local KEY_SIZE = 20
 local PAD, GAP, KEY_GAP = 10, 16, 5
 
-local WunnyHotkeyBar = Class(Widget, function(self, owner, align)
+local WunnyHotkeyBar = Class(Widget, function(self, owner, align, orders_key)
 	Widget._ctor(self, "WunnyHotkeyBar")
 	self:SetClickable(false)
 
@@ -50,13 +52,14 @@ local WunnyHotkeyBar = Class(Widget, function(self, owner, align)
 	self.rows = {}
 
 	for _, row in ipairs(KEYS) do
+		local keyname = row.key or (row.orders .. orders_key) -- a das ordens é configurável
 		local cap = self.root:AddChild(Image("images/global.xml", "square.tex"))
 		cap:SetTint(GOLD[1], GOLD[2], GOLD[3], .9)
-		local key = self.root:AddChild(Text(HEADERFONT, 19, row.key, { 0, 0, 0, 1 }))
+		local key = self.root:AddChild(Text(HEADERFONT, 19, keyname, { 0, 0, 0, 1 }))
 		local desc = self.root:AddChild(Text(CHATFONT, 19, row.desc, WHITE))
 
 		table.insert(self.rows, { data = row, cap = cap, key = key, desc = desc })
-		self.keys[row.key] = cap
+		self.keys[keyname] = cap
 	end
 
 	self:Refresh()

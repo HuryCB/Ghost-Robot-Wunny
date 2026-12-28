@@ -1986,10 +1986,74 @@ do
         local panel = player ~= nil and player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.wunny_outfitpanel or nil
         if panel ~= nil then
             panel:SetState(state ~= "" and GLOBAL.json.decode(state) or nil)
+            if state ~= "" and player.HUD.controls.wunny_orderspanel ~= nil then
+                player.HUD.controls.wunny_orderspanel:Hide()
+            end
         end
     end)
     Outfit.SetSender(function(player, state)
         SendModRPCToClient(GetClientModRPC(modname, "wunny_outfit_state"), player.userid, state)
+    end)
+end
+
+-- Ordens para os coelhos (scripts/wunny_orders.lua): botões para o servidor, estado para o cliente.
+local ORDERS_KEY = GetModConfigData("orders_key", true) or "G"
+do
+    local Orders = GLOBAL.require("wunny_orders")
+    AddModRPCHandler(modname, "wunny_orders_command", Orders.Command)
+    AddModRPCHandler(modname, "wunny_orders_open", function(player)
+        if player.prefab == "wunny" then
+            Orders.SendState(player)
+        end
+    end)
+    AddClientModRPCHandler(modname, "wunny_orders_state", function(state)
+        local player = GLOBAL.ThePlayer
+        local panel = player ~= nil and player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.wunny_orderspanel or nil
+        if panel ~= nil then
+            panel:SetState(GLOBAL.json.decode(state))
+        end
+    end)
+    Orders.SetSender(function(player, state)
+        SendModRPCToClient(GetClientModRPC(modname, "wunny_orders_state"), player.userid, state)
+    end)
+
+    for prefab in pairs(Orders.ARMY) do
+        AddPrefabPostInit(prefab, function(inst)
+            if GLOBAL.TheWorld.ismastersim then
+                Orders.Install(inst)
+            end
+        end)
+    end
+    for _, sg in ipairs({ "bunnyman", "newbunnyman", "everythingbunnyman", "ultrabunnyman" }) do
+        AddStategraphState(sg, Orders.MakeState())
+    end
+
+    -- Tecla G (ou a escolhida na configuração): painel de ordens. Com Shift, "parar e seguir" na hora.
+    GLOBAL.TheInput:AddKeyDownHandler(GLOBAL["KEY_" .. ORDERS_KEY], function()
+        local player = GLOBAL.ThePlayer
+        if player == nil or player.prefab ~= "wunny" or player.HUD == nil or player.HUD:HasInputFocus() then
+            return
+        end
+        if GLOBAL.TheInput:IsKeyDown(GLOBAL.KEY_SHIFT) then
+            FlashHotkey(player, "Shift+" .. ORDERS_KEY)
+            SendModRPCToServer(GetModRPC(modname, "wunny_orders_command"), GLOBAL.table.invert(Orders.COMMANDS).follow)
+            return
+        end
+        local controls = player.HUD.controls
+        local panel = controls ~= nil and controls.wunny_orderspanel or nil
+        if panel ~= nil then
+            FlashHotkey(player, ORDERS_KEY)
+            if panel.shown then
+                panel:Hide()
+            else
+                -- Os dois painéis ocupam o mesmo lugar.
+                if controls.wunny_outfitpanel ~= nil and controls.wunny_outfitpanel.shown then
+                    SendModRPCToServer(GetModRPC(modname, "wunny_outfit_close"))
+                end
+                SendModRPCToServer(GetModRPC(modname, "wunny_orders_open"))
+                panel:Show()
+            end
+        end
     end)
 end
 
@@ -2030,7 +2094,7 @@ AddClassPostConstruct("widgets/controls", function(self)
     -- require só aqui dentro: se este arquivo fosse carregado no topo do modmain, ele
     -- rodaria também no servidor dedicado, que não tem os widgets de HUD.
     local WunnyHelpPanel = GLOBAL.require("widgets/wunny_helppanel")
-    self.wunny_helppanel = self:AddChild(WunnyHelpPanel(self.owner))
+    self.wunny_helppanel = self:AddChild(WunnyHelpPanel(self.owner, ORDERS_KEY))
 
     -- Barra sempre visível com as teclas. Nos roots do vanilla (e não solta em controls)
     -- para acompanhar o tamanho de HUD escolhido nas opções do jogo.
@@ -2038,7 +2102,7 @@ AddClassPostConstruct("widgets/controls", function(self)
     if position ~= "off" then
         local WunnyHotkeyBar = GLOBAL.require("widgets/wunny_hotkeybar")
         local left = position == "left"
-        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(self.owner, left and "left" or "center"))
+        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(self.owner, left and "left" or "center", ORDERS_KEY))
     end
 
     -- Seletor de formas (Shift+B). Existe mesmo com a barra desligada.
@@ -2053,6 +2117,10 @@ AddClassPostConstruct("widgets/controls", function(self)
         function(index) SendModRPCToServer(GetModRPC(modname, "wunny_outfit_slot"), index) end,
         function(index) SendModRPCToServer(GetModRPC(modname, "wunny_outfit_command"), index) end,
         function() SendModRPCToServer(GetModRPC(modname, "wunny_outfit_close")) end))
+
+    local WunnyOrdersPanel = GLOBAL.require("widgets/wunny_orderspanel")
+    self.wunny_orderspanel = self.bottom_root:AddChild(WunnyOrdersPanel(self.owner,
+        function(index) SendModRPCToServer(GetModRPC(modname, "wunny_orders_command"), index) end))
 end)
 
 GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_H, function()

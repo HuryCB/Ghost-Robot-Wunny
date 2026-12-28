@@ -34,6 +34,7 @@ local Text = require "widgets/text"
 -- Tipos de linha:
 --   { header = "..." }          seção
 --   { key = "...", desc = "..." }  atalho (coluna esquerda / coluna direita)
+--   { orders = "", desc = "..." }  atalho da tecla de ordens, que é configurável (com prefixo)
 --   { note = "..." }            observação, largura cheia, apagada
 --------------------------------------------------------------------------------
 local ROWS = {
@@ -42,6 +43,8 @@ local ROWS = {
 	{ key = "R", desc = "Toca-relâmpago: liga/desliga a corrida subterrânea." },
 	{ key = "B", desc = "Entra e sai da forma de coelho escolhida." },
 	{ key = "Shift + B", desc = "Escolhe entre as formas já aprendidas, em qualquer lugar." },
+	{ orders = "", desc = "Ordens para os coelhos: cortar, minerar, recolher, esperar..." },
+	{ orders = "Shift + ", desc = "Os coelhos param tudo e voltam para você." },
 	{ key = "H", desc = "Abre e fecha este painel." },
 	{ note = "A toca-relâmpago corre 60% mais rápido, e a fome sobe na mesma proporção." },
 
@@ -101,7 +104,7 @@ end
 
 --------------------------------------------------------------------------------
 
-local WunnyHelpPanel = Class(Widget, function(self, owner)
+local WunnyHelpPanel = Class(Widget, function(self, owner, orders_key)
 	Widget._ctor(self, "WunnyHelpPanel")
 
 	self.owner = owner
@@ -155,7 +158,7 @@ local WunnyHelpPanel = Class(Widget, function(self, owner)
 			w:SetHAlign(ANCHOR_LEFT)
 			w:SetPosition(0, y - h * .5)
 		else
-			local k = self:AddChild(Text(HEADERFONT, 24, row.key))
+			local k = self:AddChild(Text(HEADERFONT, 24, row.key or (row.orders .. orders_key)))
 			k:SetColour(unpack(GOLD))
 			k:SetRegionSize(LEFT_W, h)
 			k:SetHAlign(ANCHOR_RIGHT)

@@ -145,3 +145,9 @@ line, not at load time, so they're easy to miss without in-game testing of the s
 ## Equipar bunnymen
 
 `scripts/wunny_outfit.lua` (servidor) + `widgets/wunny_outfitpanel.lua` (cliente). A ação `WUNNY_OUTFIT` usa o único slot de coletor `("SCENE", "trader")` do mod: ação nova sobre `trader` entra nele. Todo item vestido passa por `Outfit.Wear`, que devolve o antigo a quem deu.
+
+## Ordens para os coelhos
+
+`scripts/wunny_orders.lua` (servidor) + `widgets/wunny_orderspanel.lua` (cliente); a ordem dos botões é a de `COMMANDS`. `Install` põe o nó de obediência no topo da árvore de cada prefab de `ARMY` e o estado `wunny_order` entra nos quatro stategraphs pelo modmain: coelho novo precisa estar em `ARMY` e, se tiver stategraph próprio, na lista do modmain. Serviço novo é uma função em `FIND` que devolve `{ target ou pos, anim, fn, valid }`.
+
+Armadilhas: bunnyman cochila de dia (a ordem acorda); criatura bloqueia plantio (`IgnoringArmy`); a distância de chegada tem de ser maior que a soma dos raios físicos.

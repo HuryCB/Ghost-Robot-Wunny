@@ -1002,6 +1002,7 @@ local function onload(inst, data)
 	-- mode. Ele mesmo ainda se adia um frame — ver o comentário grande em
 	-- wunny_bunnyform.lua. Com data == nil (OnNewSpawn) não faz nada.
 	BunnyForm.OnLoad(inst, data)
+	require("wunny_orders").OnLoad(inst, data)
 
 	-- Alinha o bônus de +50/+50/+50 com o rei (ele pode ter morrido com ela offline).
 	-- Adiado para rodar com os máximos do save já restaurados.
@@ -2125,6 +2126,7 @@ local function OnSave(inst, data)
 	data.wortox_soulhopcost = inst._wortox_soulhop_cost
 
 	BunnyForm.OnSave(inst, data)
+	require("wunny_orders").OnSave(inst, data)
 end
 
 local function OnLightningStrike(inst)
