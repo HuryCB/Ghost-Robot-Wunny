@@ -721,7 +721,7 @@ local function ForceDespawnShadowMinions(inst)
 end
 
 local function OnDespawn(inst, migrationdata)
-	inst._wunny_leaving = true -- o coelho carregador sai junto (wunny_packbunny.lua)
+	require("wunny_packbunny").OnDespawn(inst) -- primeiro: logo abaixo os seguidores são soltos
 	if inst.woby ~= nil then
 		inst.woby:OnPlayerLinkDespawn()
 		inst.woby:PushEvent("player_despawn")
@@ -1005,6 +1005,8 @@ local function onload(inst, data)
 	BunnyForm.OnLoad(inst, data)
 	require("wunny_orders").OnLoad(inst, data)
 	require("wunny_packbunny").OnLoad(inst, data)
+	require("wunny_refuse").OnLoad(inst, data)
+	require("wunny_hug").OnLoad(inst, data)
 
 	-- Alinha o bônus de +50/+50/+50 com o rei (ele pode ter morrido com ela offline).
 	-- Adiado para rodar com os máximos do save já restaurados.
@@ -2130,6 +2132,8 @@ local function OnSave(inst, data)
 	BunnyForm.OnSave(inst, data)
 	require("wunny_orders").OnSave(inst, data)
 	require("wunny_packbunny").OnSave(inst, data)
+	require("wunny_refuse").OnSave(inst, data)
+	require("wunny_hug").OnSave(inst, data)
 end
 
 local function OnLightningStrike(inst)

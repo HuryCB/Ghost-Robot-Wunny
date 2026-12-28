@@ -138,11 +138,23 @@ end
 --------------------------------------------------------------------------------
 -- Salvar com a dona
 --------------------------------------------------------------------------------
-local function OnSave(player, data)
+local function GetRecords(player)
 	local records = {}
 	for _, pack in ipairs(GetPacks(player)) do
 		table.insert(records, (pack:GetSaveRecord()))
 	end
+	return records
+end
+
+-- Na saída o jogo solta os seguidores e só depois salva a jogadora: o registro dos carregadores
+-- tem de ser feito antes, senão eles somem com a carga.
+local function OnDespawn(player)
+	-- Pode rodar duas vezes (servidor fechando enquanto ela cai): vale a primeira.
+	player._wunny_leaving = player._wunny_leaving or GetRecords(player)
+end
+
+local function OnSave(player, data)
+	local records = player._wunny_leaving or GetRecords(player)
 	data.wunny_packs = #records > 0 and records or nil
 end
 
@@ -211,6 +223,7 @@ return {
 	Install = Install,
 	InstallTrader = InstallTrader,
 	InstallPlayer = InstallPlayer,
+	OnDespawn = OnDespawn,
 	OnSave = OnSave,
 	OnLoad = OnLoad,
 }

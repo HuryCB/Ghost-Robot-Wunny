@@ -57,6 +57,34 @@ configuration_options = {
 		default = "G",
 	},
 	{
+		name = "refuse_key",
+		client = true,
+		label = "Tecla de recusar itens",
+		hover = "Num item: ele não entra mais sozinho no inventário. Fora de item: abre a lista.",
+		options = {
+			{ description = "N", data = "N" },
+			{ description = "Z", data = "Z" },
+			{ description = "J", data = "J" },
+			{ description = "K", data = "K" },
+			{ description = "G", data = "G" },
+		},
+		default = "N",
+	},
+	{
+		name = "hug_key",
+		client = true,
+		label = "Tecla do abraço",
+		hover = "Abraça um coelho que segue você e recupera um pouco de sanidade.",
+		options = {
+			{ description = "N", data = "N" },
+			{ description = "Z", data = "Z" },
+			{ description = "J", data = "J" },
+			{ description = "K", data = "K" },
+			{ description = "G", data = "G" },
+		},
+		default = "Z",
+	},
+	{
 		name = "bunnies_spare_players", -- vale para o mundo todo
 		label = "Coelhos poupam jogadores",
 		hover = "Em mundo sem PvP, os coelhos da Wunny não atacam jogadores, e só a Wunny pode mirar neles.",

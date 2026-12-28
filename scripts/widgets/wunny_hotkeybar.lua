@@ -27,6 +27,8 @@ local KEYS = {
 	{ key = "Shift+B", desc = "Trocar" },
 	{ orders = "", desc = "Ordens" },
 	{ orders = "Shift+", desc = "Chamar" },
+	{ extra = "refuse", desc = "Recusar" },
+	{ extra = "hug", desc = "Abraço" },
 	{ key = "H", desc = "Ajuda" },
 }
 
@@ -52,7 +54,7 @@ local WunnyHotkeyBar = Class(Widget, function(self, owner, align, orders_key)
 	self.rows = {}
 
 	for _, row in ipairs(KEYS) do
-		local keyname = row.key or (row.orders .. orders_key) -- a das ordens é configurável
+		local keyname = row.key or (row.extra ~= nil and TUNING.WUNNY_KEYS[row.extra]) or (row.orders .. orders_key) -- configuráveis
 		local cap = self.root:AddChild(Image("images/global.xml", "square.tex"))
 		cap:SetTint(GOLD[1], GOLD[2], GOLD[3], .9)
 		local key = self.root:AddChild(Text(HEADERFONT, 19, keyname, { 0, 0, 0, 1 }))

@@ -20,6 +20,7 @@ local ARMY = table.invert({
 })
 
 local Pack = require("wunny_packbunny") -- o carregador só obedece a Pack.ORDERS
+local Refuse = require("wunny_refuse") -- o que ela não quer receber
 
 local RANGE = 25 -- em volta da Wunny: andar com ela leva o serviço junto
 local STRAY = 35 -- até onde ela pode se afastar do que estava ao alcance
@@ -145,7 +146,8 @@ local function HandOver(bunny, order, item, chest)
 			inventory:GiveItem(item)
 		end
 	else
-		order.leader.components.inventory:GiveItem(item, nil, pos)
+		local hers = order.leader.components.inventory
+		Refuse.Automatic(order.leader, hers.GiveItem, hers, item, nil, pos)
 		if item:IsValid() and not item.components.inventoryitem:IsHeld() then
 			order.ignore[item] = true -- mochila cheia, ficou no chão: não buscar de novo
 		end
@@ -177,6 +179,7 @@ local function CollectJob(bunny, order, recent)
 	local leader = order.leader
 	local function filter(_, item)
 		return not order.ignore[item]
+			and not Refuse.IsRefused(leader, item.prefab)
 			and item.components.health == nil
 			and (not recent or item:GetTimeAlive() <= GetTime() - order.started)
 			and leader:IsNear(item, STRAY)

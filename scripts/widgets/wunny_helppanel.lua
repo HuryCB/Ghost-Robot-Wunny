@@ -35,6 +35,7 @@ local Text = require "widgets/text"
 --   { header = "..." }          seção
 --   { key = "...", desc = "..." }  atalho (coluna esquerda / coluna direita)
 --   { orders = "", desc = "..." }  atalho da tecla de ordens, que é configurável (com prefixo)
+--   { extra = "refuse", desc = "..." }  tecla de TUNING.WUNNY_KEYS (wunny_comforts.lua)
 --   { note = "..." }            observação, largura cheia, apagada
 --------------------------------------------------------------------------------
 local ROWS = {
@@ -45,6 +46,8 @@ local ROWS = {
 	{ key = "Shift + B", desc = "Escolhe entre as formas já aprendidas, em qualquer lugar." },
 	{ orders = "", desc = "Ordens para os coelhos: cortar, minerar, recolher, esperar..." },
 	{ orders = "Shift + ", desc = "Os coelhos param tudo e voltam para você." },
+	{ extra = "refuse", desc = "Num item: recusa ou volta a aceitar. Fora de item: abre a lista." },
+	{ extra = "hug", desc = "Abraça um coelho seu e recupera sanidade, uma vez por dia." },
 	{ key = "H", desc = "Abre e fecha este painel." },
 	{ note = "A toca-relâmpago corre 60% mais rápido, e a fome sobe na mesma proporção." },
 	{ note = "Os coelhos livres cavam junto; quem luta ou cumpre ordem termina antes. Desliga em Ordens." },
@@ -75,9 +78,9 @@ local PAD_X = 34
 local PAD_Y = 24
 
 local TITLE_H = 52
-local HEADER_H = 40
-local ROW_H = 30
-local NOTE_H = 26
+local HEADER_H = 36
+local ROW_H = 28
+local NOTE_H = 24
 
 -- Coluna esquerda alinhada à DIREITA e a direita à ESQUERDA: as duas encostam na
 -- calha do meio, então "V" e "numa casa de coelho" terminam no mesmo x e as
@@ -159,7 +162,7 @@ local WunnyHelpPanel = Class(Widget, function(self, owner, orders_key)
 			w:SetHAlign(ANCHOR_LEFT)
 			w:SetPosition(0, y - h * .5)
 		else
-			local k = self:AddChild(Text(HEADERFONT, 24, row.key or (row.orders .. orders_key)))
+			local k = self:AddChild(Text(HEADERFONT, 24, row.key or (row.extra ~= nil and TUNING.WUNNY_KEYS[row.extra]) or (row.orders .. orders_key)))
 			k:SetColour(unpack(GOLD))
 			k:SetRegionSize(LEFT_W, h)
 			k:SetHAlign(ANCHOR_RIGHT)
