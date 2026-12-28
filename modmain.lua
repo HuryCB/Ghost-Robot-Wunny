@@ -54,7 +54,6 @@ PrefabFiles = {
     "wunny_burrow",
     "wunny_burrow_mapicon",
     "wunny_burrowdash_fx",
-    "wunny_burrowdash_rabbit_fx",
     -- "beardlordback"
 }
 
@@ -1894,8 +1893,8 @@ local function FlashHotkey(player, key)
     end
 end
 
--- Tecla R: liga/desliga a "toca-relâmpago" da Wunny (ver ToggleBurrowDash em
--- wunny.lua). HasInputFocus() evita disparar enquanto o jogador está
+-- Tecla R: liga/desliga a "toca-relâmpago" da Wunny (ver scripts/wunny_burrowdash.lua).
+-- HasInputFocus() evita disparar enquanto o jogador está
 -- digitando no chat/console.
 --
 -- VIA RPC, pelo mesmo motivo do V e do B logo abaixo: inst.ToggleBurrowDash é definida
@@ -1904,7 +1903,7 @@ end
 -- num dedicado o ThePlayer do cliente é o replica, onde o campo é nil — a tecla
 -- simplesmente não fazia nada e, por causa do "~= nil", também não deixava erro no log.
 AddModRPCHandler(modname, "wunny_burrowdash_toggle", function(player)
-    -- Validação toda no servidor (ver StartBurrowDash: nada de ativar em combate):
+    -- Validação toda no servidor (Toggle em wunny_burrowdash.lua: nada de ativar em combate):
     -- o cliente pode mandar este RPC à vontade e o pior que consegue é um no-op.
     if player ~= nil and player:HasTag("wunny") and player.ToggleBurrowDash ~= nil then
         player:ToggleBurrowDash()
@@ -2302,6 +2301,7 @@ end)
 -- para desviá-los na forma, e precisa achar este já registrado).
 AddStategraphPostInit("wilson", function(sg)
     GLOBAL.require("wunny_jumpwall").PatchStategraph(sg)
+    GLOBAL.require("wunny_burrowdash").PatchStategraph(sg)
 end)
 
 -- IMPORTANTE: o patch da forma bunnyman tem que vir DEPOIS do bloco acima. Aquele

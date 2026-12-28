@@ -3,11 +3,11 @@
 Parte dos builds do próprio jogo (mesmas animações, desenho novo por cima). Precisa de Pillow e numpy:
     python tools/gen_bunnykit_art.py "<DST>/data/anim"
 """
-import os, sys, zipfile
+import math, os, sys, zipfile
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from gen_bunny_armor_anim import parse
-from gen_royal_art import read_build, read_tex, write_build, write_tex, save, frame_image, smallhash
+from gen_royal_art import read_build, read_tex, write_build, write_tex, frame_image, smallhash
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DST = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -18,6 +18,7 @@ LEAF = [(0, (0, 0, 0)), (45, (34, 44, 12)), (95, (78, 98, 28)), (150, (118, 144,
 PUFF = [(0, (0, 0, 0)), (26, (30, 26, 28)), (52, (168, 156, 156)), (72, (232, 224, 216)), (95, (250, 246, 240)), (255, (255, 255, 255))]
 FUR = [(0, (0, 0, 0)), (60, (26, 22, 30)), (120, (58, 50, 64)), (170, (88, 78, 96)), (210, (124, 112, 134)), (255, (170, 158, 180))]
 CREAM = [(0, (0, 0, 0)), (60, (66, 54, 48)), (120, (164, 142, 122)), (170, (224, 206, 180)), (210, (246, 234, 212)), (255, (255, 250, 238))]
+CLOTH = [(0, (0, 0, 0)), (45, (58, 50, 46)), (80, (176, 168, 160)), (122, (243, 238, 228)), (255, (255, 252, 246))]
 GORE = [(0, (0, 0, 0)), (60, (48, 14, 34)), (110, (112, 28, 66)), (255, (214, 120, 160))]
 FLAG = [(0, (0, 0, 0)), (35, (92, 14, 24)), (60, (150, 28, 36)), (120, (206, 150, 48)), (255, (250, 214, 110))]
 
@@ -46,33 +47,45 @@ class Build:
         self.zip = zipfile.ZipFile(os.path.join(folder or DST, name + ".zip"))
         self.ver, _, atlases, self.symbols, self.verts, self.names = read_build(self.zip.read("build.bin"))
         self.atlases = [read_tex(self.zip.read(a)) for a in atlases]
-        assert len(self.atlases) == 1
 
     def frames(self, symbol):
         for h, frames in self.symbols:
             if self.names.get(h, "").lower() == symbol.lower():
                 return frames
 
+    def page(self, frame):
+        return self.atlases[int(round(self.verts[frame[6], 5]))]
+
     def box(self, frame):
         v = self.verts[frame[6]:frame[6] + frame[7]]
-        w, h = self.atlases[0].size
+        w, h = self.page(frame).size
         return [round(x) for x in (v[:, 3].min() * w, (1 - v[:, 4].max()) * h, v[:, 3].max() * w, (1 - v[:, 4].min()) * h)]
 
     def image(self, symbol, index=0):
-        return self.atlases[0].crop(self.box(self.frames(symbol)[index]))
+        frame = self.frames(symbol)[index]
+        return self.page(frame).crop(self.box(frame))
 
     def edit(self, symbol, fn):
         done = set()
         for i, frame in enumerate(self.frames(symbol)):
             box = tuple(self.box(frame))
-            if frame[7] and box not in done:  # quadros podem dividir o mesmo pedaço
-                done.add(box)
-                out = fn(self.atlases[0].crop(box), i)
+            if not frame[7]:
+                continue
+            page = self.page(frame)
+            if (id(page), box) not in done:  # quadros podem dividir o mesmo pedaço
+                done.add((id(page), box))
+                out = fn(page.crop(box), i)
                 assert out.size == (box[2] - box[0], box[3] - box[1])
-                self.atlases[0].paste(out, box)
+                page.paste(out, box)
 
     def save(self, name):
-        save(name, write_build(self.ver, name, ["atlas-0.tex"], self.symbols, self.verts, self.names), self.atlases[0])
+        pages = ["atlas-%d.tex" % i for i in range(len(self.atlases))]
+        path = os.path.join(ROOT, "anim", name + ".zip")
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("build.bin", write_build(self.ver, name, pages, self.symbols, self.verts, self.names))
+            for page, atlas in zip(pages, self.atlases):
+                z.writestr(page, write_tex(atlas))
+        print(name, os.path.getsize(path), "bytes")
 
 
 def fit(img, w, h):
@@ -161,6 +174,41 @@ def lantern():
     b.save("wunny_carrotlantern")
 
 
+def heart(size, fill=(206, 44, 52), line=(20, 8, 10)):
+    k = 4
+    img = Image.new("RGBA", (size * k, size * k))
+    pts = []
+    for i in range(80):
+        t = 2 * math.pi * i / 80
+        pts.append((16 * math.sin(t) ** 3, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))))
+    place = lambda f: [(size * k / 2 + x * f, size * k * .47 + y * f) for x, y in pts]
+    d = ImageDraw.Draw(img)
+    d.polygon(place(size * k / 34), fill=line + (255,))
+    d.polygon(place(size * k / 43), fill=fill + (255,))
+    d.ellipse([size * k * .27, size * k * .25, size * k * .4, size * k * .36], fill=(240, 128, 128, 255))
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def clinic():
+    """A tenda do jogo em pano branco, com um coração na lona acima da porta."""
+    b = Build("tent")
+
+    def cloth(im, i):
+        rgb, alpha = straight(im)
+        return ramp(im, CLOTH, lambda _: rgb[..., 1] > rgb[..., 2] + 12)
+
+    def body(im, i):
+        out = cloth(im, i)
+        if i == 0:
+            mark = heart(round(im.width * .24))
+            out.alpha_composite(mark, (round(im.width * .5 - mark.width / 2), round(im.height * .36)))
+        return out
+
+    b.edit("tent_body", body)
+    b.edit("tent_flap", cloth)
+    b.save("wunny_bunnyclinic")
+
+
 def armors():
     b = Build("armor_trunkvest_winter")
     b.edit("swap_body", lambda im, i: ramp(im, PUFF))
@@ -193,6 +241,7 @@ ICONS = {
     "armor_bunnyman": ("armor_trunkvest_winter", "anim", ()),
     "armor_beardlord": ("armor_grass", "anim", ()),
     "beardlordbat": ("ham_bat", "idle", ()),
+    "wunny_bunnyclinic": ("tent", "idle", ("shadow",)),
 }
 
 
@@ -219,7 +268,8 @@ def draw(name, source, anim, hidden):
 def icons():
     """Atlas de ícones (inventário e minimapa), desenhados a partir das próprias animações."""
     k = 64
-    sheet = Image.new("RGBA", (512, k))
+    width = 2 ** math.ceil(math.log2(len(ICONS) * k))
+    sheet = Image.new("RGBA", (width, k))
     for i, (name, args) in enumerate(ICONS.items()):
         img = fit(draw(name, *args), k - 4, k - 4)
         sheet.alpha_composite(img, (i * k + (k - img.width) // 2, (k - img.height) // 2))
@@ -227,11 +277,11 @@ def icons():
     rgb, alpha = np.asarray(sheet)[..., :3].astype(float), np.asarray(sheet)[..., 3:].astype(float)
     with open(os.path.join(ROOT, "images", "wunny_bunnykit.tex"), "wb") as f:
         f.write(write_tex(join(rgb, alpha)))
-    rows = "".join('<Element name="%s.tex" u1="%.6f" u2="%.6f" v1="%.6f" v2="%.6f" />' % (n, (i * k + .5) / 512, ((i + 1) * k - .5) / 512, .5 / 64, 63.5 / 64) for i, n in enumerate(ICONS))
+    rows = "".join('<Element name="%s.tex" u1="%.6f" u2="%.6f" v1="%.6f" v2="%.6f" />' % (n, (i * k + .5) / width, ((i + 1) * k - .5) / width, .5 / 64, 63.5 / 64) for i, n in enumerate(ICONS))
     with open(os.path.join(ROOT, "images", "wunny_bunnykit.xml"), "w") as f:
         f.write('<Atlas><Texture filename="wunny_bunnykit.tex" /><Elements>' + rows + "</Elements></Atlas>")
 
 
 if __name__ == "__main__":
-    tower(), armory(), feeder(), lantern(), armors(), bat()
+    tower(), armory(), feeder(), lantern(), armors(), bat(), clinic()
     icons()

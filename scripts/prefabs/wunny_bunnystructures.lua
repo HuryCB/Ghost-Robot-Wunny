@@ -1,4 +1,4 @@
--- Torre de guarda, armaria, comedouro e lampião (números e receitas em wunny_bunnykit.lua).
+-- Torre de guarda, armaria, comedouro, lampião e enfermaria (números e receitas em wunny_bunnykit.lua).
 
 require "prefabutil"
 require "worldsettingsutil"
@@ -6,7 +6,7 @@ require "worldsettingsutil"
 local KIT = TUNING.WUNNY_KIT
 
 --------------------------------------------------------------------------------
--- O que as quatro têm em comum
+-- O que elas têm em comum
 --------------------------------------------------------------------------------
 local function OnHammered(inst)
 	if inst.components.burnable ~= nil and inst.components.burnable:IsBurning() then
@@ -330,10 +330,119 @@ local lantern = {
 	end,
 }
 
+--------------------------------------------------------------------------------
+-- Enfermaria: cura quem veio se tratar (quem decide vir é o coelho, em wunny_clinic.lua)
+--------------------------------------------------------------------------------
+local CLINIC = KIT.CLINIC
+
+local function IsMedicine(item)
+	return CLINIC.medicine[item.prefab] ~= nil
+end
+
+local function HasMedicine(inst)
+	return IsWorking(inst) and ((inst._dose or 0) > 0 or inst.components.container:FindItem(IsMedicine) ~= nil)
+end
+
+local function HasRoomFor(inst, bunny)
+	local others = 0
+	for patient in pairs(inst._patients) do
+		if not patient:IsValid() or patient._wunny_clinic ~= inst or patient:IsInLimbo() then
+			inst._patients[patient] = nil
+		elseif patient ~= bunny then
+			others = others + 1
+		end
+	end
+	if others >= CLINIC.beds then
+		return false
+	end
+	inst._patients[bunny] = true
+	return true
+end
+
+local function TakeDose(inst)
+	if (inst._dose or 0) <= 0 then
+		local item = inst.components.container:FindItem(IsMedicine)
+		if item == nil then
+			return false
+		end
+		inst._dose = CLINIC.medicine[item.prefab]
+		inst.components.container:RemoveItem(item):Remove() -- só um da pilha
+	end
+	return true
+end
+
+local function TreatPatients(inst)
+	local container = inst.components.container
+	if container ~= nil then -- o que estragou trancaria o espaço
+		container:DropEverythingByFilter(function(_, item) return not IsMedicine(item) end)
+	end
+	if not HasMedicine(inst) then
+		return
+	end
+	-- Quem dorme ferido não pensa: a tenda chama.
+	local Clinic = require("wunny_clinic")
+	local x, y, z = inst.Transform:GetWorldPosition()
+	for _, bunny in ipairs(TheSim:FindEntities(x, y, z, CLINIC.range, BUNNY_TAGS, NO_TAGS)) do
+		local sleeper = bunny.components.sleeper
+		if sleeper ~= nil and sleeper:IsAsleep() and bunny.components.health ~= nil
+			and bunny.components.health:GetPercent() < CLINIC.seek and Clinic.IsPatient[bunny.prefab]
+			and Clinic.GetClinic(bunny) ~= nil then
+			sleeper:WakeUp()
+		end
+	end
+
+	local working = false
+	for bunny in pairs(inst._patients) do
+		if bunny:IsValid() and bunny._wunny_clinic == inst and bunny:IsNear(inst, CLINIC.reach + .5)
+			and bunny.components.health:IsHurt() and not bunny.components.health:IsDead() then
+			if not TakeDose(inst) then
+				break
+			end
+			local heal = math.min(CLINIC.heal, inst._dose)
+			inst._dose = inst._dose - heal
+			bunny.components.health:DoDelta(heal, nil, inst.prefab)
+			SpawnPrefab("spider_heal_target_fx").Transform:SetPosition(bunny.Transform:GetWorldPosition())
+			working = true
+		end
+	end
+	if working and not inst.AnimState:IsCurrentAnimation("enter") then
+		inst.AnimState:PlayAnimation("enter")
+		inst.AnimState:PushAnimation("idle", true)
+	end
+end
+
+local clinic = {
+	bank = "tent", placer = "idle", radius = 1, material = "wood",
+	prefabs = { "collapse_small", "spider_heal_target_fx" },
+	common = function(inst)
+		inst:AddTag("wunny_clinic")
+	end,
+	master = function(inst)
+		inst._patients = {}
+		inst.HasMedicine = HasMedicine
+		inst.HasRoomFor = HasRoomFor
+		inst:AddComponent("container")
+		inst.components.container:WidgetSetup("wunny_bunnyclinic")
+		inst:AddComponent("preserver")
+		inst.components.preserver:SetPerishRateMultiplier(CLINIC.perish)
+		inst:DoPeriodicTask(CLINIC.period, TreatPatients)
+
+		local _OnSave, _OnLoad = inst.OnSave, inst.OnLoad
+		inst.OnSave = function(_, data)
+			_OnSave(inst, data)
+			data.dose = inst._dose
+		end
+		inst.OnLoad = function(_, data)
+			inst._dose = data ~= nil and data.dose or nil
+			_OnLoad(inst, data)
+		end
+	end,
+}
+
 local prefabs = {}
 for name, def in pairs({
 	wunny_bunnytower = tower, wunny_bunnyarmory = armory,
-	wunny_carrotfeeder = feeder, wunny_carrotlantern = lantern,
+	wunny_carrotfeeder = feeder, wunny_carrotlantern = lantern, wunny_bunnyclinic = clinic,
 }) do
 	for _, prefab in ipairs({ MakeStructure(name, def) }) do
 		table.insert(prefabs, prefab)

@@ -1,45 +1,61 @@
 --[[
-	Buraco puramente visual que aparece sob a Wunny quando ela ativa a
-	toca-relâmpago (ver StartBurrowDash em wunny.lua).
+	Peças visuais da toca-relâmpago (scripts/wunny_burrowdash.lua):
+	  wunny_burrowdash_hole   buraco por onde ela entra e sai
+	  wunny_burrowdash_mound  monte de terra com as orelhas dela, preso à Wunny no trajeto
+	  wunny_burrowdash_burst  torrões voando ("burst" na entrada e na saída, "dig" ao começar a cavar)
 
-	Não usa o prefab "rabbithole" de verdade de propósito: aquele tem spawner,
-	física de obstáculo e persiste no save — viraria uma toca funcional no
-	mundo. Aqui só reaproveitamos a arte dele.
+	O buraco não é o prefab "rabbithole" de verdade de propósito: aquele tem spawner, física e
+	persiste no save. Aqui só reaproveitamos a arte dele. Monte e torrões: tools/gen_burrow_art.py.
 ]]
 
-local assets =
-{
-	Asset("ANIM", "anim/rabbit_hole.zip"),
-}
+local function MakeFx(name, zip, common, master)
+	local assets = { Asset("ANIM", "anim/" .. zip .. ".zip") }
 
-local function fn()
-	local inst = CreateEntity()
+	return Prefab(name, function()
+		local inst = CreateEntity()
 
-	inst.entity:AddTransform()
-	inst.entity:AddAnimState()
-	inst.entity:AddNetwork()
+		inst.entity:AddTransform()
+		inst.entity:AddAnimState()
+		inst.entity:AddSoundEmitter()
+		inst.entity:AddNetwork()
 
-	inst:AddTag("FX")
-	inst:AddTag("NOCLICK")
+		inst:AddTag("FX")
+		inst:AddTag("NOCLICK")
 
-	inst.AnimState:SetBank("rabbithole")
-	inst.AnimState:SetBuild("rabbit_hole")
-	inst.AnimState:PlayAnimation("idle")
-	-- Desenhado NA FRENTE da Wunny, não atrás: assim a borda do buraco cobre a
-	-- parte de baixo dela e a leitura é de que ela está afundando dentro dele.
-	-- Atrás só funcionava com ela de costas — de frente o buraco aparecia
-	-- inteiro flutuando acima dos pés dela.
-	inst.AnimState:SetFinalOffset(1)
+		common(inst)
 
-	inst.persists = false
+		inst.persists = false
+		inst.entity:SetPristine()
 
-	inst.entity:SetPristine()
-
-	if not TheWorld.ismastersim then
+		if TheWorld.ismastersim and master ~= nil then
+			master(inst)
+		end
 		return inst
-	end
-
-	return inst
+	end, assets)
 end
 
-return Prefab("wunny_burrowdash_fx", fn, assets)
+local function UseBurrowArt(inst)
+	inst.AnimState:SetBank("wunny_burrow_fx")
+	inst.AnimState:SetBuild("wunny_burrow_fx")
+end
+
+return MakeFx("wunny_burrowdash_hole", "rabbit_hole", function(inst)
+		inst.AnimState:SetBank("rabbithole")
+		inst.AnimState:SetBuild("rabbit_hole")
+		inst.AnimState:PlayAnimation("idle")
+		inst.AnimState:SetLayer(LAYER_BACKGROUND)
+		inst.AnimState:SetSortOrder(3)
+	end),
+	MakeFx("wunny_burrowdash_mound", "wunny_burrow_fx", function(inst)
+		UseBurrowArt(inst)
+		inst.AnimState:PlayAnimation("appear")
+		inst.AnimState:PushAnimation("idle", true)
+		inst.Transform:SetScale(1.25, 1.25, 1.25)
+	end),
+	MakeFx("wunny_burrowdash_burst", "wunny_burrow_fx", function(inst)
+		UseBurrowArt(inst)
+		inst.AnimState:PlayAnimation("burst")
+		inst.AnimState:SetFinalOffset(2)
+	end, function(inst)
+		inst:DoTaskInTime(1, inst.Remove)
+	end)

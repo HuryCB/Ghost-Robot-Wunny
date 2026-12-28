@@ -1,5 +1,5 @@
 --[[
-	PACOTE DO EXÉRCITO: torre de guarda, armaria, comedouro, lampião, armaduras e bastão.
+	PACOTE DO EXÉRCITO: torre de guarda, armaria, comedouro, lampião, enfermaria, armaduras e bastão.
 
 	Aqui ficam números, receitas, nomes, ícones e janelas de baú. Para desligar tudo, basta tirar o
 	modimport deste arquivo no modmain (os presentes e o pagamento do rei ficam em
@@ -30,6 +30,12 @@ TUNING.WUNNY_KIT = {
 	FEEDER = { range = 14, period = 5, boost = 1, seconds_per_carrot = 120, perish = .5 },
 	-- Lampião: só gasta no escuro
 	LANTERN = { seconds_per_carrot = 120, max_carrots = 6, radius = 5 },
+	-- Enfermaria: quem tem menos que 'seek' da vida e está a até 'range' vai se tratar; cada remédio
+	-- vale tantos pontos de cura. Abaixo de 'retreat' ele larga até a briga, se não apanha há 'calm' s.
+	CLINIC = {
+		range = 25, leader_range = 30, reach = 4, seek = .7, retreat = .33, calm = 4, travel_time = 15,
+		beds = 5, period = 1, heal = 10, medicine = { carrot = 60, honey = 150 }, perish = .5,
+	},
 }
 
 -- Combustível próprio: só cenoura crua entra no lampião.
@@ -75,6 +81,20 @@ function params.wunny_carrotfeeder.itemtestfn(container, item, slot)
 	return not container.inst:HasTag("burnt") and item.prefab == "carrot"
 end
 
+params.wunny_bunnyclinic = GLOBAL.deepcopy(params.treasurechest)
+function params.wunny_bunnyclinic.itemtestfn(container, item, slot)
+	return not container.inst:HasTag("burnt") and TUNING.WUNNY_KIT.CLINIC.medicine[item.prefab] ~= nil
+end
+
+local Clinic = GLOBAL.require("wunny_clinic")
+for _, name in ipairs(Clinic.PATIENTS) do
+	AddPrefabPostInit(name, function(inst)
+		if GLOBAL.TheWorld.ismastersim then
+			Clinic.Install(inst)
+		end
+	end)
+end
+
 --------------------------------------------------------------------------------
 -- Receitas e textos
 --------------------------------------------------------------------------------
@@ -106,6 +126,8 @@ AddItem("wunny_carrotfeeder", "Carrot Feeder", "Bunnymen come back twice as fast
 	{ Ingredient("cutstone", 2), Ingredient("carrot", 4), Ingredient("boards", 1) }, "STRUCTURES", TECH.SCIENCE_ONE, 2)
 AddItem("wunny_carrotlantern", "Carrot Lantern", "Lights up in the dark. Burns carrots",
 	{ Ingredient("cutstone", 1), Ingredient("carrot", 3), Ingredient("goldnugget", 1) }, "LIGHT", TECH.SCIENCE_ONE, 1.5)
+AddItem("wunny_bunnyclinic", "Bunny Infirmary", "Wounded bunnymen come here to heal. Uses up carrots or honey",
+	{ Ingredient("silk", 6), Ingredient("twigs", 4), Ingredient("carrot", 4), Ingredient("honey", 2) }, "STRUCTURES", TECH.SCIENCE_ONE, 3)
 
 STRINGS.NAMES.WUNNY_GUARDBUNNYMAN = "Guard Bunnyman"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_GUARDBUNNYMAN = "He takes his job very seriously."

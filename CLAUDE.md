@@ -154,6 +154,12 @@ Armadilhas: bunnyman cochila de dia (a ordem acorda); criatura bloqueia plantio 
 
 ## Pacote do exército
 
-`wunny_bunnykit.lua` (modimport no modmain) concentra números (`TUNING.WUNNY_KIT`), receitas, nomes e janelas de baú; os prefabs são `wunny_bunnygear.lua` (armaduras, bastão), `wunny_bunnystructures.lua` (torre, armaria, comedouro, lampião) e `wunny_guardbunnyman.lua` (reaproveita o fn do everythingbunnyman). Presentes e pagamento do rei: `scripts/wunny_kinggifts.lua`. Builds e ícones saem de `tools/gen_bunnykit_art.py`; não editar à mão.
+`wunny_bunnykit.lua` (modimport no modmain) concentra números (`TUNING.WUNNY_KIT`), receitas, nomes e janelas de baú; os prefabs são `wunny_bunnygear.lua` (armaduras, bastão), `wunny_bunnystructures.lua` (torre, armaria, comedouro, lampião, enfermaria) e `wunny_guardbunnyman.lua` (reaproveita o fn do everythingbunnyman). Presentes e pagamento do rei: `scripts/wunny_kinggifts.lua`. Builds e ícones saem de `tools/gen_bunnykit_art.py`; não editar à mão.
 
 O comedouro adianta o timer `Spawner_SpawnDelay` das casas cujo filho passa em `Outfit.IsArmyPrefab`. O guarda não está na lista de recrutamento de `wunny.lua` nem em `ARMY` de propósito: ele não segue ninguém.
+
+A enfermaria tem dois lados: a tenda guarda o remédio e cura (`wunny_bunnystructures.lua`); o coelho decide ir (`scripts/wunny_clinic.lua`, nó na árvore dele, logo abaixo das ordens, que cedem a vez enquanto ele se trata).
+
+## Toca-relâmpago
+
+Tudo em `scripts/wunny_burrowdash.lua` (tempos em `SETTINGS`, dois estados do SGwilson só no servidor) e `prefabs/wunny_burrowdash_fx.lua`. O monte com orelhas e os torrões têm animação própria, gerada por `tools/gen_burrow_art.py`. Para ver em câmera lenta, desacelere servidor e cliente juntos, senão a animação do cliente termina antes.

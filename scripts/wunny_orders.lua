@@ -518,7 +518,8 @@ local function Yields(bunny, order)
 		return true
 	end
 	return order.type ~= "follow"
-		and (bunny.components.combat:HasTarget() or health:GetPercent() < TUNING.BUNNYMAN_PANIC_THRESH)
+		and (require("wunny_clinic").GetClinic(bunny) ~= nil -- ferido: trata-se e depois volta ao serviço
+			or bunny.components.combat:HasTarget() or health:GetPercent() < TUNING.BUNNYMAN_PANIC_THRESH)
 end
 
 local ObeyNode = Class(BehaviourNode, function(self, inst)
