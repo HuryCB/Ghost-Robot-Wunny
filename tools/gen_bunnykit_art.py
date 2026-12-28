@@ -90,7 +90,7 @@ class Build:
 def fit(img, w, h):
     img = img.crop(img.getbbox())
     k = min(w / img.width, h / img.height)
-    return img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+    return img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.BOX)
 
 
 def lantern():
@@ -228,16 +228,17 @@ ICONS = {
 }
 
 
-def draw(name, source, anim, hidden, build=None):
+def draw(name, source, anim, hidden, build=None, folder=None, only=None):
     """Primeiro quadro da animação com o build novo."""
-    b = Build(build or name, os.path.join(ROOT, "anim"))
+    b = Build(build or name, folder or os.path.join(ROOT, "anim"))
     symbols = dict(b.symbols)
     hidden = {smallhash(h) for h in hidden}
+    only = only and {smallhash(h) for h in only}
     frame = next(a for a in parse(os.path.join(DST, source + ".zip"))[1] if a[0] == anim)[4][0]
     out = Image.new("RGBA", (1400, 1600))
     for sym, num, layer, a, bb, c, d, tx, ty, _ in reversed(frame[2]):
         found = [f for f in symbols.get(sym, ()) if f[0] <= num < f[0] + f[1] and f[7]]
-        if layer in hidden or not found:
+        if layer in hidden or not found or (only and sym not in only):
             continue
         img, x0, y0 = frame_image(b.atlases, b.verts[found[0][6]:found[0][6] + found[0][7]])
         rgb, alpha = straight(img)
@@ -251,11 +252,14 @@ def draw(name, source, anim, hidden, build=None):
 def icons():
     """Atlas de ícones (inventário e minimapa), desenhados a partir das próprias animações."""
     k = 64
+    from gen_bunny_houses_icons import HOUSE_ICONS
+    ICONS.update(HOUSE_ICONS)
     width = 2 ** math.ceil(math.log2(len(ICONS) * k))
     sheet = Image.new("RGBA", (width, k))
     for i, (name, args) in enumerate(ICONS.items()):
-        img = draw(name, *args)
-        img = fit(img, k - 4, k - 4)
+        img = args() if callable(args) else draw(name, *args)
+        img = img.crop(img.getbbox()).convert("RGBa")  # premultiplicado: reduzir não cria franja clara
+        img = fit(img, k - 4, k - 4).convert("RGBA")
         sheet.alpha_composite(img, (i * k + (k - img.width) // 2, (k - img.height) // 2))
     os.makedirs(os.path.join(ROOT, "images"), exist_ok=True)
     rgb, alpha = np.asarray(sheet)[..., :3].astype(float), np.asarray(sheet)[..., 3:].astype(float)

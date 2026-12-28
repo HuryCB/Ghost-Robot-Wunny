@@ -84,7 +84,8 @@ def read_build(data):
     verts = np.frombuffer(data, "<f4", n * 6, p).reshape(-1, 6)
     p += n * 24
     names = {}
-    for _ in range(r("i")[0]):
+    # builds antigos vêm sem a tabela de nomes
+    for _ in range(r("i")[0] if p < len(data) else 0):
         h = r("I")[0]
         names[h] = text()
     assert p == len(data)

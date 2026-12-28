@@ -12,16 +12,16 @@ end
 STRINGS.WUNNY_BUNNY_HELP_CHOP_WOOD = { "CHOP!", "TREE FALL!", "HELP!" }
 STRINGS.WUNNY_BUNNY_HELP_MINE_ROCK = { "DIG!", "ROCK BREAK!", "HELP!" }
 
-STRINGS.NAMES.BEARDLORDHAT = "Beardlord hat"
+STRINGS.NAMES.BEARDLORDHAT = "Beardlord Hat"
 STRINGS.RECIPE_DESC.BEARDLORDHAT = "550 hp, 85% dmg reduction, loses small sanity on use, and gives small insulation"
 
-STRINGS.NAMES.COOLERPACK = "Bunnyman backpack"
+STRINGS.NAMES.COOLERPACK = "Bunnyman Backpack"
 STRINGS.RECIPE_DESC.COOLERPACK = "Increases hunger rate instead of slowing down (15%)"
 
-STRINGS.NAMES.BEARDLORDPACK = "Beardlord backpack"
+STRINGS.NAMES.BEARDLORDPACK = "Beardlord Backpack"
 STRINGS.RECIPE_DESC.BEARDLORDPACK = "12 slots. Increases hunger rate (17.5%) and tiny sanity drain"
 
-STRINGS.NAMES.BIRCHNUTHAT = "Bunnyman hat"
+STRINGS.NAMES.BIRCHNUTHAT = "Bunnyman Hat"
 STRINGS.RECIPE_DESC.BIRCHNUTHAT = "Gives tiny insulation instead of water protection"
 
 -- STRINGS.NAMES.batbunny = "Bunny bat"
@@ -48,10 +48,10 @@ STRINGS.RECIPE_DESC.BUNNYKINGHOUSE = "Welcome your new King!"
 STRINGS.NAMES.DWARFBUNNYHOUSE = "Dwarf Bunnyhouse"
 STRINGS.RECIPE_DESC.DWARFBUNNYHOUSE = "Dwarfs!"
 
-STRINGS.NAMES.WUNNYSLINGSHOT = "Longer slingshot"
+STRINGS.NAMES.WUNNYSLINGSHOT = "Longer Slingshot"
 STRINGS.RECIPE_DESC.WUNNYSLINGSHOT = "A longer slingshot, but it costs your mind..."
 
-STRINGS.NAMES.WUNNY_CATAPULT = "Wunny Catapult"
+STRINGS.NAMES.WUNNY_CATAPULT = "Wunny's Catapult"
 STRINGS.RECIPE_DESC.WUNNY_CATAPULT = "Better than winona's. Can be picked up"
 
 STRINGS.NAMES.WUNNY_BATTERY_LOW = "Wunny's Generator"
@@ -63,10 +63,10 @@ STRINGS.RECIPE_DESC.WUNNY_BATTERY_HIGH = "Better than winona's. Can be picked up
 STRINGS.NAMES.WUNNY_SPOTLIGHT = "Wunny's Spotlight"
 STRINGS.RECIPE_DESC.WUNNY_SPOTLIGHT = "Better than winona's. Can be picked up"
 
-STRINGS.NAMES.WUNNYICEBOX = "Wunny's better Icebox"
+STRINGS.NAMES.WUNNYICEBOX = "Wunny's Icebox"
 STRINGS.RECIPE_DESC.WUNNYICEBOX = "Double of icebox's preserver rate (0.25 perish rate)"
 
-STRINGS.RECIPE_DESC.STRAWHAT = "Helps you stay cool and dry. Wunny can pick up bunnys"
+STRINGS.RECIPE_DESC.STRAWHAT = "Helps you stay cool and dry. Bunnies let you pick them up"
 
 STRINGS.NAMES.WUNNYPICKAXECANE = "Pick Axe Cane"
 STRINGS.NAMES.WUNNYPICKCANE = "Pick Cane"

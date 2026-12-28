@@ -543,8 +543,10 @@ GLOBAL.teste = function()
 end
 --function of rabbithole recipe
 local function rabbithole_recipe(ingredients, level)
-    AddRecipe("rabbithole", ingredients, RECIPETABS.SURVIVAL, level,
-        "rabbit_placer", spacing, nil, nil, "wunny", "images/inventoryimages/rabbithole.xml")
+    local recipe = AddRecipe("rabbithole", ingredients, RECIPETABS.SURVIVAL, level,
+        "rabbit_placer", spacing, nil, nil, "wunny", "images/wunny_bunnykit.xml", "wunny_rabbithole.tex")
+    -- Só no menu: a toca construída é a do jogo, e as do mundo não podem mudar de nome
+    recipe.nameoverride = "wunny_rabbithole"
 end
 
 rabbithole_recipe({ Ingredient("carrot", 2), Ingredient("rabbit", 2), Ingredient("shovel", 1) }, TECH.NONE)
@@ -555,7 +557,7 @@ STRINGS.RECIPE_DESC.RABBITHOLE = "A new home for the rabbits."
 --------------------------------------------------------------------------
 AddRecipe("wunny_burrow", { Ingredient("carrot", 3), Ingredient("boards", 2), Ingredient("shovel", 1) },
     RECIPETABS.SURVIVAL, TECH.NONE,
-    "rabbit_placer", spacing, nil, nil, "wunny", "images/inventoryimages/rabbithole.xml")
+    "rabbit_placer", spacing, nil, nil, "wunny", "images/wunny_bunnykit.xml", "wunny_burrow.tex")
 STRINGS.NAMES.WUNNY_BURROW = "Bunny Burrow"
 STRINGS.RECIPE_DESC.WUNNY_BURROW = "Digs a hole home."
 
@@ -812,8 +814,8 @@ STRINGS.RECIPE_DESC.CINNABUNNFARM = "Grow your own carrots!"
 --newbunnymanhouse
 local function bunnyhouse_recipe(ingredientes, level)
     AddRecipe("newbunnyhouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "rabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "rabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "newbunnyhouse.tex")
 end
 
 bunnyhouse_recipe(
@@ -829,8 +831,8 @@ bunnyhouse_recipe(
 --bunnykinghouse
 local function bunnykinghouse_recipe(ingredientes, level)
     AddRecipe("bunnykinghouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "kingrabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "kingrabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "bunnykinghouse.tex")
 end
 
 bunnykinghouse_recipe(
@@ -845,8 +847,8 @@ bunnykinghouse_recipe(
 --dwarfunnymanhouse
 local function dwarfbunnyhouse_recipe(ingredientes, level)
     AddRecipe("dwarfbunnyhouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "dwarfrabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "dwarfrabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "dwarfbunnyhouse.tex")
 end
 
 dwarfbunnyhouse_recipe(
@@ -863,8 +865,8 @@ dwarfbunnyhouse_recipe(
 --everythingbunnyman house
 local function everythingbunnyhouse_recipe(ingredientes, level)
     AddRecipe("everythingbunnyhouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "rabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "rabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "everythingbunnyhouse.tex")
 end
 
 everythingbunnyhouse_recipe(
@@ -881,8 +883,8 @@ everythingbunnyhouse_recipe(
 --start daybunny
 local function day_recipe(ingredientes, level)
     AddRecipe("daybunnyhouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "rabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "rabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "daybunnyhouse.tex")
 end
 
 day_recipe(
@@ -899,8 +901,8 @@ day_recipe(
 --start ultrabunnyman house
 local function ultrabunnyhouse_recipe(ingredientes, level)
     AddRecipe("ultrabunnyhouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "rabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "rabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "ultrabunnyhouse.tex")
 end
 
 ultrabunnyhouse_recipe(
@@ -918,8 +920,8 @@ ultrabunnyhouse_recipe(
 --start shadowbunnyman house
 local function shadowbunnyhouse_recipe(ingredientes, level)
     AddRecipe("shadowbunnyhouse", ingredientes, RECIPETABS.SURVIVAL, level,
-        "rabbithouse_placer", nil, nil, nil, "wunny", "images/inventoryimages/bunnyhouse.xml",
-        "bunnyhouse.tex")
+        "rabbithouse_placer", nil, nil, nil, "wunny", "images/wunny_bunnykit.xml",
+        "shadowbunnyhouse.tex")
 end
 
 shadowbunnyhouse_recipe(
@@ -1390,7 +1392,7 @@ AddRecipe2("wunnypicklucycane", {
         builder_tag = "wunny",
         nounlock = false,
         atlas = "images/wunny_bunnykit.xml",
-        image = "wunnypickaxecane.tex"
+        image = "wunnypicklucycane.tex"
     },
     { "CHARACTER" }
 -- { "REWARD", } -- filters )
@@ -2363,5 +2365,8 @@ end)
 -- AddStategraphPostInit("wilson_client", ActionHandler(ACTIONS.TAKEITEM, NewQuickAction))
 -- AddStategraphPostInit("wilson_client", ActionHandler(ACTIONS.HARVEST, NewQuickAction))
 GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
+
+-- Depois de todos os nomes: põe "Wunny's" no nome dos itens próprios dela (pesquisa do menu)
+modimport("wunny_itemnames.lua")
 
 AddModCharacter("wunny", "MALE", skin_modes)

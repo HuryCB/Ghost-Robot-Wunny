@@ -161,11 +161,11 @@ local function AddItem(name, title, desc, ingredients, filter, tech, structure)
 	}, { "CHARACTER", filter })
 end
 
-AddItem("armor_bunnyman", "Bunnyman armor", "80% dmg reduction and keeps you warm",
+AddItem("armor_bunnyman", "Bunnyman Armor", "80% dmg reduction and keeps you warm",
 	{ Ingredient("manrabbit_tail", 3), Ingredient("rope", 2) }, "ARMOUR", TECH.NONE)
-AddItem("armor_beardlord", "Beardlord armor", "87% dmg reduction and keeps you warmer, but drains your sanity",
+AddItem("armor_beardlord", "Beardlord Armor", "87% dmg reduction and keeps you warmer, but drains your sanity",
 	{ Ingredient("manrabbit_tail", 3), Ingredient("rope", 2), Ingredient("beardhair", 2) }, "ARMOUR", TECH.NONE)
-AddItem("beardlordbat", "Beardlord bat", "The less sanity, the harder it hits. Each hit costs a bit more",
+AddItem("beardlordbat", "Beardlord Bat", "The less sanity, the harder it hits. Each hit costs a bit more",
 	{ Ingredient("manrabbit_tail", 1), Ingredient("twigs", 2), Ingredient("meat", 2), Ingredient("beardhair", 2) }, "WEAPONS", TECH.SCIENCE_TWO)
 AddItem("wunny_bunnytower", "Bunny Watchtower", "Home of a guard who never sleeps nor leaves his post",
 	{ Ingredient("boards", 4), Ingredient("carrot", 5), Ingredient("manrabbit_tail", 2), Ingredient("spear", 1) }, "STRUCTURES", TECH.SCIENCE_ONE, 3)

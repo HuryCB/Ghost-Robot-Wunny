@@ -171,7 +171,7 @@ local function fn()
 
     MakeObstaclePhysics(inst, 1)
 
-    inst.MiniMapEntity:SetIcon("rabbit_house.png")
+    inst.MiniMapEntity:SetIcon("dwarfbunnyhouse.tex")
 
     inst.Transform:SetScale(.675,.625,1)
 --{anim="level1", sound="dontstarve/common/campfire", radius=2, intensity=.75, falloff=.33, colour = {197/255,197/255,170/255}},

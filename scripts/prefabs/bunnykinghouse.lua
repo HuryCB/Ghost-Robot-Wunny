@@ -215,7 +215,7 @@ local function fn()
 
     MakeObstaclePhysics(inst, 1)
 
-    inst.MiniMapEntity:SetIcon("rabbit_house.png")
+    inst.MiniMapEntity:SetIcon("bunnykinghouse.tex")
 
     inst.Transform:SetScale(2, 2, 2)
 
