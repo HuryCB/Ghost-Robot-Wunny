@@ -209,6 +209,51 @@ def clinic():
     b.save("wunny_bunnyclinic")
 
 
+def bell():
+    """O sino do ringue vira uma cenoura de ponta-cabeça, com o badalo de folhas."""
+    b = Build("yotr_fightring_bell")
+    gold = lambda rgb: (rgb[..., 0] > rgb[..., 2] + 60) & (rgb[..., 1] > rgb[..., 2] + 50)
+    b.edit("fightingbell_bell", lambda im, i: ramp(im, CARROT))
+    b.edit("fightingbell_tongue", lambda im, i: ramp(im, [(l * .55, c) for l, c in LEAF]))
+    for symbol in ("fightingbell_base", "fightingbell_frame", "fightingbell_hammer"):
+        b.edit(symbol, lambda im, i: ramp(im, CARROT, gold))
+    b.save("wunny_bunnyring")
+
+
+def shrine():
+    """O altar do coelho em pedra clara."""
+    b = Build("yotr_rabbitshrine")
+    b.edit("head", lambda im, i: ramp(im, CREAM))
+    b.edit("horns", lambda im, i: ramp(im, CREAM))
+    b.save("wunny_carrotshrine")
+
+
+def garden():
+    """O galpão dos merms como uma vagem, com galhos de cenoura."""
+    b = Build("merm_toolshed")
+    b.edit("toolshed", lambda im, i: ramp(im, LEAF))
+    b.edit("branch", lambda im, i: ramp(im, [(l * .7, c) for l, c in CARROT]))
+    b.edit("flag", lambda im, i: ramp(im, FLAG))
+    b.save("wunny_bunnygarden")
+
+
+def bomb():
+    for source, name, symbols in (("mosquitobomb", "wunny_carrotbomb", None), ("swap_mosquitobomb", "swap_wunny_carrotbomb", ("swap_mosquitobomb",))):
+        b = Build(source)
+        red = lambda rgb: rgb[..., 0] > rgb[..., 1] + 40
+        pale = lambda rgb: (rgb.max(2) - rgb.min(2) < 40) & (rgb.mean(2) > 90)  # as asinhas viram folhas
+
+        def paint(im, i):
+            rgb, _ = straight(im)
+            was_red, was_pale = red(rgb), pale(rgb)
+            out = ramp(im, [(l * .55, c) for l, c in CARROT], lambda _: was_red)
+            return ramp(out, LEAF, lambda _: was_pale)
+
+        for symbol in symbols or [b.names[h] for h, _ in b.symbols if b.names[h] not in ("fx_puff", "shadow") and not b.names[h].startswith("Symbol")]:
+            b.edit(symbol, paint)
+        b.save(name)
+
+
 def armors():
     b = Build("armor_trunkvest_winter")
     b.edit("swap_body", lambda im, i: ramp(im, PUFF))
@@ -242,6 +287,10 @@ ICONS = {
     "armor_beardlord": ("armor_grass", "anim", ()),
     "beardlordbat": ("ham_bat", "idle", ()),
     "wunny_bunnyclinic": ("tent", "idle", ("shadow",)),
+    "wunny_bunnyring": ("yotr_fightring_bell", "idle", ("shadow",)),
+    "wunny_carrotshrine": ("yotr_rabbitshrine", "idle", ()),
+    "wunny_bunnygarden": ("merm_toolshed", "idle", ("UPGRADED",)),
+    "wunny_carrotbomb": ("mosquitobomb", "idle", ("shadow",)),
 }
 
 
@@ -283,5 +332,5 @@ def icons():
 
 
 if __name__ == "__main__":
-    tower(), armory(), feeder(), lantern(), armors(), bat(), clinic()
+    tower(), armory(), feeder(), lantern(), armors(), bat(), clinic(), bell(), shrine(), garden(), bomb()
     icons()
