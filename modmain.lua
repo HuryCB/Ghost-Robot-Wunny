@@ -1852,9 +1852,10 @@ AddPrefabPostInit("rabbit", function(inst)
     end
 end)
 
--- Paz entre o exército de coelhos e as aranhas aliadas (regras em wunny_bunnyally.lua).
+-- Paz do exército de coelhos com jogadores (PVE) e aranhas aliadas (regras em wunny_bunnyally.lua).
 do
     local BunnyAlly = GLOBAL.require("wunny_bunnyally")
+    BunnyAlly.SETTINGS.spare_players = GetModConfigData("bunnies_spare_players") ~= false
     for _, list in ipairs({ BunnyAlly.BUNNIES, BunnyAlly.SPIDERS }) do
         for _, name in ipairs(list) do
             AddPrefabPostInit(name, function(inst)

@@ -1,5 +1,5 @@
 --[[
-	PAZ ENTRE O EXÉRCITO DE COELHOS E AS ARANHAS ALIADAS (Webber + Wunny no mesmo mundo).
+	PAZ DO EXÉRCITO DE COELHOS: com as aranhas aliadas (Webber + Wunny no mesmo mundo) e com os jogadores.
 
 	Os coelhos caçam tudo que tem a tag "monster": isso inclui as aranhas do Webber e o
 	próprio Webber. E as aranhas caçam "character", que inclui os coelhos. As regras aqui
@@ -8,8 +8,9 @@
 	1. Aranha que segue um jogador, ou de ninho enfeitado (bedazzled): paz total.
 	2. Com um Webber no mundo, aranha sem dono também não briga com coelho, a não ser que
 	   ela esteja atacando um jogador ou um coelho. Cobre os ninhos que o Webber planta.
-	3. Coelho não procura briga com jogador (o Webber é "monster"). Se um jogador bater
-	   nele, ele ainda revida.
+	3. Sem PvP, coelho da Wunny nunca ataca jogador, nem para revidar. O bunnyman comum do
+	   jogo só entra nessa regra enquanto segue uma Wunny. Com a opção do mod desligada
+	   (spare_players = false), ele só não procura briga: se um jogador bater nele, revida.
 
 	Fora disso nada muda: aranha selvagem, sem Webber no mundo, segue inimiga, e a rainha
 	aranha é sempre inimiga. Com PvP ligado, só vale a regra 1 entre seguidores do mesmo dono.
@@ -72,8 +73,23 @@ local function AreAtPeace(bunny, spider)
 		and bunnytarget ~= spider
 end
 
+local SETTINGS = { spare_players = true }
+
+local function IsSparedPlayer(bunny, target)
+	if not (target.isplayer and SETTINGS.spare_players) or TheNet:GetPVPEnabled() then
+		return false
+	elseif bunny.prefab ~= "bunnyman" then
+		return true
+	end
+	local leader = GetPlayerLeader(bunny)
+	return leader ~= nil and leader:HasTag("wunny")
+end
+
 local function IsFriend(inst, target)
 	if IS_BUNNY[inst.prefab] then
+		if target.isplayer then
+			return IsSparedPlayer(inst, target)
+		end
 		return IsSpider(target) and AreAtPeace(inst, target)
 	end
 	return IS_BUNNY[target.prefab] ~= nil and AreAtPeace(target, inst)
@@ -132,6 +148,7 @@ end
 return {
 	BUNNIES = BUNNIES,
 	SPIDERS = SPIDERS,
+	SETTINGS = SETTINGS,
 	Install = Install,
 	IsFriendlySpider = IsFriendlySpider,
 }
