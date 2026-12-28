@@ -19,6 +19,8 @@ require "behaviours/wander"
 require "behaviours/doaction"
 require "behaviours/runaway"
 
+local IsFriendlySpider = require("wunny_bunnyally").IsFriendlySpider
+
 local GATHER_SEARCH_DIST = 20
 
 -- Percepção de perigo. O coelho vanilla tem 25 de vida e nenhum estado de
@@ -83,6 +85,7 @@ local function IsThreat(inst, ent)
 		or ent:HasTag("wunnybunnyfollower")
 		or ent:HasTag("bunnyman")
 		or ent.components.combat == nil
+		or IsFriendlySpider(inst, ent)
 		or (ent.components.health ~= nil and ent.components.health:IsDead()) then
 		return false
 	end

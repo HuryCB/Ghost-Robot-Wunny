@@ -96,6 +96,7 @@ local VIRTUAL = ToSet({
 	-- Woodie
 	"woodcutter",
 	"toughworker",
+	"woodiequickpicker",
 	"weremoosecombo",
 	-- Wormwood
 	"self_fertilizable",
@@ -113,6 +114,8 @@ local VIRTUAL = ToSet({
 	"slingshot_sharpshooter",
 	"dogrider",
 	"fasthealer",
+	"slingshotammocontaineruser",
+	"portable_campfire_user",
 	-- Wilson
 	"bearded", -- vem do componente beard
 	-- Maxwell/Waxwell
@@ -131,9 +134,20 @@ local VIRTUAL = ToSet({
 	"drone_zap_user",
 	-- Winona
 	"portableengineer",
+	"handyperson", -- posicionar catapulta/holofote/geradores/robô/teleporte
 	"inspectacleshatuser",
+	-- Wanda (só USAR os relógios; "clockmaker", que libera fabricá-los, fica de fora)
+	"pocketwatchcaster",
+	-- Wigfrid
+	"wathgrithrshielduser",
+	"spear_lightning_upgradeuser",
+	"battlesongcontaineruser",
 	-- Wurt
 	"mosquitograbber",
+	"wurt_shadow_spelluser",
+	"wurt_lunar_spelluser",
+	"shadow_swamp_bomb_spelluser",
+	"lunar_swamp_bomb_spelluser",
 	-- Alinhamento (as variantes player_* só são lidas via HasTag; as sem prefixo,
 	-- que aparecem em canttags de busca, continuam reais)
 	"player_lunar_aligned",
@@ -142,7 +156,18 @@ local VIRTUAL = ToSet({
 
 --------------------------------------------------------------------------------
 -- Shims
+--
+-- A tag vem como TEXTO ou como HASH. No cliente, a tag exigida por um item chega por
+-- net_hash (inventoryitem_classified: equiprestrictedtag e deployrestrictedtag), e
+-- equippable_replica/inventoryitem_replica fazem HasTag(<número>). Por isso cada tag
+-- virtual é guardada com as duas chaves: só com o texto, a Wunny fabricava estilingue,
+-- haltere, scanner do WX-78 etc. e a tela dela recusava equipar ou posicionar.
 --------------------------------------------------------------------------------
+
+local function SetVirtual(self, tag, value)
+	self._wunny_vtags[tag] = value
+	self._wunny_vtags[hash(tag)] = value
+end
 
 local function HasTag(self, tag)
 	return self._wunny_vtags[tag] == true or self.entity:HasTag(tag)
@@ -196,7 +221,7 @@ local function AddTag(self, tag)
 	if IGNORED[tag] then
 		return
 	elseif VIRTUAL[tag] then
-		self._wunny_vtags[tag] = true
+		SetVirtual(self, tag, true)
 		-- Se alguma coisa já tinha gravado a versão real (ordem de carregamento de
 		-- outro mod, por exemplo), devolve o slot.
 		self.entity:RemoveTag(tag)
@@ -206,7 +231,9 @@ local function AddTag(self, tag)
 end
 
 local function RemoveTag(self, tag)
-	self._wunny_vtags[tag] = nil
+	if VIRTUAL[tag] then
+		SetVirtual(self, tag, nil)
+	end
 	self.entity:RemoveTag(tag)
 end
 
@@ -247,7 +274,7 @@ function VirtualTags.Install(inst)
 	inst.HasAnyTag = HasAnyTag
 
 	for tag in pairs(VIRTUAL) do
-		inst._wunny_vtags[tag] = true
+		SetVirtual(inst, tag, true)
 	end
 end
 

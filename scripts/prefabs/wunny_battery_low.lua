@@ -591,6 +591,17 @@ local function fn()
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
     inst.OnLoadPostPass = OnLoadPostPass
+
+    --Interface que a catapulta, o teleporte e o controle remoto atuais da Winona chamam em
+    --todo gerador do circuito. A catapulta não paga por tiro: este gerador já gasta
+    --combustível o tempo todo enquanto está ligado a algo.
+    inst.CheckElementalBattery = function() end
+    inst.OnUsedIndirectly = function() end
+    inst.ConsumeBatteryAmount = function(inst, cost, share, doer)
+        if not (doer ~= nil and doer:HasTag("catapult")) then
+            inst.components.fueled:DoDelta(-(cost.fuel or 0) / (share or 1), doer)
+        end
+    end
     inst.OnEntitySleep = StopSoundLoop
     inst.OnEntityWake = OnEntityWake
 

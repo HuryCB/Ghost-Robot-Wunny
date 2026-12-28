@@ -48,6 +48,7 @@ local ROWS = {
 	{ key = "numa parede", desc = "Saltar: pula pro outro lado." },
 	{ key = "numa casa de coelho", desc = "Sintonizar: destrava a forma e escolhe qual o B ativa." },
 	{ key = "no mapa, numa toca", desc = "Cavar até aqui: viaja na hora, custa fome pela distância." },
+	{ key = "item num bunnyman", desc = "Vestir: arma, chapéu e armadura (aparece no corpo dele)." },
 	{ note = "Só paredes simples (madeira, palha, pedra e ruínas) podem ser saltadas." },
 	{ note = "O salto some com as mãos ocupadas ou montada — as animações não existem." },
 }

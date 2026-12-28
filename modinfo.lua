@@ -29,4 +29,17 @@ server_filter_tags = {
 "character",
 }
 
---configuration_options = {}
+configuration_options = {
+	{
+		name = "hotkey_bar",
+		client = true, -- preferência de cada jogador
+		label = "Barra de atalhos",
+		hover = "Onde mostrar as teclas da Wunny (V, R, B, H) durante o jogo.",
+		options = {
+			{ description = "Topo, centro", data = "center" },
+			{ description = "Topo, esquerda", data = "left" },
+			{ description = "Desligada", data = "off", hover = "O painel completo continua abrindo com o H." },
+		},
+		default = "center",
+	},
+}

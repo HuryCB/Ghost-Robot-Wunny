@@ -1,6 +1,8 @@
 local assets =
 {
     Asset("ANIM", "anim/manrabbit_basic.zip"),
+    -- bank com encaixe de armadura no tronco (tools/gen_bunny_armor_anim.py)
+    Asset("ANIM", "anim/wunny_manrabbit.zip"),
     Asset("ANIM", "anim/manrabbit_actions.zip"),
     Asset("ANIM", "anim/manrabbit_attacks.zip"),
     Asset("ANIM", "anim/manrabbit_build.zip"),
@@ -252,7 +254,6 @@ local function OnGetItemFromPlayer(inst, giver, item)
         if current ~= nil then
             inst.components.inventory:DropItem(current)
         end
-        print("tentou equipar o item")
         inst.components.inventory:Equip(item)
         -- inst.AnimState:Show("hat")
     end
@@ -380,7 +381,7 @@ local function fn()
  inst:AddTag("notraptrigger")
     inst:AddTag("scarytoprey")
 
-    inst.AnimState:SetBank("manrabbit")
+    inst.AnimState:SetBank("wunny_manrabbit")
     inst.AnimState:PlayAnimation("idle_loop", true)
     inst.AnimState:Hide("hat")
     inst.AnimState:Hide("ARM_carry")

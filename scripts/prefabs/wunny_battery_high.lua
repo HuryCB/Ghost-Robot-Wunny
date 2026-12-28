@@ -15,7 +15,7 @@ local assets_fx =
 local prefabs =
 {
     "collapse_small",
-    "winona_battery_high_shatterfx",
+    "wunny_battery_high_shatterfx",
 }
 
 --------------------------------------------------------------------------
@@ -62,7 +62,7 @@ local function UnsetGem(inst, slot, gemname)
     local symbol = GetGemSymbol(slot)
     inst.AnimState:ClearOverrideSymbol(symbol)
     if not POPULATING then
-        local fx = SpawnPrefab("winona_battery_high_shatterfx")
+        local fx = SpawnPrefab("wunny_battery_high_shatterfx")
         fx.entity:AddFollower():FollowSymbol(inst.GUID, symbol, 0, 0, 0)
         local anim = gemname .. "_shatter"
         if not fx.AnimState:IsCurrentAnimation(anim) then
@@ -273,7 +273,7 @@ local function FlingGem(inst, gemname, slot)
 end
 
 local function LoseGem(inst, gemname, slot)
-    local fx = SpawnPrefab("winona_battery_high_shatterfx")
+    local fx = SpawnPrefab("wunny_battery_high_shatterfx")
     local anim = gemname .. "_shatter"
     if not fx.AnimState:IsCurrentAnimation(anim) then
         fx.AnimState:PlayAnimation(anim)
@@ -781,6 +781,17 @@ local function fn()
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
     inst.OnLoadPostPass = OnLoadPostPass
+
+    --Interface que a catapulta, o teleporte e o controle remoto atuais da Winona chamam em
+    --todo gerador do circuito. A catapulta não paga por tiro: este gerador já gasta
+    --combustível o tempo todo enquanto está ligado a algo.
+    inst.CheckElementalBattery = function() end
+    inst.OnUsedIndirectly = function() end
+    inst.ConsumeBatteryAmount = function(inst, cost, share, doer)
+        if not (doer ~= nil and doer:HasTag("catapult")) then
+            inst.components.fueled:DoDelta(-(cost.fuel or 0) / (share or 1), doer)
+        end
+    end
     inst.OnEntitySleep = OnEntitySleep
     inst.OnEntityWake = OnEntityWake
 
@@ -864,4 +875,4 @@ end
 return Prefab("wunny_battery_high", fn, assets, prefabs),
     MakePlacer("winona_battery_high_placer", "winona_battery_placement", "winona_battery_placement", "idle", true, nil,
         nil, nil, nil, nil, placer_postinit_fn),
-    Prefab("winona_battery_high_shatterfx", fxfn, assets_fx)
+    Prefab("wunny_battery_high_shatterfx", fxfn, assets_fx)

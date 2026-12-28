@@ -92,6 +92,13 @@ the tag **must stay real** — C++ tag filtering can't see virtual tags. Same if
 runtime across the client/server boundary. Otherwise add it to `VIRTUAL` in `wunny_virtualtags.lua`.
 Tags deliberately kept real are listed with their reason in that file's header.
 
+Virtual tags are stored under both the string and `hash(tag)`: on clients an item's required tag arrives as a
+net_hash, so `HasTag` receives a number. Forgetting that lets the server accept an item the client refuses to equip.
+
+`wunny_catapult/battery/spotlight` are copies of Winona's structures that still use the vanilla stategraph and
+projectile: when the game updates those, check that the copies provide every method and component they call. Never
+register a prefab name the game already uses (a shared `winona_spotlight_head` broke every Winona's spotlight).
+
 ### The bunny army / companion system
 `scripts/prefabs/` contains a large family of bunny-themed companion prefabs beyond Wunny itself:
 bunnyman variants (`bunnyman`, `newbunnyman`, `daybunnyman`, `dwarfbunnyman`, `everythingbunnyman`,
@@ -103,6 +110,15 @@ Matching stategraphs live in `scripts/stategraphs/SG*.lua` and brains in `script
 as `require("wunny_globalfunctions")` — module names are resolved against `scripts/` as a root, never as
 relative file paths (`require("../...")` breaks once other mods change the shared `package.path`), and the
 `wunny_` prefix keeps it out of the globally shared `package.loaded` namespace other mods also write to.
+
+**Armor on the bunnies.** The army uses the anim bank `wunny_manrabbit` (`anim/wunny_manrabbit.zip`), a copy of
+the vanilla `manrabbit` bank with a `swap_body` element added over the torso, so vanilla armors show up when
+equipped and vanish when they break. Regenerate it with `tools/gen_bunny_armor_anim.py` after a game update that
+changes the `manrabbit_*` anims. New army prefabs should use this bank and list the zip in their assets.
+
+**Peace with allied spiders.** `scripts/wunny_bunnyally.lua` keeps bunnies and spiders that belong to a player
+(or any small spider while a Webber is in the world) from fighting, in both directions. Add new army prefabs to
+`BUNNIES` there.
 
 ### Custom gear
 Wunny-specific tools/structures live alongside the character files in `scripts/prefabs/`:

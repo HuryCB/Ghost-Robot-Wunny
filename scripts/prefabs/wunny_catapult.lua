@@ -566,11 +566,18 @@ local function fn()
     inst.components.health:SetMaxHealth(TUNING.WINONA_CATAPULT_HEALTH)
 
     inst:AddComponent("combat")
-    inst.components.combat:SetDefaultDamage(TUNING.WINONA_CATAPULT_DAMAGE * 1.2)
+    --Os 20% extras vão no multiplicador: o projétil volta o dano base ao valor da vanilla
+    --depois de cada tiro.
+    inst.components.combat:SetDefaultDamage(TUNING.WINONA_CATAPULT_DAMAGE)
+    inst.components.combat.damagemultiplier = 1.2
     inst.components.combat:SetRange(TUNING.WINONA_CATAPULT_MAX_RANGE * 1.2)
     inst.components.combat:SetAttackPeriod(BASE_ATTACK_PERIOD)
     inst.components.combat:SetRetargetFunction(1, RetargetFn)
     inst.components.combat:SetKeepTargetFunction(ShouldKeepTarget)
+
+    --O projétil atual mexe nestes dois em quem atirou; sem eles, o primeiro acerto derruba o servidor.
+    inst:AddComponent("planardamage")
+    inst:AddComponent("damagetypebonus")
 
     inst:AddComponent("lootdropper")
     inst:AddComponent("workable")
@@ -628,6 +635,16 @@ local function fn()
     inst.OnLoadPostPass = OnLoadPostPass
     inst.AddBatteryPower = AddBatteryPower
     inst.IsPowered = IsPowered
+
+    --Métodos que o SGwinona_catapult atual chama na entidade: sem eles, construir ou
+    --carregar esta catapulta derruba o servidor. Esta cópia não tem o modo de sono da
+    --vanilla, então "ativa" é o mesmo que "energizada".
+    inst.IsActiveMode = IsPowered
+    inst.OnReadyForConnection = OnInit
+    inst.OnStartAttack = function() end
+    inst.IsTargetTooClose = function(inst, target)
+        return inst:IsNear(target, math.max(0, TUNING.WINONA_CATAPULT_MIN_RANGE - TUNING.WINONA_CATAPULT_AOE_RADIUS - target:GetPhysicsRadius(0)))
+    end
 
     inst:SetStateGraph("SGwinona_catapult")
     --inst:SetBrain(brain)

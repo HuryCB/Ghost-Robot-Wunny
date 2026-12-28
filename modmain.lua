@@ -1816,6 +1816,51 @@ AddPrefabPostInit("rabbit", function(inst)
     end
 end)
 
+-- Paz entre o exército de coelhos e as aranhas aliadas (regras em wunny_bunnyally.lua).
+do
+    local BunnyAlly = GLOBAL.require("wunny_bunnyally")
+    for _, list in ipairs({ BunnyAlly.BUNNIES, BunnyAlly.SPIDERS }) do
+        for _, name in ipairs(list) do
+            AddPrefabPostInit(name, function(inst)
+                if GLOBAL.TheWorld.ismastersim then
+                    BunnyAlly.Install(inst)
+                end
+            end)
+        end
+    end
+end
+
+-- Relógio de cura da Wanda: o vanilla chama oldager:StopDamageOverTime() sem checar, e só a
+-- Wanda tem esse componente. Sem isto, usar o relógio com a Wunny derruba o servidor.
+AddPrefabPostInit("pocketwatch_heal", function(inst)
+    if inst.components.pocketwatch == nil then
+        return
+    end
+    local _DoCastSpell = inst.components.pocketwatch.DoCastSpell
+    inst.components.pocketwatch.DoCastSpell = function(watch, doer, ...)
+        if doer == nil or doer.components.oldager ~= nil then
+            return _DoCastSpell(watch, doer, ...)
+        end
+        local health = doer.components.health
+        if health == nil or health:IsDead() then
+            return
+        end
+        health:DoDelta(TUNING.POCKETWATCH_HEAL_HEALING, true, watch.prefab)
+        local riding = doer.components.rider ~= nil and doer.components.rider:IsRiding()
+        GLOBAL.SpawnPrefab(riding and "pocketwatch_heal_fx_mount" or "pocketwatch_heal_fx").entity:SetParent(doer.entity)
+        watch.components.rechargeable:Discharge(TUNING.POCKETWATCH_HEAL_COOLDOWN)
+        return true
+    end
+end)
+
+-- Pisca a tecla na barra de atalhos (scripts/widgets/wunny_hotkeybar.lua).
+local function FlashHotkey(player, key)
+    local bar = player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.wunny_hotkeybar or nil
+    if bar ~= nil then
+        bar:Flash(key)
+    end
+end
+
 -- Tecla R: liga/desliga a "toca-relâmpago" da Wunny (ver ToggleBurrowDash em
 -- wunny.lua). HasInputFocus() evita disparar enquanto o jogador está
 -- digitando no chat/console.
@@ -1839,6 +1884,7 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_R, function()
         return
     end
     if player:HasTag("wunny") then
+        FlashHotkey(player, "R")
         SendModRPCToServer(GetModRPC(modname, "wunny_burrowdash_toggle"))
     end
 end)
@@ -1870,6 +1916,7 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_V, function()
         -- modmain (modutil.lua:887 e :906). "SendModRPC" + "MOD_RPC[...]" é a forma do Don't
         -- Starve single-player; no DST a primeira não existe e a segunda é legacy — o
         -- próprio modutil.lua:902 manda usar GetModRPC.
+        FlashHotkey(player, "V")
         SendModRPCToServer(GetModRPC(modname, "wunny_jumpfree"))
     end
 end)
@@ -1893,6 +1940,7 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_B, function()
         return
     end
     if player:HasTag("wunny") then
+        FlashHotkey(player, "B")
         SendModRPCToServer(GetModRPC(modname, "wunny_bunnyform_toggle"))
     end
 end)
@@ -1915,6 +1963,15 @@ AddClassPostConstruct("widgets/controls", function(self)
     -- rodaria também no servidor dedicado, que não tem os widgets de HUD.
     local WunnyHelpPanel = GLOBAL.require("widgets/wunny_helppanel")
     self.wunny_helppanel = self:AddChild(WunnyHelpPanel(self.owner))
+
+    -- Barra sempre visível com as teclas. Nos roots do vanilla (e não solta em controls)
+    -- para acompanhar o tamanho de HUD escolhido nas opções do jogo.
+    local position = GetModConfigData("hotkey_bar", true) -- true: cada jogador usa a escolha dele, não a do servidor
+    if position ~= "off" then
+        local WunnyHotkeyBar = GLOBAL.require("widgets/wunny_hotkeybar")
+        local left = position == "left"
+        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(left and "left" or "center"))
+    end
 end)
 
 GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_H, function()
@@ -1925,6 +1982,7 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_H, function()
     end
     local panel = player.HUD.controls ~= nil and player.HUD.controls.wunny_helppanel or nil
     if panel ~= nil then
+        FlashHotkey(player, "H")
         panel:Toggle()
     end
 end)

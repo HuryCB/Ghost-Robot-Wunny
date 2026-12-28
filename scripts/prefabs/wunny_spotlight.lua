@@ -14,7 +14,7 @@ local assets_head =
 
 local prefabs =
 {
-    "winona_spotlight_head",
+    "wunny_spotlight_head",
     "winona_battery_sparks",
     "collapse_small",
 }
@@ -809,7 +809,7 @@ local function fn()
         return inst
     end
 
-    inst._headinst = SpawnPrefab("winona_spotlight_head")
+    inst._headinst = SpawnPrefab("wunny_spotlight_head")
     inst._headinst.entity:SetParent(inst.entity)
 
     inst.highlightchildren = { inst._headinst }
@@ -959,6 +959,6 @@ end
 --------------------------------------------------------------------------
 
 return Prefab("wunny_spotlight", fn, assets, prefabs),
-    Prefab("winona_spotlight_head", headfn, assets_head),
+    Prefab("wunny_spotlight_head", headfn, assets_head),
     MakePlacer("winona_spotlight_placer", "winona_spotlight_placement", "winona_spotlight_placement", "idle", true, nil,
         nil, nil, nil, nil, placer_postinit_fn)
