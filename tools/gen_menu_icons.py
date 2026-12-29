@@ -105,6 +105,7 @@ MENU_ICONS = {
     "menu_coolerpack": partial(pack, False),
     "menu_beardlordpack": partial(pack, True),
     "menu_cinnabunnfarm": planter,
+    "bunny_face": lambda: head("manrabbit_build"),  # botões das telas
     "wunny_bunnypack": bunnypack,
     "wunny_bunnytower": partial(tall, "wunny_bunnytower", 1.2, 0, .8),
     "wunny_carrotlantern": partial(tall, "wunny_carrotlantern", 1.1),

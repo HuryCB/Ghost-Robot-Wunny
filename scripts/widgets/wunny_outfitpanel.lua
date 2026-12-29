@@ -21,16 +21,18 @@ local COMMANDS = {
 	{ icon = "backpack", text = "Tirar tudo", tip = "Traz de volta tudo que ele usa" },
 	{ icon = "menu:filter_armour", text = "Vestir todos", tip = "O mesmo, para todos os seus coelhos por perto" },
 	{ icon = "menu:filter_containers", text = "Recolher de todos", tip = "Traz de volta o equipamento de todos por perto" },
+	{ icon = "kit:bunny_face", text = "Pegar no colo", tip = "Põe este coelho no seu inventário" },
+	{ icon = "kit:bunny_face", text = "Pegar todos", tip = "Põe no inventário os coelhos que seguem você, até encher" },
 }
 
 local GOLD = { 1, .86, .38, 1 }
 local WHITE = { 1, 1, 1, 1 }
 local DIM = { .6, .58, .54, 1 }
 
-local PANEL_W, PANEL_H = 416, 246
+local PANEL_W, PANEL_H = 416, 290
 local SLOT, SLOT_GAP = 64, 108
 local BUTTON_W, BUTTON_H = 192, 36
-local ABOVE_INVENTORY = 296 -- centro do painel, livre do inventário e da mochila integrada
+local ABOVE_INVENTORY = 318 -- centro do painel, livre do inventário e da mochila integrada
 
 local function MakeButton(parent, w, h, label, size)
 	local button = parent:AddChild(ImageButton("images/global.xml", "square.tex"))
@@ -68,7 +70,7 @@ local WunnyOutfitPanel = Class(Widget, function(self, owner, onslot, oncommand, 
 		slot.scale_on_focus = false
 		slot.move_on_click = false
 		slot:ForceImageSize(SLOT, SLOT)
-		slot:SetPosition((i - 2) * SLOT_GAP, 40)
+		slot:SetPosition((i - 2) * SLOT_GAP, PANEL_H * .5 - 83)
 		slot:SetOnClick(function() onslot(i) end)
 
 		slot.item = slot:AddChild(Image("images/hud.xml", SLOT_ICONS[i]))
@@ -85,7 +87,7 @@ local WunnyOutfitPanel = Class(Widget, function(self, owner, onslot, oncommand, 
 	for i, command in ipairs(COMMANDS) do
 		local button = MakeButton(self, BUTTON_W, BUTTON_H, command.text, 21)
 		local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
-		button:SetPosition((col - .5) * (BUTTON_W + 10), -PANEL_H * .5 + 74 - row * (BUTTON_H + 8))
+		button:SetPosition((col - .5) * (BUTTON_W + 10), -PANEL_H * .5 + 118 - row * (BUTTON_H + 8))
 		button:SetTooltip(command.tip)
 		if Icon(button, command.icon, 30, -BUTTON_W * .5 + 21, 0) ~= nil then
 			button.label:SetPosition(16, 0)

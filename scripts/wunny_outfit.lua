@@ -11,7 +11,7 @@
 
 local BUNNIES = table.invert({
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
-	"ultrabunnyman", "containerbunnyman", "wunny_guardbunnyman",
+	"ultrabunnyman", "containerbunnyman", "wunny_guardbunnyman", "bunnyman",
 })
 
 local OPEN_DIST = 14
@@ -22,7 +22,7 @@ local REFRESH = .5
 -- Mesma ordem dos espaços no painel.
 local SLOTS = { EQUIPSLOTS.HEAD, EQUIPSLOTS.BODY, EQUIPSLOTS.HANDS }
 
-local COMMANDS = { "DressOne", "StripOne", "DressAll", "StripAll" }
+local COMMANDS = { "DressOne", "StripOne", "DressAll", "StripAll", "CarryOne", "CarryAll" }
 
 local sessions = {} -- jogadora -> { bunny, task, sent }
 local send -- function(jogadora, texto), ligada ao RPC pelo modmain
@@ -32,7 +32,7 @@ local send -- function(jogadora, texto), ligada ao RPC pelo modmain
 --------------------------------------------------------------------------------
 local function CanOutfit(player, bunny)
 	if not BUNNIES[bunny.prefab] or not player:HasTag("wunny") or player:HasTag("playerghost")
-		or bunny:HasTag("INLIMBO") or not player:IsNear(bunny, OPEN_DIST) then
+		or bunny:HasAnyTag("INLIMBO", "wunny_farmbunny") or not player:IsNear(bunny, OPEN_DIST) then
 		return false
 	end
 	local health, follower = bunny.replica.health, bunny.replica.follower
@@ -133,7 +133,7 @@ end
 
 -- Armaria (wunny_bunnystructures.lua): veste os espaços vazios do coelho.
 local function DressFromContainer(bunny, container)
-	if not BUNNIES[bunny.prefab] or bunny:IsInLimbo() or bunny.components.health:IsDead() then
+	if not BUNNIES[bunny.prefab] or bunny:HasTag("wunny_farmbunny") or bunny:IsInLimbo() or bunny.components.health:IsDead() then
 		return 0
 	end
 	return DressFrom(bunny, container)
@@ -278,6 +278,10 @@ local ACTIONS_FN = {
 	StripAll = function(player)
 		local count = ForArmy(player, Strip)
 		Say(player, count > 0 and ("Recolhi " .. count .. (count == 1 and " item." or " itens.")) or "Ninguém está com nada.")
+	end,
+	CarryOne = function(player, bunny) require("wunny_carry").TakeOne(player, bunny) end,
+	CarryAll = function(player)
+		require("wunny_carry").TakeAll(player, function(bunny) return BUNNIES[bunny.prefab] ~= nil end)
 	end,
 }
 

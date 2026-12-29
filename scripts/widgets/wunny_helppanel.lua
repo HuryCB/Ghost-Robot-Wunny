@@ -58,9 +58,12 @@ local ROWS = {
 	{ header = "BOTÃO DIREITO" },
 	{ key = "numa parede", icon = "wall_stone_item", desc = "Saltar: pula pro outro lado." },
 	{ key = "numa casa de coelho", icon = "rabbithouse", desc = "Sintonizar: aprende a forma daquela casa." },
+	{ key = "laço numa casa", icon = "kit:wunny_farmbow", desc = "Casa de criação: os coelhos dela não viram seus amigos." },
 	{ key = "no mapa, numa toca", icon = "mapscroll", desc = "Cavar até aqui: viaja na hora, custa fome pela distância." },
-	{ key = "num bunnyman", icon = "menu:filter_armour", desc = "Equipar: painel para dar e tirar chapéu, armadura e arma." },
+	{ key = "num bunnyman", icon = "menu:filter_armour", desc = "Equipar: equipamento dele e botão para pegar no colo." },
 	{ key = "item num bunnyman", icon = "footballhat", desc = "Vestir direto; o que ele usava volta para você." },
+	{ key = "Woby cheio", icon = "bluegem", desc = "9 gemas azuis: gela. 9 combustíveis de pesadelo: 12 espaços." },
+	{ note = "O Woby muda na lua cheia, com a bolsa fechada, e pode ter as duas formas." },
 	{ note = "A forma sombria gasta sanidade; a ultra gasta fome duas vezes mais rápido." },
 	{ note = "Só paredes simples (madeira, palha, pedra e ruínas) podem ser saltadas." },
 	{ note = "O salto some com as mãos ocupadas ou montada — as animações não existem." },
@@ -130,20 +133,24 @@ local WunnyHelpPanel = Class(Widget, function(self, owner, orders_key)
 		panel_h = panel_h + RowHeight(row)
 	end
 
+	-- Lista maior que a tela (720 de altura) encolhe inteira, em vez de cortar as pontas.
+	local root = self:AddChild(Widget("root"))
+	root:SetScale(math.min(1, 700 / (panel_h + 6)))
+
 	-- A borda é só um quadrado maior ATRÁS do fundo: adicionada primeiro porque em
 	-- Widget a ordem de AddChild é a ordem de desenho, e o preto por cima recorta o
 	-- miolo dela, deixando visível apenas a moldura de 3px.
-	local border = self:AddChild(Image("images/global.xml", "square.tex"))
+	local border = root:AddChild(Image("images/global.xml", "square.tex"))
 	border:SetSize(PANEL_W + 6, panel_h + 6)
 	border:SetTint(GOLD[1], GOLD[2], GOLD[3], .45)
 
-	local bg = self:AddChild(Image("images/global.xml", "square.tex"))
+	local bg = root:AddChild(Image("images/global.xml", "square.tex"))
 	bg:SetSize(PANEL_W, panel_h)
 	bg:SetTint(0, 0, 0, .85)
 
 	local y = panel_h * .5 - PAD_Y
 
-	local title = self:AddChild(Text(HEADERFONT, 38, "ATALHOS DA WUNNY"))
+	local title = root:AddChild(Text(HEADERFONT, 38, "ATALHOS DA WUNNY"))
 	title:SetColour(unpack(GOLD))
 	title:SetPosition(0, y - TITLE_H * .5)
 	y = y - TITLE_H
@@ -152,7 +159,7 @@ local WunnyHelpPanel = Class(Widget, function(self, owner, orders_key)
 		local h = RowHeight(row)
 
 		if row.header ~= nil then
-			local w = self:AddChild(Text(HEADERFONT, 26, row.header))
+			local w = root:AddChild(Text(HEADERFONT, 26, row.header))
 			w:SetColour(unpack(GOLD))
 			-- Região da largura inteira do conteúdo centrada em x=0, então HAlign
 			-- LEFT faz o texto começar exatamente na margem esquerda do painel.
@@ -160,21 +167,21 @@ local WunnyHelpPanel = Class(Widget, function(self, owner, orders_key)
 			w:SetHAlign(ANCHOR_LEFT)
 			w:SetPosition(0, y - h * .5)
 		elseif row.note ~= nil then
-			local w = self:AddChild(Text(CHATFONT, 20, row.note))
+			local w = root:AddChild(Text(CHATFONT, 20, row.note))
 			w:SetColour(unpack(DIM))
 			w:SetRegionSize(PANEL_W - PAD_X * 2, h)
 			w:SetHAlign(ANCHOR_LEFT)
 			w:SetPosition(0, y - h * .5)
 		else
-			local k = self:AddChild(Text(HEADERFONT, 24, row.key or (row.extra ~= nil and TUNING.WUNNY_KEYS[row.extra]) or (row.orders .. orders_key)))
+			local k = root:AddChild(Text(HEADERFONT, 24, row.key or (row.extra ~= nil and TUNING.WUNNY_KEYS[row.extra]) or (row.orders .. orders_key)))
 			k:SetColour(unpack(GOLD))
 			k:SetRegionSize(LEFT_W, h)
 			k:SetHAlign(ANCHOR_RIGHT)
 			k:SetPosition(LEFT_X, y - h * .5)
 
-			Icon(self, row.icon, ICON, RIGHT_X0 - GUTTER * .5, y - h * .5)
+			Icon(root, row.icon, ICON, RIGHT_X0 - GUTTER * .5, y - h * .5)
 
-			local d = self:AddChild(Text(CHATFONT, 22, row.desc))
+			local d = root:AddChild(Text(CHATFONT, 22, row.desc))
 			d:SetColour(unpack(WHITE))
 			d:SetRegionSize(RIGHT_W, h)
 			d:SetHAlign(ANCHOR_LEFT)

@@ -22,9 +22,9 @@ local ITEMS = {
 	-- Exército
 	"wunny_bunnytower", "wunny_bunnyarmory", "wunny_carrotfeeder", "wunny_carrotlantern", "wunny_bunnyclinic",
 	"wunny_bunnyring", "wunny_carrotshrine", "wunny_bunnygarden", "wunny_carrotbomb",
-	"armor_bunnyman", "armor_beardlord", "beardlordbat", "wunny_warbook",
+	"armor_bunnyman", "armor_beardlord", "beardlordbat", "wunny_warbook", "wunny_farmbow",
 	-- Vestir e carregar
-	"birchnuthat", "beardlordhat", "coolerpack", "beardlordpack", "wunny_bunnypack", "rabbitamulet",
+	"birchnuthat", "beardlordhat", "coolerpack", "beardlordpack", "wunny_bunnypack", "wunny_carrotchest", "wunny_royalchest", "rabbitamulet",
 	-- Ferramentas, armas e máquinas
 	"wunnypickcane", "wunnyaxecane", "wunnypickaxecane", "wunnypickaxecanelantern", "wunnypicklucycane",
 	"wunnyslingshot", "bunnybat", "wunnyicebox",

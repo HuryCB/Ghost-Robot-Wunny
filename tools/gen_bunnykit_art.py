@@ -227,6 +227,9 @@ ICONS = {
     "wunny_spotlight": ("winona_spotlight", "idle", ("shadow", "wire")),
     "wunny_bunnypack": ("treasure_chest", "closed", ("shadow",)),
     "wunny_warbook": ("books", "book_tentacles", ()),
+    "wunny_farmbow": ("books", "book_tentacles", ()),
+    "wunny_carrotchest": ("treasure_chest", "closed", ("shadow",)),
+    "wunny_royalchest": ("treasure_chest", "closed", ("shadow",)),
 }
 
 
@@ -287,5 +290,9 @@ if __name__ == "__main__":
     pack.everything()
     import gen_warbook_art as warbook  # livro de guerra e os coelhos dele
     warbook.everything()
+    import gen_farmbow_art as farmbow  # laço da casa de criação
+    farmbow.everything()
+    import gen_chests_art as chests  # baús de 10 e 12 espaços
+    chests.everything()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

@@ -81,7 +81,7 @@ local SETTINGS = { spare_players = true }
 
 -- Coelhos do mod são sempre da Wunny; o bunnyman comum, só enquanto segue uma.
 local function BelongsToWunny(ent)
-	if not IS_BUNNY[ent.prefab] then
+	if not IS_BUNNY[ent.prefab] or ent:HasTag("wunny_farmbunny") then -- casa de criação: wunny_farm.lua
 		return false
 	elseif ent.prefab ~= "bunnyman" then
 		return true
@@ -145,7 +145,7 @@ local function Install(inst)
 	combat.CanTarget = function(self, target)
 		if target ~= nil and target:IsValid() and
 			(IsFriend(inst, target) or
-			(searching and spares_players and target.isplayer and not TheNet:GetPVPEnabled())) then
+			(searching and (spares_players or inst:HasTag("wunny_farmbunny")) and target.isplayer and not TheNet:GetPVPEnabled())) then
 			return false
 		end
 		return _CanTarget(self, target)

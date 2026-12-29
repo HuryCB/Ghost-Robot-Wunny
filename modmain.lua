@@ -2368,6 +2368,10 @@ GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 
 -- Depois de todos os nomes: põe "Wunny's" no nome dos itens próprios dela (pesquisa do menu)
 modimport("wunny_comforts.lua") -- itens recusados e abraço; depois dos painéis acima
+modimport("wunny_chests.lua") -- baús de 10 e 12 espaços
+modimport("wunny_woby.lua") -- formas do Woby
+modimport("wunny_farm.lua") -- casa de criação de coelhos
+GLOBAL.require("wunny_carry").CARRY.hat = GetModConfigData("carry_bunnies") == "hat"
 modimport("wunny_itemnames.lua")
 modimport("wunny_itemicons.lua")
 

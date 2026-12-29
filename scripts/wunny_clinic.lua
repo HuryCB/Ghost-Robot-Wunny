@@ -38,7 +38,7 @@ local function GetClinic(bunny)
 	local order = bunny._wunny_order
 	local clinic = bunny._wunny_clinic
 	bunny._wunny_clinic = nil
-	if health:IsDead() or health.takingfiredamage or bunny.vampire or IsBusyFighting(bunny)
+	if bunny:HasTag("wunny_farmbunny") or health:IsDead() or health.takingfiredamage or bunny.vampire or IsBusyFighting(bunny)
 		or (bunny.components.hauntable ~= nil and bunny.components.hauntable.panic)
 		or (order ~= nil and (order.type == "follow" or order.type == "stay"))
 		-- quem já está em tratamento só sai curado

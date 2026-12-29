@@ -95,6 +95,27 @@ configuration_options = {
 		default = true,
 	},
 	{
+		name = "carry_bunnies", -- vale para o mundo todo
+		label = "Pegar coelhos no colo",
+		hover = "Como a Wunny põe um bunnyman no inventário.",
+		options = {
+			{ description = "Botão no painel", data = "panel", hover = "Botão direito no coelho, depois Pegar no colo. A barra de espaço nunca pega." },
+			{ description = "Chapéu de palha", data = "hat", hover = "O botão continua, e com o chapéu a barra de espaço e o clique também pegam." },
+		},
+		default = "panel",
+	},
+	{
+		name = "woby_forms", -- vale para o mundo todo
+		label = "Formas do Woby da Wunny",
+		hover = "Bolsa cheia de gemas azuis: Woby gelado. Cheia de combustível de pesadelo: 12 espaços. As duas se somam.",
+		options = {
+			{ description = "Na lua cheia", data = "fullmoon", hover = "Como o Chester." },
+			{ description = "A qualquer hora", data = "anytime" },
+			{ description = "Desligadas", data = "off", hover = "Quem já mudou continua como está." },
+		},
+		default = "fullmoon",
+	},
+	{
 		name = "calm_bunnies", -- vale para o mundo todo
 		label = "Movimento dos coelhos",
 		hover = "Quanto os coelhos passeiam quando não têm nada para fazer.",

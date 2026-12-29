@@ -3199,7 +3199,7 @@ local master_postinit = function(inst)
 					or v.prefab == "wunnywalrus"
 				then
 					local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
-					if item and item.prefab == "strawhat" then
+					if item and item.prefab == "strawhat" and require("wunny_carry").CARRY.hat then
 						-- print("o item na cabeça é strawhat")
 						if v.components.inventoryitem ~= nil then
 							v.components.inventoryitem.canbepickedup = true
@@ -3225,7 +3225,7 @@ local master_postinit = function(inst)
 						end
 					end
 					--end of beardlordhat
-					if v.components.follower.leader == nil then
+					if v.components.follower.leader == nil and not v:HasTag("wunny_farmbunny") then
 						if v.components.combat:TargetIs(inst) then
 							v.components.combat:SetTarget(nil)
 						end

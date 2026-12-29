@@ -35,7 +35,7 @@ local BRAINS = {
 
 local function IsCalm(inst)
 	-- O coelhinho só usa o cérebro de seguidor depois de recrutado pela Wunny.
-	return inst.prefab == "rabbit" or BunnyAlly.BelongsToWunny(inst)
+	return inst.prefab == "rabbit" or inst:HasTag("wunny_farmbunny") or BunnyAlly.BelongsToWunny(inst)
 end
 
 local function HasLeader(inst)
@@ -88,7 +88,7 @@ local function CalmFlee(node)
 	if node.name == "RunAway" then
 		local hunterfn = node.hunterfn
 		node.hunterfn = function(guy, inst)
-			return (hunterfn == nil or hunterfn(guy, inst)) and (not IsCalm(inst) or IsThreat(guy, inst))
+			return (hunterfn == nil or hunterfn(guy, inst)) and (not IsCalm(inst) or inst:HasTag("wunny_farmbunny") or IsThreat(guy, inst))
 		end
 	end
 	for _, child in ipairs(node.children or {}) do

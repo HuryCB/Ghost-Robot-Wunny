@@ -51,7 +51,7 @@ end
 
 local function CanTrain(bunny)
 	local health = bunny.components.health
-	if GetLevel(bunny) >= TRAINING.max_level or health:IsDead() or health.takingfiredamage or bunny.vampire
+	if bunny:HasTag("wunny_farmbunny") or GetLevel(bunny) >= TRAINING.max_level or health:IsDead() or health.takingfiredamage or bunny.vampire
 		or health:GetPercent() < TRAINING.min_health or bunny.components.combat:HasTarget()
 		or bunny._wunny_order ~= nil or bunny._wunny_burrowed
 		or (bunny._wunny_notrain ~= nil and GetTime() < bunny._wunny_notrain)
