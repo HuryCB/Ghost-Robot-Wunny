@@ -1,5 +1,5 @@
 -- This information tells other players more about the mod
-version = "1.4.0"
+version = "1.5.0"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
@@ -118,6 +118,18 @@ configuration_options = {
 			{ description = "Desligados", data = false, hover = "Os que já existem continuam guardados." },
 		},
 		default = true,
+	},
+	{
+		name = "near_craft", -- vale para todos os jogadores
+		label = "Fabricar com baús próximos",
+		hover = "O menu de fabricação usa também o que está nos baús fechados por perto, sem precisar abrir.",
+		options = {
+			{ description = "Desligado", data = 0, hover = "Como no jogo original." },
+			{ description = "Bem perto", data = 8, hover = "2 pisos." },
+			{ description = "Perto", data = 16, hover = "4 pisos." },
+			{ description = "Longe", data = 28, hover = "7 pisos." },
+		},
+		default = 16,
 	},
 	{
 		name = "woby_forms", -- vale para o mundo todo
