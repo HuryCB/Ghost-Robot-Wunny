@@ -69,8 +69,8 @@ local function fn()
     
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.cangoincontainer = false
-	inst.components.inventoryitem.atlasname = "images/inventoryimages/coolerpack.xml"
-    inst.components.inventoryitem.imagename = "coolerpack"
+	inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
+    inst.components.inventoryitem.imagename = "menu_coolerpack"
 
     inst:AddComponent("equippable")
 	inst.components.equippable.equipslot = EQUIPSLOTS.BODY

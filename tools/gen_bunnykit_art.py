@@ -255,18 +255,24 @@ def icons():
     k = 64
     from gen_bunny_houses_icons import HOUSE_ICONS
     ICONS.update(HOUSE_ICONS)
-    width = 2 ** math.ceil(math.log2(len(ICONS) * k))
-    sheet = Image.new("RGBA", (width, k))
+    from gen_menu_icons import MENU_ICONS
+    ICONS.update(MENU_ICONS)
+    cols = 16
+    width, height = cols * k, k * 2 ** math.ceil(math.log2(math.ceil(len(ICONS) / cols)))
+    sheet = Image.new("RGBA", (width, height))
     for i, (name, args) in enumerate(ICONS.items()):
         img = args() if callable(args) else draw(name, *args)
         img = img.crop(img.getbbox()).convert("RGBa")  # premultiplicado: reduzir não cria franja clara
         img = fit(img, k - 4, k - 4).convert("RGBA")
-        sheet.alpha_composite(img, (i * k + (k - img.width) // 2, (k - img.height) // 2))
+        sheet.alpha_composite(img, (i % cols * k + (k - img.width) // 2, i // cols * k + (k - img.height) // 2))
     os.makedirs(os.path.join(ROOT, "images"), exist_ok=True)
     rgb, alpha = np.asarray(sheet)[..., :3].astype(float), np.asarray(sheet)[..., 3:].astype(float)
     with open(os.path.join(ROOT, "images", "wunny_bunnykit.tex"), "wb") as f:
         f.write(write_tex(join(rgb, alpha)))
-    rows = "".join('<Element name="%s.tex" u1="%.6f" u2="%.6f" v1="%.6f" v2="%.6f" />' % (n, (i * k + .5) / width, ((i + 1) * k - .5) / width, .5 / 64, 63.5 / 64) for i, n in enumerate(ICONS))
+    # v conta de baixo para cima
+    rows = "".join('<Element name="%s.tex" u1="%.6f" u2="%.6f" v1="%.6f" v2="%.6f" />' % (
+        n, (i % cols * k + .5) / width, ((i % cols + 1) * k - .5) / width,
+        1 - ((i // cols + 1) * k - .5) / height, 1 - (i // cols * k + .5) / height) for i, n in enumerate(ICONS))
     with open(os.path.join(ROOT, "images", "wunny_bunnykit.xml"), "w") as f:
         f.write('<Atlas><Texture filename="wunny_bunnykit.tex" /><Elements>' + rows + "</Elements></Atlas>")
 

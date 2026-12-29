@@ -249,8 +249,8 @@ AddRecipe("coolerpack", {
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/coolerpack.xml",
-    "coolerpack.tex")
+    "images/wunny_bunnykit.xml",
+    "menu_coolerpack.tex")
 --beardlordpack
 AddRecipe("beardlordpack", {
         Ingredient("manrabbit_tail", 4) --4
@@ -263,8 +263,8 @@ AddRecipe("beardlordpack", {
     nil,
     nil,
     nil,
-    "wunny", "images/inventoryimages/beardlordpack.xml",
-    "beardlordpack.tex")
+    "wunny", "images/wunny_bunnykit.xml",
+    "menu_beardlordpack.tex")
 --end of beardlordpack
 
 --hutch_fishbowl
@@ -797,7 +797,7 @@ GLOBAL.ACTIONS.WUNNY_BURROWTRAVEL_MAP.fn = function(act)
     return true
 end
 
-local cinnabunnfarm_recipe = AddRecipe("cinnabunnfarm", { Ingredient("boards", 3), Ingredient("guano", 3)}, RECIPETABS.FARM, TECH.NONE, "cinnabunnfarm_placer", 2.5, nil, nil, "wunny", "images/inventoryimages/cinnabunnfarm.xml" )
+local cinnabunnfarm_recipe = AddRecipe("cinnabunnfarm", { Ingredient("boards", 3), Ingredient("guano", 3)}, RECIPETABS.FARM, TECH.NONE, "cinnabunnfarm_placer", 2.5, nil, nil, "wunny", "images/wunny_bunnykit.xml", "menu_cinnabunnfarm.tex" )
 cinnabunnfarm_recipe.sortkey = -8112 -- Put at top
 
 STRINGS.NAMES.CINNABUNNFARM = "Carrot Planter"
@@ -1135,8 +1135,8 @@ AddRecipe("birchnuthat",
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/birchnuthat.xml",
-    "birchnuthat.tex")
+    "images/wunny_bunnykit.xml",
+    "menu_birchnuthat.tex")
 
 AddRecipe("beardlordhat",
     { Ingredient("manrabbit_tail", 1)
@@ -1150,8 +1150,8 @@ AddRecipe("beardlordhat",
     nil,
     nil,
     "wunny",
-    "images/inventoryimages/beardlordhat.xml",
-    "beardlordhat.tex")
+    "images/wunny_bunnykit.xml",
+    "menu_beardlordhat.tex")
 
 
 -- Willow

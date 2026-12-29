@@ -104,8 +104,8 @@ local function fn()
     inst:AddComponent("tradable")
 
     inst:AddComponent("inventoryitem")
-    inst.components.inventoryitem.imagename = "beardlordhat"
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/beardlordhat.xml"
+    inst.components.inventoryitem.imagename = "menu_beardlordhat"
+    inst.components.inventoryitem.atlasname = "images/wunny_bunnykit.xml"
     
 	
     inst:AddComponent("equippable")
