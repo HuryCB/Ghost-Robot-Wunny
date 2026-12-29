@@ -33,7 +33,7 @@
 --   UpdatePhotosynthesisState  -> regeneração de vida de dia em pleno florescimento
 --   SetStatsLevel              -> velocidade/fome por estágio (adaptado, ver abaixo)
 --
--- DUAS DIFERENÇAS DELIBERADAS em relação ao vanilla:
+-- TRÊS DIFERENÇAS DELIBERADAS em relação ao vanilla:
 --
 -- 1. Nada de morfologia visual. O UpdateBloomStage original chama
 --    SetSkinType(inst, "stage_2".."stage_4", "wilson"), que depende dos builds de
@@ -50,6 +50,11 @@
 --    passo que ela desse — o florescimento viraria velocidade de graça. Em vez
 --    disso o multiplicador vai pra inst._bloom_hungermult, que aquele handler
 --    multiplica nos três ramos.
+--
+-- 3. Nada de SetUserFlagLevel (USERFLAGS.CHARACTER_STATE_1..3). A marca só faz o
+--    jogo trocar o retrato para avatar_wunny_1..3, que não existe: a setinha de
+--    jogador fora da tela (targetindicator.lua) não acha o arquivo e DERRUBA O
+--    JOGO de quem a vê. Aconteceu na 1.3.0, com ela florida na primavera.
 --------------------------------------------------------------------------------------
 
 local function Wormwood_EnableBeeBeacon(inst, enable)
@@ -155,19 +160,6 @@ local function Wormwood_SetStatsLevel(inst, level)
 	inst.components.hunger.hungerrate = TUNING.WUNNY_HUNGER_RATE * mult
 end
 
-local function Wormwood_SetUserFlagLevel(inst, level)
-	--No bit ops support, but in this case, + results in same as |
-	local flags = USERFLAGS.CHARACTER_STATE_1 + USERFLAGS.CHARACTER_STATE_2 + USERFLAGS.CHARACTER_STATE_3
-	if level > 0 then
-		local addflag = USERFLAGS["CHARACTER_STATE_" .. tostring(level)]
-		--No bit ops support, but in this case, - results in same as &~
-		inst.Network:RemoveUserFlag(flags - addflag)
-		inst.Network:AddUserFlag(addflag)
-	else
-		inst.Network:RemoveUserFlag(flags)
-	end
-end
-
 local Wormwood_UpdateBloomStage
 
 local function Wormwood_OnNewSGState(inst)
@@ -194,7 +186,6 @@ function Wormwood_UpdateBloomStage(inst, stage)
 	Wormwood_EnableBeeBeacon(inst, stage > 0)
 	Wormwood_EnableFullBloom(inst, stage >= 3)
 	Wormwood_SetStatsLevel(inst, stage)
-	Wormwood_SetUserFlagLevel(inst, stage)
 
 	if inst._queued_morph then
 		inst._queued_morph = false
