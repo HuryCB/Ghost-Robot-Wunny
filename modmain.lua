@@ -2369,5 +2369,6 @@ GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 -- Depois de todos os nomes: põe "Wunny's" no nome dos itens próprios dela (pesquisa do menu)
 modimport("wunny_comforts.lua") -- itens recusados e abraço; depois dos painéis acima
 modimport("wunny_itemnames.lua")
+modimport("wunny_itemicons.lua")
 
 AddModCharacter("wunny", "MALE", skin_modes)
