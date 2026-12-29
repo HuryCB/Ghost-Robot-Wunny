@@ -30,7 +30,7 @@ local SETTINGS = { calm = true, ground_food = false }
 
 local BRAINS = {
 	"bunnymanbrain", "newbunnymanbrain", "daybunnymanbrain", "everythingbunnymanbrain", "shadowbunnymanbrain",
-	"ultrabunnymanbrain", "wunny_guardbunnymanbrain", "wunny_gardenerbrain", "wunnybunnyfollowerbrain",
+	"ultrabunnymanbrain", "wunny_guardbunnymanbrain", "wunny_gardenerbrain", "wunnybunnyfollowerbrain", "wunny_bookbunnymanbrain",
 }
 
 local function IsCalm(inst)

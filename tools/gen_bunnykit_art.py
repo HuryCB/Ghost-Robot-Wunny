@@ -226,6 +226,7 @@ ICONS = {
     "wunny_battery_high": ("winona_battery_high", "idle_empty", ("shadow",)),
     "wunny_spotlight": ("winona_spotlight", "idle", ("shadow", "wire")),
     "wunny_bunnypack": ("treasure_chest", "closed", ("shadow",)),
+    "wunny_warbook": ("books", "book_tentacles", ()),
 }
 
 
@@ -284,5 +285,7 @@ if __name__ == "__main__":
     copies.everything()
     import gen_packbunny_art as pack  # coelho carregador
     pack.everything()
+    import gen_warbook_art as warbook  # livro de guerra e os coelhos dele
+    warbook.everything()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

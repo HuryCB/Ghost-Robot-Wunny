@@ -24,6 +24,7 @@
 local BUNNIES = {
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
 	"ultrabunnyman", "containerbunnyman", "bunnyking", "wunnywalrus", "wunny_guardbunnyman", "wunny_gardenerbunnyman",
+	"wunny_bookbunnyman",
 	"bunnyman", -- vanilla, das casas de coelho comuns
 }
 

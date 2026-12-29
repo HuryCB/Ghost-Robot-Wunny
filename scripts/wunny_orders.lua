@@ -16,6 +16,7 @@
 local ARMY = table.invert({
 	"newbunnyman", "daybunnyman", "dwarfbunnyman", "everythingbunnyman", "shadowbunnyman",
 	"ultrabunnyman", "containerbunnyman",
+	"wunny_bookbunnyman", -- do livro de guerra: só luta, segue e espera (_wunny_fightonly)
 	"bunnyman", -- das casas de coelho comuns
 })
 
@@ -28,6 +29,9 @@ local GIVE_DIST = 3
 local FULL_SLOTS = 6 -- com isto de pilhas, entrega antes de continuar
 local STUCK_TIME = 12
 local PLANT_RADIUS, PLANT_SPACING = 14, 3
+
+-- Além de atacar, o que os coelhos do livro obedecem.
+local FIGHT_ORDERS = { follow = true, stay = true }
 
 -- Mesma ordem dos botões do painel.
 local COMMANDS = {
@@ -723,7 +727,7 @@ end
 local function IsPeaceful(bunny)
 	local leader = GetWunny(bunny)
 	return leader ~= nil
-		and (GetPrefs(leader).peaceful or (bunny._wunny_order ~= nil and bunny._wunny_order.type == "follow"))
+		and ((GetPrefs(leader).peaceful and not bunny._wunny_fightonly) or (bunny._wunny_order ~= nil and bunny._wunny_order.type == "follow"))
 end
 
 local function Install(inst)
@@ -851,16 +855,19 @@ local function Command(player, index)
 			Say(player, "Peguem!")
 		end
 	else
-		if not Pack.ORDERS[name] then
-			for i = #army, 1, -1 do
-				if army[i].prefab == Pack.PREFAB then
-					table.remove(army, i)
-				end
+		local excuse
+		for i = #army, 1, -1 do
+			if army[i].prefab == Pack.PREFAB and not Pack.ORDERS[name] then
+				excuse = excuse or "O carregador só carrega."
+				table.remove(army, i)
+			elseif army[i]._wunny_fightonly and not FIGHT_ORDERS[name] then
+				excuse = "Os coelhos do livro só lutam."
+				table.remove(army, i)
 			end
-			if #army == 0 then
-				Say(player, "O carregador só carrega.")
-				return
-			end
+		end
+		if #army == 0 then
+			Say(player, excuse)
+			return
 		end
 		if FIND[name] ~= nil then
 			-- Ensaio com um coelho: sem serviço, a ordem nem começa e o que eles faziam continua.
@@ -910,6 +917,7 @@ return {
 	Install = Install,
 	MakeState = MakeState,
 	Command = Command,
+	FindEnemy = FindEnemy,
 	SendState = SendState,
 	OnSave = OnSave,
 	OnLoad = OnLoad,

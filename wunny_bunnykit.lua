@@ -59,6 +59,14 @@ TUNING.WUNNY_KIT = {
 	-- Carregador: 'max' por Wunny; 'reach' é a distância em que ele recebe o que não cabe nela
 	PACK = { enabled = true, max = 1, health = 300, absorb = .5, reach = 12 },
 	BOMB = { damage = 40, radius = 3, decoys = 4, decoy_time = 12, decoy_health = 50, taunt = 10, stray = 5 },
+	-- Livro de guerra (scripts/wunny_warbook.lua): 'reads' é quantos vêm na 1ª, 2ª e 3ª leitura
+	-- seguidas (até 'chain' s entre elas), com no máximo 'cap' ao mesmo tempo ('king_cap' a mais com
+	-- rei). A sanidade ainda é multiplicada pela penalidade de leitura da Wunny (2,5). 'damage' é
+	-- sobre o dano do daybunnyman (44) e 'frenzy' é o extra com ela insana.
+	BOOK = {
+		enabled = true, uses = 5, sanity = -10, time = 60, warn = 8, chain = 45, reads = { 2, 3, 4 },
+		cap = 6, king_cap = 2, health = 150, damage = .75, frenzy = 1.35, radius = 3,
+	},
 }
 
 -- Combustível próprio: só cenoura crua entra no lampião.
@@ -192,6 +200,14 @@ AddItem("wunny_bunnygarden", "Bunny Garden", "Home of a gardener who plants, wat
 	{ Ingredient("boards", 4), Ingredient("carrot", 5), Ingredient("manrabbit_tail", 2), Ingredient("farm_hoe", 1) }, "GARDENING", TECH.SCIENCE_ONE, 2)
 AddItem("wunny_carrotbomb", "Carrot Bomb", "Bursts into little bunnies that lure enemies away. Bosses don't fall for it",
 	{ Ingredient("carrot", 4), Ingredient("nitre", 3), Ingredient("silk", 2) }, "WEAPONS", TECH.SCIENCE_ONE)
+
+if TUNING.WUNNY_KIT.BOOK.enabled then
+	table.insert(PrefabFiles, "wunny_warbook")
+	AddItem("wunny_warbook", "War Tales", "Calls bunnymen who fight for a minute. Read again right away and even more will come",
+		{ Ingredient("papyrus", 2), Ingredient("manrabbit_tail", 2), Ingredient("carrot", 6) }, "MAGIC", TECH.SCIENCE_TWO)
+	STRINGS.NAMES.WUNNY_BOOKBUNNYMAN = "Storybook Bunnyman"
+	STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_BOOKBUNNYMAN = "He smells like old paper."
+end
 
 if TUNING.WUNNY_KIT.PACK.enabled then
 	AddItem("wunny_bunnypack", "Bunny Chest Pack", "Give it to a bunnyman who follows you: he will carry 12 slots for you",

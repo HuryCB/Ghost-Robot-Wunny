@@ -50,6 +50,7 @@ local ROWS = {
 	{ orders = "Shift + ", icon = "onemanband", desc = "Os coelhos param tudo e voltam para você." },
 	{ extra = "refuse", icon = { "backpack", off = true }, desc = "Num item: recusa ou volta a aceitar. Fora de item: abre a lista." },
 	{ extra = "hug", icon = "menu:filter_health", desc = "Abraça um coelho seu e recupera sanidade, uma vez por dia." },
+	{ key = "livro de guerra", icon = "kit:wunny_warbook", desc = "Chama coelhos que lutam por 1 min; ler em seguida chama mais." },
 	{ key = "H", icon = "blueprint", desc = "Abre e fecha este painel." },
 	{ note = "A toca-relâmpago corre 60% mais rápido, e a fome sobe na mesma proporção." },
 	{ note = "Os coelhos livres cavam junto; quem luta ou cumpre ordem termina antes. Desliga em Ordens." },
