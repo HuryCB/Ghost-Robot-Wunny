@@ -47,7 +47,6 @@ local function OnDeath(inst)
 end
 
 function SetBunnyDamage(inst, multiplier, unequip)
-    print("setBunnyDamage")
     if inst == nil then return end
 
     local beardLordDamage = 0
@@ -60,9 +59,7 @@ function SetBunnyDamage(inst, multiplier, unequip)
     local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
     -- local weaponDamage = 0
 
-    print("vendo se coelho tem arma")
     if hasWeapon then
-        print("coelho tem arma")
         -- weaponDamage = hasWeapon.components.weapon.damage
         -- hasWeapon.components.weapon:SetDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier) +
         --     (weaponDamage / 2))
@@ -74,14 +71,11 @@ function SetBunnyDamage(inst, multiplier, unequip)
         --     (weaponDamage / 2))
         -- inst.components.combat:SetDefaultDamage()
     else
-        print("coelho n tem arma")
         -- inst.components.combat:SetDefaultDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier))
         inst.components.combat:SetDefaultDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier))
-        print("dano calculado: ", ((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier))
     end
 
     if unequip then
-        print("caiu no unequip do setbunny")
         if hasWeapon then
             -- weaponDamage = hasWeapon.components.weapon.damage
             -- hasWeapon.components.weapon:SetDamage(weaponDamage)
@@ -151,9 +145,7 @@ local function OnEquip(inst, data)
 end
 
 local function OnUnEquip(inst, data)
-    print("desequipando")
     local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    print("tem arma ao desequipar? ", hasWeapon)
     -- weaponDamage = 0
     SetBunnyDamage(inst, 1.1, true)
 end
@@ -290,7 +282,6 @@ local function CalcSanityAura(inst, observer)
 end
 
 local function ShouldAcceptItem(inst, item)
-    print("está no should accept item")
     -- print(item.components.equippable ~= nil)
     -- print(item.components.equippable.equipslot == EQUIPSLOTS.BODY)
     -- print(item.components.equippable ~= nil and
@@ -324,7 +315,6 @@ end
 
 local function OnGetItemFromPlayer(inst, giver, item)
     --I eat food
-    print("on get item item from player")
     if item.components.edible ~= nil then
         -- if item.prefab == "carrot" then
         --     print("ultra pode ser pego")
@@ -365,7 +355,6 @@ local function OnGetItemFromPlayer(inst, giver, item)
         -- end
     end
 
-    print("antes do if do hats")
     --I wear it (o que ele usava volta para quem deu)
     if item.components.equippable ~= nil then
         require("wunny_outfit").Wear(inst, giver, item)

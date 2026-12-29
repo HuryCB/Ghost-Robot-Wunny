@@ -80,8 +80,7 @@ end
 local function CreateWith(forms, fn, ...)
 	local before = pending
 	pending = forms
-	local args = { ... } -- o xpcall do Lua 5.1 não repassa argumentos
-	local ok, result = xpcall(function() return fn(unpack(args)) end, debug.traceback)
+	local ok, result = pcall(fn, ...)
 	pending = before
 	if not ok then
 		error(result, 0)
@@ -120,7 +119,7 @@ end
 
 -- A forma que o conteúdo da bolsa pede, ou nil.
 local function GetNextForm(woby)
-	if IsBusy(woby) or (SETTINGS.fullmoon and not TheWorld.state.isfullmoon) then
+	if IsBusy(woby) then
 		return nil
 	end
 	local container = woby.components.container
@@ -148,6 +147,9 @@ local function TryMorph(woby)
 	end
 	local form = GetNextForm(woby)
 	if form == nil then
+		return nil
+	elseif SETTINGS.fullmoon and not TheWorld.state.isfullmoon then
+		player.components.talker:Say("Tudo pronto. Na lua cheia o Woby deve mudar.")
 		return nil
 	end
 	local forms = shallowcopy(woby._wunny_forms or {})

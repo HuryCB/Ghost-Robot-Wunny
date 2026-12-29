@@ -2246,7 +2246,6 @@ local function OnSanityDelta(inst, data)
 
 		-- elseif inst.nivelDaBarba == 3
 		-- then
-		print("nivel da barba: ", inst.nivelDaBarba)
 		if inst.nivelDaBarba == 1 then
 			inst.AnimState:OverrideSymbol("beard", "beard", "beard_short")
 		elseif inst.nivelDaBarba == 2 then
@@ -2287,7 +2286,6 @@ local function OnSanityDelta(inst, data)
 		-- SetSkin(inst)
 		-- Adjust stats
 		-- AdjustLowSanityStats(inst, 0)
-		print("nivel da barba: ", inst.nivelDaBarba)
 		if inst.nivelDaBarba == 1 then
 			inst.AnimState:OverrideSymbol("beard", "bunnybeard", "beard_short")
 		elseif inst.nivelDaBarba == 2 then
@@ -2837,7 +2835,6 @@ local function OnEquip(inst, data)
 	if data.item and data.item.prefab == "greenamulet" then
 		inst.components.builder.ingredientmod = 0.25
 	end
-	print(data)
 	local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
 	-- local weaponDamage = 0
 	if hasWeapon then
@@ -2908,7 +2905,6 @@ local function OnHealthDelta(inst, data)
 end
 
 local function UpdateStats(inst, healthAmount, hungerAmount, sanityAmount)
-	print("antes do updatestats")
 	-- print(inst == nil)
 	-- print(inst.components == nil)
 	-- print(inst.components.health == nil)
@@ -2924,10 +2920,6 @@ local function UpdateStats(inst, healthAmount, hungerAmount, sanityAmount)
 		return
 	end
 
-	print("dps do if do update stats")
-	print(inst.components.health.maxhealth)
-	print(healthAmount)
-	print(inst.components.health.maxhealth + healthAmount)
 
 	local current_health = inst.components.health:GetPercent()
 
@@ -2936,7 +2928,6 @@ local function UpdateStats(inst, healthAmount, hungerAmount, sanityAmount)
 	local current_sanity = inst.components.sanity:GetPercent()
 
 	inst.components.health:SetMaxHealth(inst.components.health.maxhealth + healthAmount)
-	print("nova vida ", inst.components.health.maxhealth)
 	inst.components.hunger:SetMax(inst.components.hunger.max + hungerAmount)
 	inst.components.sanity:SetMax(inst.components.sanity.max + sanityAmount)
 
@@ -3212,15 +3203,11 @@ local master_postinit = function(inst)
 					end
 					--beardlordhat
 					if item and item.prefab == "beardlordhat" then
-						print("o item na cabeça é beardlordhat")
-						print("tentando adicionar a tag crazy")
 						if not v:HasTag("crazy") then
-							print("adicionando tag crazy")
 							v:AddTag("crazy")
 						end
 					else
 						if v.prefab ~= "shadowbunnyman" and v:HasTag("crazy") then
-							print("tirando tag crazy")
 							v:RemoveTag("crazy")
 						end
 					end
@@ -3488,7 +3475,6 @@ local master_postinit = function(inst)
 	local wunny = inst
 	-- inst:ListenForEvent("onbunnykingcreated", function()  end, TheWorld)
 	inst:ListenForEvent("onbunnykingcreated", function(inst, data)
-		print("onbunnykingcreated")
 		if wunny.king ~= nil or data == nil or data.king == nil then
 			return
 		end
@@ -3500,7 +3486,6 @@ local master_postinit = function(inst)
 		TheWorld:PushEvent("upgradeBunnys")
 	end, TheWorld)
 	inst:ListenForEvent("onbunnykingdestroyed", function(inst)
-		print("onbunnykingdestroyed")
 		if wunny.king == nil then
 			return
 		end

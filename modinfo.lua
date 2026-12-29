@@ -105,6 +105,16 @@ configuration_options = {
 		default = "panel",
 	},
 	{
+		name = "plans", -- vale para todos os jogadores
+		label = "Planos de construção",
+		hover = "Botão da planta no menu: marca a construção em azul e todos entregam os materiais aos poucos.",
+		options = {
+			{ description = "Ligados", data = true },
+			{ description = "Desligados", data = false, hover = "Os que já existem continuam guardados." },
+		},
+		default = true,
+	},
+	{
 		name = "woby_forms", -- vale para o mundo todo
 		label = "Formas do Woby da Wunny",
 		hover = "Bolsa cheia de gemas azuis: Woby gelado. Cheia de combustível de pesadelo: 12 espaços. As duas se somam.",

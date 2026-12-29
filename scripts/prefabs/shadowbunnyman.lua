@@ -385,16 +385,9 @@ end
 
 local function OnKill(inst, data)
     local victim = data.victim
-    print("on kill do shadow")
     if victim and victim:HasTag("shadow") then
-        print("caiu if 1")
-        print(inst._playerlink)
-        print(victim.sanityreward)
-        print(inst)
         if victim.sanityreward ~= nil then
             if inst._playerlink ~= nil then
-                print("caiu if 2")
-                print("sanityreward", victim.sanityreward)
                 -- local sanityGain = victim.sanityreward / SANITY_REWARD
                 -- if (sanityGain <= 0) then
                     inst._playerlink.components.sanity:DoDelta(victim.sanityreward)

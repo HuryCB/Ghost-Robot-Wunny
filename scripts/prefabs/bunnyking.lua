@@ -43,7 +43,6 @@ local SHARE_TARGET_DIST = 30
 local isStarving = false
 
 local function SpawnSnake(inst)
-    print("realmente tentando spawnar cobra")
     local snake = SpawnPrefab("snakeking")
     local spawnpos = inst:GetPosition()
     -- local offset = FindWalkableOffset(spawnpos, math.random() * 2 * PI, 1, 8, true, false, IsPositionValidForEnt(inst, 2))
@@ -53,7 +52,6 @@ end
 
 local function OnDeath(inst)
     -- "onbunnykingdestroyed" sai de globalFunctions.RegisterKing
-    print("morreu, tentando spawnar cobra")
     -- print(lootdropper)
     -- print(inst.components.inventory.lootdropper)--pode crashar
     -- TheWorld:DoTaskInTime(5000, SpawnSnake(inst))
@@ -300,7 +298,6 @@ end
 local function OnSpawned(inst)
     -- TheWorld:PushEvent("onbunnykingcreated")
     local hat = SpawnPrefab("ruinshat")
-    print("tentando spawnar chapeu")
     if hat then
         inst.components.inventory:Equip(hat)
     end
@@ -315,7 +312,6 @@ local function OnSpawned(inst)
         inst.components.inventory:Equip(spear)
     end
 
-    print("pushing event")
     -- TheWorld:PushEvent("onbunnykingcreated", {king = inst})
 end
 
@@ -386,7 +382,6 @@ local function HungerDelta(inst, data)
         if data.newpercent <= 0 then
             -- inst.components.health:StopRegen()
             isStarving = true
-            print(isStarving)
         end
 
         -- if data.oldpercent and data.oldpercent == 0 and data.newpercent > data.oldpercent then
