@@ -13,6 +13,7 @@ local Widget = require "widgets/widget"
 local Image = require "widgets/image"
 local ImageButton = require "widgets/imagebutton"
 local Text = require "widgets/text"
+local Icon = require "widgets/wunny_icon"
 local BunnyForm = require "wunny_bunnyform"
 
 -- Mesma ordem de FORM_ORDER em wunny_bunnyform.lua.
@@ -29,8 +30,8 @@ local GOLD = { 1, .86, .38, 1 }
 local WHITE = { 1, 1, 1, 1 }
 local DIM = { .6, .58, .54, 1 }
 
-local PANEL_W = 440
-local ROW_H = 34
+local PANEL_W = 470
+local ROW_H = 42
 local TITLE_H = 34
 local PAD = 8
 local BELOW_BAR = 42 -- logo abaixo da barra de atalhos
@@ -71,11 +72,14 @@ local WunnyFormSelector = Class(Widget, function(self, owner, on_left, onselect)
 		end)
 
 		local text = button:AddChild(Text(CHATFONT, 21, ""))
-		text:SetRegionSize(PANEL_W - PAD * 4, ROW_H)
+		text:SetRegionSize(PANEL_W - PAD * 4 - ROW_H, ROW_H)
+		text:SetPosition(ROW_H * .5, 0)
 		text:SetHAlign(ANCHOR_LEFT)
 		text:SetClickable(false)
 
-		self.rows[i] = { button = button, text = text, form = form }
+		self.rows[i] = { button = button, text = text, form = form, house = button:AddChild(Widget("house")) }
+		self.rows[i].house:SetPosition(-PANEL_W * .5 + PAD + ROW_H * .5 + 2, 0)
+		self.rows[i].house:SetClickable(false)
 		y = y - ROW_H
 	end
 
@@ -87,7 +91,10 @@ end)
 function WunnyFormSelector:Refresh()
 	local chosen = BunnyForm.GetChosenIndex(self.owner)
 	for i, row in ipairs(self.rows) do
-		if BunnyForm.KnowsFormIndex(self.owner, i) then
+		local known = BunnyForm.KnowsFormIndex(self.owner, i)
+		row.house:KillAllChildren()
+		Icon(row.house, known and "kit:" .. HOUSE_OF[row.form] or { "kit:" .. HOUSE_OF[row.form], off = true }, ROW_H - 6)
+		if known then
 			local is_chosen = i == chosen
 			row.button:SetImageNormalColour(1, .86, .38, is_chosen and .35 or .08)
 			row.button:SetImageFocusColour(1, .86, .38, .55)
@@ -113,5 +120,6 @@ function WunnyFormSelector:Toggle()
 end
 
 WunnyFormSelector.FORM_NAMES = FORM_NAMES
+WunnyFormSelector.HOUSE_OF = HOUSE_OF
 
 return WunnyFormSelector

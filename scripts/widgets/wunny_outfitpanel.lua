@@ -10,26 +10,27 @@ local Widget = require "widgets/widget"
 local Image = require "widgets/image"
 local ImageButton = require "widgets/imagebutton"
 local Text = require "widgets/text"
+local Icon = require "widgets/wunny_icon"
 
 local SLOT_LABELS = { "Chapéu", "Armadura", "Mão" }
 local SLOT_ICONS = { "equip_slot_head.tex", "equip_slot_body.tex", "equip_slot.tex" }
 
 -- Mesma ordem de COMMANDS em wunny_outfit.lua.
 local COMMANDS = {
-	{ text = "Vestir", tip = "Preenche os espaços vazios com o melhor do seu inventário" },
-	{ text = "Tirar tudo", tip = "Traz de volta tudo que ele usa" },
-	{ text = "Vestir todos", tip = "O mesmo, para todos os seus coelhos por perto" },
-	{ text = "Recolher de todos", tip = "Traz de volta o equipamento de todos por perto" },
+	{ icon = "footballhat", text = "Vestir", tip = "Preenche os espaços vazios com o melhor do seu inventário" },
+	{ icon = "backpack", text = "Tirar tudo", tip = "Traz de volta tudo que ele usa" },
+	{ icon = "menu:filter_armour", text = "Vestir todos", tip = "O mesmo, para todos os seus coelhos por perto" },
+	{ icon = "menu:filter_containers", text = "Recolher de todos", tip = "Traz de volta o equipamento de todos por perto" },
 }
 
 local GOLD = { 1, .86, .38, 1 }
 local WHITE = { 1, 1, 1, 1 }
 local DIM = { .6, .58, .54, 1 }
 
-local PANEL_W, PANEL_H = 360, 226
+local PANEL_W, PANEL_H = 416, 246
 local SLOT, SLOT_GAP = 64, 108
-local BUTTON_W, BUTTON_H = 164, 30
-local ABOVE_INVENTORY = 290 -- centro do painel, livre do inventário e da mochila integrada
+local BUTTON_W, BUTTON_H = 192, 36
+local ABOVE_INVENTORY = 296 -- centro do painel, livre do inventário e da mochila integrada
 
 local function MakeButton(parent, w, h, label, size)
 	local button = parent:AddChild(ImageButton("images/global.xml", "square.tex"))
@@ -40,6 +41,7 @@ local function MakeButton(parent, w, h, label, size)
 	button:SetImageFocusColour(1, .86, .38, .5)
 	local text = button:AddChild(Text(CHATFONT, size, label, WHITE))
 	text:SetClickable(false)
+	button.label = text
 	return button
 end
 
@@ -66,7 +68,7 @@ local WunnyOutfitPanel = Class(Widget, function(self, owner, onslot, oncommand, 
 		slot.scale_on_focus = false
 		slot.move_on_click = false
 		slot:ForceImageSize(SLOT, SLOT)
-		slot:SetPosition((i - 2) * SLOT_GAP, 36)
+		slot:SetPosition((i - 2) * SLOT_GAP, 40)
 		slot:SetOnClick(function() onslot(i) end)
 
 		slot.item = slot:AddChild(Image("images/hud.xml", SLOT_ICONS[i]))
@@ -83,8 +85,11 @@ local WunnyOutfitPanel = Class(Widget, function(self, owner, onslot, oncommand, 
 	for i, command in ipairs(COMMANDS) do
 		local button = MakeButton(self, BUTTON_W, BUTTON_H, command.text, 21)
 		local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
-		button:SetPosition((col - .5) * (BUTTON_W + 10), -PANEL_H * .5 + 62 - row * (BUTTON_H + 8))
+		button:SetPosition((col - .5) * (BUTTON_W + 10), -PANEL_H * .5 + 74 - row * (BUTTON_H + 8))
 		button:SetTooltip(command.tip)
+		if Icon(button, command.icon, 30, -BUTTON_W * .5 + 21, 0) ~= nil then
+			button.label:SetPosition(16, 0)
+		end
 		button:SetOnClick(function() oncommand(i) end)
 	end
 

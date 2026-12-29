@@ -7,6 +7,7 @@ local Widget = require "widgets/widget"
 local Image = require "widgets/image"
 local ImageButton = require "widgets/imagebutton"
 local Text = require "widgets/text"
+local Icon = require "widgets/wunny_icon"
 
 local Refuse = require "wunny_refuse"
 
@@ -27,6 +28,8 @@ local WunnyRefusePanel = Class(Widget, function(self, keyname, onrelease)
 	self.bg = self:AddChild(Image("images/global.xml", "square.tex"))
 	self.bg:SetTint(0, 0, 0, .82)
 	self.title = self:AddChild(Text(HEADERFONT, 26, "", GOLD))
+	self.icon = self:AddChild(Widget("icon"))
+	Icon(self.icon, { "backpack", off = true }, 34)
 	self.note = self:AddChild(Text(CHATFONT, 20, "", DIM))
 	self.close = self:AddChild(ImageButton("images/global.xml", "square.tex"))
 	self.close.scale_on_focus = false
@@ -53,6 +56,7 @@ function WunnyRefusePanel:SetList(list)
 	local y = h * .5 - PAD
 	self.title:SetString(#list == 0 and "NENHUM ITEM RECUSADO" or "ITENS RECUSADOS: " .. #list)
 	self.title:SetPosition(0, y - TITLE_H * .5 + 4)
+	self.icon:SetPosition(-PANEL_W * .5 + PAD + 18, y - TITLE_H * .5 + 2)
 	self.close:SetPosition(PANEL_W * .5 - 22, y - 12)
 	y = y - TITLE_H
 	self.note:SetString(#list == 0 and ("Aponte o mouse para um item e aperte " .. self.keyname .. ".") or "Clique num item para voltar a aceitar.")

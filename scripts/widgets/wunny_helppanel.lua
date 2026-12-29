@@ -26,6 +26,7 @@
 local Widget = require "widgets/widget"
 local Image = require "widgets/image"
 local Text = require "widgets/text"
+local Icon = require "widgets/wunny_icon"
 
 --------------------------------------------------------------------------------
 -- Conteúdo. Ao adicionar um atalho novo ao mod, a linha entra AQUI — é a única
@@ -36,28 +37,29 @@ local Text = require "widgets/text"
 --   { key = "...", desc = "..." }  atalho (coluna esquerda / coluna direita)
 --   { orders = "", desc = "..." }  atalho da tecla de ordens, que é configurável (com prefixo)
 --   { extra = "refuse", desc = "..." }  tecla de TUNING.WUNNY_KEYS (wunny_comforts.lua)
+--   icon = figura da ação (ver wunny_icon.lua)
 --   { note = "..." }            observação, largura cheia, apagada
 --------------------------------------------------------------------------------
 local ROWS = {
 	{ header = "TECLADO" },
-	{ key = "V", desc = "Salto livre: pula na direção em que a Wunny está virada." },
-	{ key = "R", desc = "Toca-relâmpago: liga/desliga a corrida subterrânea." },
-	{ key = "B", desc = "Entra e sai da forma de coelho escolhida." },
-	{ key = "Shift + B", desc = "Escolhe entre as formas já aprendidas, em qualquer lugar." },
-	{ orders = "", desc = "Ordens para os coelhos: cortar, minerar, recolher, esperar..." },
-	{ orders = "Shift + ", desc = "Os coelhos param tudo e voltam para você." },
-	{ extra = "refuse", desc = "Num item: recusa ou volta a aceitar. Fora de item: abre a lista." },
-	{ extra = "hug", desc = "Abraça um coelho seu e recupera sanidade, uma vez por dia." },
-	{ key = "H", desc = "Abre e fecha este painel." },
+	{ key = "V", icon = "rabbit", desc = "Salto livre: pula na direção em que a Wunny está virada." },
+	{ key = "R", icon = "kit:wunny_burrow", desc = "Toca-relâmpago: liga/desliga a corrida subterrânea." },
+	{ key = "B", icon = "kit:newbunnyhouse", desc = "Entra e sai da forma de coelho escolhida." },
+	{ key = "Shift + B", icon = "wardrobe", desc = "Escolhe entre as formas já aprendidas, em qualquer lugar." },
+	{ orders = "", icon = "houndwhistle", desc = "Ordens para os coelhos: cortar, minerar, recolher, esperar..." },
+	{ orders = "Shift + ", icon = "onemanband", desc = "Os coelhos param tudo e voltam para você." },
+	{ extra = "refuse", icon = { "backpack", off = true }, desc = "Num item: recusa ou volta a aceitar. Fora de item: abre a lista." },
+	{ extra = "hug", icon = "menu:filter_health", desc = "Abraça um coelho seu e recupera sanidade, uma vez por dia." },
+	{ key = "H", icon = "blueprint", desc = "Abre e fecha este painel." },
 	{ note = "A toca-relâmpago corre 60% mais rápido, e a fome sobe na mesma proporção." },
 	{ note = "Os coelhos livres cavam junto; quem luta ou cumpre ordem termina antes. Desliga em Ordens." },
 
 	{ header = "BOTÃO DIREITO" },
-	{ key = "numa parede", desc = "Saltar: pula pro outro lado." },
-	{ key = "numa casa de coelho", desc = "Sintonizar: aprende a forma daquela casa." },
-	{ key = "no mapa, numa toca", desc = "Cavar até aqui: viaja na hora, custa fome pela distância." },
-	{ key = "num bunnyman", desc = "Equipar: painel para dar e tirar chapéu, armadura e arma." },
-	{ key = "item num bunnyman", desc = "Vestir direto; o que ele usava volta para você." },
+	{ key = "numa parede", icon = "wall_stone_item", desc = "Saltar: pula pro outro lado." },
+	{ key = "numa casa de coelho", icon = "rabbithouse", desc = "Sintonizar: aprende a forma daquela casa." },
+	{ key = "no mapa, numa toca", icon = "mapscroll", desc = "Cavar até aqui: viaja na hora, custa fome pela distância." },
+	{ key = "num bunnyman", icon = "menu:filter_armour", desc = "Equipar: painel para dar e tirar chapéu, armadura e arma." },
+	{ key = "item num bunnyman", icon = "footballhat", desc = "Vestir direto; o que ele usava volta para você." },
 	{ note = "A forma sombria gasta sanidade; a ultra gasta fome duas vezes mais rápido." },
 	{ note = "Só paredes simples (madeira, palha, pedra e ruínas) podem ser saltadas." },
 	{ note = "O salto some com as mãos ocupadas ou montada — as animações não existem." },
@@ -86,7 +88,8 @@ local NOTE_H = 24
 -- calha do meio, então "V" e "numa casa de coelho" terminam no mesmo x e as
 -- descrições todas começam no mesmo x, sem depender do tamanho de cada rótulo.
 local LEFT_W = 280
-local GUTTER = 22
+local ICON = 26
+local GUTTER = ICON + 22
 local CONTENT_X = -PANEL_W * .5 + PAD_X
 local LEFT_X = CONTENT_X + LEFT_W * .5
 local RIGHT_X0 = CONTENT_X + LEFT_W + GUTTER
@@ -167,6 +170,8 @@ local WunnyHelpPanel = Class(Widget, function(self, owner, orders_key)
 			k:SetRegionSize(LEFT_W, h)
 			k:SetHAlign(ANCHOR_RIGHT)
 			k:SetPosition(LEFT_X, y - h * .5)
+
+			Icon(self, row.icon, ICON, RIGHT_X0 - GUTTER * .5, y - h * .5)
 
 			local d = self:AddChild(Text(CHATFONT, 22, row.desc))
 			d:SetColour(unpack(WHITE))
