@@ -150,6 +150,8 @@ line, not at load time, so they're easy to miss without in-game testing of the s
 
 `scripts/wunny_orders.lua` (servidor) + `widgets/wunny_orderspanel.lua` (cliente); a ordem dos botões é a de `COMMANDS`. `Install` põe o nó de obediência no topo da árvore de cada prefab de `ARMY` e o estado `wunny_order` entra nos quatro stategraphs pelo modmain: coelho novo precisa estar em `ARMY` e, se tiver stategraph próprio, na lista do modmain. Serviço novo é uma função em `FIND` que devolve `{ target ou pos, anim, fn, valid }`.
 
+"Continuar andando" (`Keeps`, `UpdateKeep`, `Settle`) mantém a ordem acesa: a `LEAVE_DIST` do lugar todos largam e a seguem, e recomeçam onde ela parar; ordem parada (`IsPaused`) deixa cavar junto. "Me defender" está em `scripts/wunny_defend.lua`: anão, sombrio e ultra não caçam monstros por conta própria, então é ele que os manda contra quem escolheu a Wunny. `COMMANDS` só cresce no fim: o índice vai pela rede.
+
 Armadilhas: bunnyman cochila de dia (a ordem acorda); criatura bloqueia plantio (`IgnoringArmy`); a distância de chegada tem de ser maior que a soma dos raios físicos.
 
 ## Pacote do exército

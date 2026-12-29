@@ -33,7 +33,7 @@ end
 
 local function HasOtherOrder(inst)
 	local order = inst._wunny_order
-	return order ~= nil and order.type ~= "follow"
+	return order ~= nil and order.type ~= "follow" and not Orders.IsPaused(inst)
 end
 
 local function IsInTrouble(inst)

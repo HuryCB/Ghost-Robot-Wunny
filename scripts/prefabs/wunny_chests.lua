@@ -64,6 +64,7 @@ local function MakeChest(name, scale)
 		Asset("ANIM", "anim/treasure_chest.zip"),
 		Asset("ANIM", "anim/" .. name .. ".zip"),
 		Asset("ANIM", "anim/ui_chester_shadow_3x4.zip"),
+		Asset("ANIM", "anim/ui_tacklecontainer_3x5.zip"),
 	}
 
 	local function fn()

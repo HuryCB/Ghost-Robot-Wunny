@@ -10,6 +10,10 @@
 	(Yields) e volta depois. "Seguir" é a exceção: interrompe até a briga.
 
 	O que eles recolhem vai no inventário do coelho e é entregue à Wunny ou num baú perto dela.
+	"Continuar andando" (Keeps) deixa a ordem de trabalho acesa: longe do lugar, todos largam e
+	acompanham a Wunny; quando ela para, começam de novo ali. Acabou o serviço, esperam ao lado
+	dela. Mesmo botão de novo, ou "Parar e seguir", encerra. O relógio é Tick, um por Wunny.
+
 	Coelho sem ordem que ainda carrega algo (ordem interrompida, jogo recarregado) entrega.
 ]]
 
@@ -28,6 +32,9 @@ local STRAY = 35 -- até onde ela pode se afastar do que estava ao alcance
 local GIVE_DIST = 3
 local FULL_SLOTS = 6 -- com isto de pilhas, entrega antes de continuar
 local STUCK_TIME = 12
+local TICK = .5
+local LEAVE_DIST = 14 -- "Continuar andando": a esta distância do lugar, eles largam e a acompanham
+local SETTLE_TIME = 1.5 -- parada por este tempo, é ali o novo lugar
 local PLANT_RADIUS, PLANT_SPACING = 14, 3
 
 -- Além de atacar, o que os coelhos do livro obedecem.
@@ -38,6 +45,7 @@ local COMMANDS = {
 	"chop", "mine", "stump", "pick", "plant", "collect",
 	"follow", "stay", "attack",
 	"toggle_tree", "toggle_dest", "toggle_bring", "toggle_fight", "toggle_dig",
+	"toggle_keep", "toggle_defend", -- só acrescentar no fim: o número vai pela rede
 }
 
 -- Quais tamanhos valem em cada opção de árvore: 1 só grandes, 2 médias e grandes, 3 qualquer.
@@ -75,7 +83,7 @@ local NOTHING = {
 	collect = "Não vejo nada no chão para trazer.",
 }
 
-local DEFAULTS = { tree = 1, chest = false, bring = true, peaceful = false, dig = true }
+local DEFAULTS = { tree = 1, chest = false, bring = true, peaceful = false, dig = true, keep = false, defend = true }
 
 local send -- function(jogadora, texto), ligada ao RPC pelo modmain
 local Drop
@@ -430,6 +438,7 @@ local function ReleaseJob(bunny, order)
 	end
 end
 
+local FOLLOWING, WAITING = "acompanhando você", "esperando serviço"
 local STATUS = {
 	chop = "cortando", mine = "minerando", stump = "tirando tocos", pick = "colhendo",
 	plant = "plantando", collect = "recolhendo", follow = "voltando", stay = "esperando",
@@ -439,14 +448,19 @@ local function SendState(player)
 	if send == nil then
 		return
 	end
-	local prefs, status = GetPrefs(player), nil
+	local prefs, status, current = GetPrefs(player), nil, nil
 	local army = GetArmy(player)
 	for _, bunny in ipairs(army) do
-		status = status or (bunny._wunny_order ~= nil and STATUS[bunny._wunny_order.type]) or nil
+		local order = bunny._wunny_order
+		if order ~= nil and status == nil then
+			status = order.away and FOLLOWING or order.waiting and WAITING or STATUS[order.type]
+			current = order.type
+		end
 	end
 	send(player, json.encode({
-		count = #army, status = status,
+		count = #army, status = status, order = current,
 		tree = prefs.tree, chest = prefs.chest, bring = prefs.bring, peaceful = prefs.peaceful, dig = prefs.dig,
+		keep = prefs.keep, defend = prefs.defend and not prefs.peaceful,
 	}))
 end
 
@@ -511,6 +525,102 @@ local function Give(player, army, type)
 		end
 	end
 	return order
+end
+
+-- Ordem de trabalho que continua acesa quando a Wunny anda ou o serviço acaba.
+local function Keeps(order)
+	return FIND[order.type] ~= nil and order.type ~= "deliver" and GetPrefs(order.leader).keep
+end
+
+-- Quem pode receber esta ordem; se não puder, a desculpa.
+local function CanObey(bunny, name)
+	if bunny.prefab == Pack.PREFAB and not Pack.ORDERS[name] then
+		return false, "O carregador só carrega."
+	elseif bunny._wunny_fightonly and not FIGHT_ORDERS[name] then
+		return false, "Os coelhos do livro só lutam."
+	end
+	return true
+end
+
+-- Encerra sem o aviso de que terminaram.
+local function Cancel(player, order)
+	order.replaced = true
+	for _, bunny in ipairs(GetArmy(player)) do
+		if bunny._wunny_order == order then
+			Drop(bunny)
+		end
+	end
+end
+
+-- Lugar novo: o que era impossível ou estava longe no outro não vale mais.
+local function Settle(order)
+	order.away, order.waiting, order.told, order.full = nil, nil, nil, nil
+	order.anchor = order.leader:GetPosition()
+	order.workers, order.claims, order.ignore, order.spots, order.idle = {}, {}, {}, {}, {}
+end
+
+local function UpdateKeep(player, army)
+	local pos, now = player:GetPosition(), GetTime()
+	if player._wunny_lastpos == nil or distsq(pos, player._wunny_lastpos) > .04 then
+		player._wunny_lastpos, player._wunny_movedat = pos, now
+	end
+
+	local order
+	for _, bunny in ipairs(army) do
+		if bunny._wunny_order ~= nil then
+			order = bunny._wunny_order
+			break
+		end
+	end
+	if order == nil or order.leader ~= player then
+		return
+	elseif not Keeps(order) then
+		if order.away then -- desligaram a opção no meio do caminho: o que der para fazer aqui, e fim
+			Settle(order)
+		end
+		return
+	end
+
+	if order.away then
+		if now - player._wunny_movedat >= SETTLE_TIME and not require("wunny_burrowdash").IsUnder(player) then
+			Settle(order)
+			SendState(player)
+		end
+	elseif distsq(pos, order.anchor) > LEAVE_DIST * LEAVE_DIST then
+		order.away = true
+		SendState(player)
+	end
+
+	-- Quem ela recrutou no caminho entra no serviço.
+	for _, bunny in ipairs(army) do
+		if bunny._wunny_order == nil and CanObey(bunny, order.type) then
+			bunny._wunny_order = order
+			order.members[bunny] = true
+		end
+	end
+end
+
+local function Tick(player)
+	if player:HasTag("playerghost") or player.components.leader == nil or next(player.components.leader.followers) == nil then
+		return
+	end
+	local army = GetArmy(player)
+	UpdateKeep(player, army)
+	local prefs = GetPrefs(player)
+	if prefs.defend and not prefs.peaceful then
+		for i = #army, 1, -1 do
+			if army[i].prefab == Pack.PREFAB then
+				table.remove(army, i)
+			end
+		end
+		require("wunny_defend").Update(player, army, WakeUp)
+	end
+end
+
+local function InstallLeader(player)
+	player:DoPeriodicTask(TICK, function()
+		require("wunny_orders").Tick(player)
+	end)
 end
 
 -- Ordem em vigor. Trocou de dono, a Wunny morreu ou saiu: acabou.
@@ -617,6 +727,12 @@ function ObeyNode:Visit()
 		return
 	elseif busy then
 		return
+	elseif order.away and Keeps(order) then
+		ReleaseJob(inst, order)
+		if inst:IsNear(leader, self.moving and 4 or 7) then
+			return self:Fail()
+		end
+		return self:Go(leader)
 	end
 
 	local job = inst._wunny_job
@@ -635,17 +751,29 @@ function ObeyNode:Visit()
 		job = FindJob(inst, order)
 		if job == nil then
 			-- Nada para este agora. Enquanto outros trabalham, pode aparecer mais; senão, acabou.
-			order.idle[inst] = GetTime() + 1
+			local keeps = Keeps(order)
+			order.idle[inst] = GetTime() + (keeps and 2 or 1)
 			local someone = false
 			for bunny in pairs(order.members) do
-				if not bunny:IsValid() or bunny._wunny_order ~= order or bunny.components.health:IsDead() or bunny:IsAsleep() then
+				if not bunny:IsValid() or bunny._wunny_order ~= order or bunny.components.health:IsDead() then
 					order.members[bunny] = nil
+				elseif bunny:IsAsleep() then -- longe de todos os jogadores
+					order.members[bunny] = keeps or nil
 				elseif bunny ~= inst and order.idle[bunny] == nil
 					and not (bunny.components.sleeper ~= nil and bunny.components.sleeper:IsAsleep()) then
 					someone = true
 				end
 			end
-			if not someone then
+			if not someone and keeps then
+				if not order.waiting then
+					order.waiting = true
+					SendState(leader)
+				end
+				if not order.told then
+					order.told = true
+					Say(leader, "Por aqui acabou. Vamos andando!")
+				end
+			elseif not someone then
 				for bunny in pairs(shallowcopy(order.members)) do
 					Drop(bunny)
 				end
@@ -653,6 +781,7 @@ function ObeyNode:Visit()
 			return self:Fail()
 		end
 		order.idle[inst] = nil
+		order.waiting = nil
 		job.order = order
 		job.deadline = GetTime() + STUCK_TIME
 		inst._wunny_job = job
@@ -810,6 +939,12 @@ local TOGGLES = {
 	toggle_dest = function(prefs) prefs.chest = not prefs.chest end,
 	toggle_bring = function(prefs) prefs.bring = not prefs.bring end,
 	toggle_dig = function(prefs) prefs.dig = not prefs.dig end,
+	toggle_keep = function(prefs) prefs.keep = not prefs.keep end,
+	toggle_defend = function(prefs)
+		-- Com "Lutar: não" o painel mostra que ninguém defende: ligar aqui religa a luta.
+		prefs.defend = prefs.peaceful or not prefs.defend
+		prefs.peaceful = prefs.peaceful and not prefs.defend
+	end,
 	toggle_fight = function(prefs, player)
 		prefs.peaceful = not prefs.peaceful
 		if prefs.peaceful then
@@ -855,13 +990,20 @@ local function Command(player, index)
 			Say(player, "Peguem!")
 		end
 	else
+		for _, bunny in ipairs(army) do
+			local order = bunny._wunny_order
+			if order ~= nil and order.type == name and Keeps(order) then
+				Cancel(player, order)
+				Say(player, "Podem parar.")
+				SendState(player)
+				return
+			end
+		end
 		local excuse
 		for i = #army, 1, -1 do
-			if army[i].prefab == Pack.PREFAB and not Pack.ORDERS[name] then
-				excuse = excuse or "O carregador só carrega."
-				table.remove(army, i)
-			elseif army[i]._wunny_fightonly and not FIGHT_ORDERS[name] then
-				excuse = "Os coelhos do livro só lutam."
+			local able, why = CanObey(army[i], name)
+			if not able then
+				excuse = why
 				table.remove(army, i)
 			end
 		end
@@ -879,7 +1021,7 @@ local function Command(player, index)
 					job = job or DeliverJob(bunny, trial)
 				end
 			end
-			if job == nil then
+			if job == nil and not GetPrefs(player).keep then
 				Say(player, PickLine(NOTHING[name], player))
 				SendState(player)
 				return
@@ -915,6 +1057,12 @@ return {
 	WakeUp = WakeUp,
 	COMMANDS = COMMANDS,
 	Install = Install,
+	InstallLeader = InstallLeader,
+	Tick = Tick,
+	IsPaused = function(bunny) -- com ordem acesa, mas livre: a caminho ou sem serviço
+		local order = bunny._wunny_order
+		return order ~= nil and (order.away or order.waiting) and Keeps(order) or false
+	end,
 	MakeState = MakeState,
 	Command = Command,
 	FindEnemy = FindEnemy,

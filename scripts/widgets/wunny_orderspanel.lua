@@ -50,6 +50,8 @@ local OPTIONS = {
 	{ id = "toggle_dest", text = function(s) return "Entregar: " .. (s.chest and "nos baús" or "para mim") end, icons = function(s) return { { s.chest and "treasurechest" or "backpack" } } end, tip = "Baús perto de você, de preferência o que já tem o item" },
 	{ id = "toggle_bring", text = function(s) return "Trazer o que cair: " .. (s.bring and "sim" or "não") end, icons = function(s) return Yes("log", s.bring) end, tip = "Depois de cortar, minerar ou arrancar, recolhem sozinhos" },
 	{ id = "toggle_fight", text = function(s) return "Lutar: " .. (s.peaceful and "não" or "sim") end, icons = function(s) return Yes("menu:filter_weapon", not s.peaceful) end, tip = "Em 'não', não atacam nem revidam" },
+	{ id = "toggle_defend", text = function(s) return "Me defender: " .. (s.defend and "sim" or "não") end, icons = function(s) return Yes("armorwood", s.defend) end, tip = "Atacam quem me escolher como alvo, antes do primeiro golpe" },
+	{ id = "toggle_keep", text = function(s) return "Continuar andando: " .. (s.keep and "sim" or "não") end, icons = function(s) return Yes("cane", s.keep) end, tip = "Eles me acompanham e repetem o trabalho onde eu parar. O mesmo botão de novo encerra" },
 	{ id = "toggle_dig", text = function(s) return "Cavar comigo (R): " .. (s.dig and "sim" or "não") end, icons = function(s) return Yes("kit:wunny_burrow", s.dig) end, tip = "Quem está ocupado ou lutando termina antes de descer" },
 }
 
@@ -153,7 +155,7 @@ local WunnyOrdersPanel = Class(Widget, function(self, owner, oncommand)
 	AddHeader("COMO FAZER")
 	AddGrid(OPTIONS, 2, function() end)
 
-	self:SetState({ count = 0, tree = 1, bring = true, dig = true })
+	self:SetState({ count = 0, tree = 1, bring = true, dig = true, defend = true })
 	self:Hide()
 end)
 
@@ -163,6 +165,15 @@ function WunnyOrdersPanel:SetState(state)
 		or state.count == 1 and "ORDENS PARA 1 COELHO"
 		or "ORDENS PARA " .. state.count .. " COELHOS"
 	self.title:SetString(state.status ~= nil and (title .. " - " .. state.status) or title)
+	for _, section in ipairs(ORDERS) do
+		for _, data in ipairs(section) do
+			if data.id == state.order then -- a que eles estão cumprindo
+				self.buttons[data.id]:SetImageNormalColour(.45, .85, .35, .4)
+			else
+				self.buttons[data.id]:SetImageNormalColour(1, .86, .38, .16)
+			end
+		end
+	end
 	for _, option in ipairs(OPTIONS) do
 		local button = self.buttons[option.id]
 		button.label:SetString(option.text(state))
