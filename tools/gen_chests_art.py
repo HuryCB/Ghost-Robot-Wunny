@@ -1,4 +1,4 @@
-"""Baús da Wunny, a partir do baú do jogo: o de cenoura (10 espaços) e o real (12 espaços).
+"""Baús da Wunny, a partir do baú do jogo: o de cenoura (12 espaços) e o real (15 espaços).
 Chamado por gen_bunnykit_art.py; sozinho: python tools/gen_chests_art.py "<DST>/data/anim"
 """
 from PIL import Image
