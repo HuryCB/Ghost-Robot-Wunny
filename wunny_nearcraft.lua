@@ -50,9 +50,10 @@ AddClassPostConstruct("components/inventory_replica", function(self)
 		end
 		return enough, found
 	end
-	-- Para mods que somam baús por conta própria (Hury Mods) não contarem duas vezes.
+	-- Para o Hury Mods: não contar duas vezes, e saber o que há em baú por perto ainda não aberto.
 	if self.inst ~= nil then
 		self.inst.wunny_nearby_count = function(prefab) return Near.Count(self.inst, prefab) end
+		self.inst.wunny_nearby_counts = function() return Near.GetKnown(self.inst) end
 	end
 end)
 

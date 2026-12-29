@@ -9,7 +9,7 @@ local Near = { RANGE = 16 }
 local CANT = { "INLIMBO", "burnt", "fire" }
 local PERIOD, CHUNK = .5, 40
 local known = {} -- cliente: { prefab -> quantos }, como o servidor contou
-local ingredients -- { prefab -> true } do que alguma receita usa
+local ingredients -- { prefab -> true } do que alguma receita usa, de fabricar ou de panela
 
 local function GetSize(item)
 	return item.components.stackable ~= nil and item.components.stackable:StackSize() or 1
@@ -97,6 +97,9 @@ local function IsIngredient(prefab)
 				ingredients[ingredient.type] = true
 			end
 		end
+		for prefab in pairs(require("cooking").ingredients) do
+			ingredients[prefab] = true
+		end
 	end
 	return ingredients[prefab]
 end
@@ -160,6 +163,13 @@ function Near.Count(player, prefab)
 	return player == ThePlayer and known[prefab] or 0
 end
 
-function Near.GetKnown() return known end
+-- { prefab -> quantos } do lado de quem pergunta; só para ler.
+function Near.GetKnown(player)
+	if TheWorld ~= nil and TheWorld.ismastersim and player ~= nil then
+		return Near.GetCounts(player)
+	end
+	return known
+end
+
 Near.PERIOD = PERIOD
 return Near
