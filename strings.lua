@@ -51,18 +51,6 @@ STRINGS.RECIPE_DESC.DWARFBUNNYHOUSE = "Dwarfs!"
 STRINGS.NAMES.WUNNYSLINGSHOT = "Longer Slingshot"
 STRINGS.RECIPE_DESC.WUNNYSLINGSHOT = "A longer slingshot, but it costs your mind..."
 
-STRINGS.NAMES.WUNNY_CATAPULT = "Wunny's Catapult"
-STRINGS.RECIPE_DESC.WUNNY_CATAPULT = "Better than winona's. Can be picked up"
-
-STRINGS.NAMES.WUNNY_BATTERY_LOW = "Wunny's Generator"
-STRINGS.RECIPE_DESC.WUNNY_BATTERY_LOW = "Better than winona's. Can be picked up"
-
-STRINGS.NAMES.WUNNY_BATTERY_HIGH= "Wunny's G.E.M.erator"
-STRINGS.RECIPE_DESC.WUNNY_BATTERY_HIGH = "Better than winona's. Can be picked up"
-
-STRINGS.NAMES.WUNNY_SPOTLIGHT = "Wunny's Spotlight"
-STRINGS.RECIPE_DESC.WUNNY_SPOTLIGHT = "Better than winona's. Can be picked up"
-
 STRINGS.NAMES.WUNNYICEBOX = "Wunny's Icebox"
 STRINGS.RECIPE_DESC.WUNNYICEBOX = "Double of icebox's preserver rate (0.25 perish rate)"
 

@@ -1,9 +1,9 @@
 -- This information tells other players more about the mod
-version = "1.9.3"
+version = "1.9.4"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
-version_compatible = "1.9.3"
+version_compatible = "1.9.4"
 -- A versão vai no nome e na descrição, para dar para conferir na lista de mods do jogo.
 name = "Wunny " .. version .. ", 2026 version - Grande aumento de habilitades únicas"
 description = "Versão " .. version .. "\n\nWunny, 2026 version - Grande aumento de habilitades únicas"
@@ -243,6 +243,37 @@ configuration_options = {
 			{ description = "Desligado", data = "off", hover = "Não dá para fabricar. Os que já existem continuam funcionando." },
 		},
 		default = "on",
+	},
+	{
+		name = "drones", -- vale para todos os jogadores
+		label = "Estação de robôs",
+		hover = "Robozinhos que guardam nos baús por perto o que está no chão. Não gastam nada.",
+		options = {
+			{ description = "Ligada", data = "on", hover = "Não pegam armas, armaduras, chapéus nem mochilas." },
+			{ description = "Pega tudo", data = "gear", hover = "Pegam também o que se equipa." },
+			{ description = "Desligada", data = "off", hover = "Não dá para construir. A que já existe continua funcionando." },
+		},
+		default = "on",
+	},
+	{
+		name = "wheel", -- vale para todos os jogadores
+		label = "Roda de Coelho",
+		hover = "Um coelho corre e dá energia às máquinas da Wunny e da Winona. Come cenoura; sem cenoura, só dorme.",
+		options = {
+			{ description = "Ligada", data = true },
+			{ description = "Desligada", data = false, hover = "Não dá para construir. A que já existe continua funcionando." },
+		},
+		default = true,
+	},
+	{
+		name = "cannon", -- vale para todos os jogadores
+		label = "Canhão de Coelhos",
+		hover = "Qualquer jogador entra e é disparado até o alcance da máquina de neve, com os coelhos que o seguem.",
+		options = {
+			{ description = "Ligado", data = true },
+			{ description = "Desligado", data = false, hover = "Não dá para construir. O que já existe continua funcionando." },
+		},
+		default = true,
 	},
 	{
 		name = "dupe_cost", -- vale para todos os jogadores

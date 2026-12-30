@@ -234,6 +234,14 @@ ICONS = {
     "wunny_depot": ("yotr_rabbitshrine", "idle", ("offering",)),
     "wunny_movesack": ("potato_sack", "xxx_idle_empty", ()),
     "wunny_movesack_full": ("potato_sack", "idle_full", (), "wunny_movesack"),
+    "wunny_royalcatapult": ("winona_catapult", "idle_off", ("shadow", "wire")),
+    "wunny_royalbattery_low": ("winona_battery_low", "idle_charge", ("shadow",)),
+    "wunny_royalbattery_high": ("winona_battery_high", "idle_empty", ("shadow",)),
+    "wunny_royalspotlight": ("winona_spotlight", "idle", ("shadow", "wire")),
+    "wunny_dronehub": ("yotr_rabbitshrine", "idle", ("offering",)),
+    "wunny_royaldronehub": ("yotr_rabbitshrine", "idle", ("offering",)),
+    "wunny_wheel": ("yotc_carrat_gym_speed", "idle", ("shadow",)),
+    "wunny_cannon": ("boat_cannon", "idle", ("shadow",)),
 }
 
 
@@ -304,5 +312,7 @@ if __name__ == "__main__":
     store.depot()
     import gen_movesack_art as sack  # saco de mudança
     sack.movesack()
+    import gen_automation_art as automation  # robôs, roda e canhão
+    automation.everything()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

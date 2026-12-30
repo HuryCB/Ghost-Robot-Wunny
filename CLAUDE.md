@@ -95,8 +95,10 @@ Tags deliberately kept real are listed with their reason in that file's header.
 Virtual tags are stored under both the string and `hash(tag)`: on clients an item's required tag arrives as a
 net_hash, so `HasTag` receives a number. Forgetting that lets the server accept an item the client refuses to equip.
 
-`wunny_catapult/battery/spotlight` are copies of Winona's structures that still use the vanilla stategraph and
-projectile: when the game updates those, check that the copies provide every method and component they call. Never
+`wunny_catapult/spotlight/battery_*` prefabs are **generated** from the game's current Winona code by
+`tools/gen_machines.py "<game>/data/databundles/scripts.zip"`: never edit them by hand, rerun it after a game update
+that touches Winona (it asserts when a piece moved). What differs (range, damage, fuel, royal versions, one-click
+pickup) lives in `scripts/wunny_machines.lua`; names and recipes in the root `wunny_machines.lua`. Never
 register a prefab name the game already uses (a shared `winona_spotlight_head` broke every Winona's spotlight).
 
 ### The bunny army / companion system
@@ -125,12 +127,9 @@ Wunny-specific tools/structures live alongside the character files in `scripts/p
 `wunnyaxecane`, `wunnypickcane`, `wunnypickaxecane(lantern)` (multitools), `wunnyslingshot` (a Walter-style
 slingshot; `wunnyslingshotcopy.lua` is an unfinished duplicate, not wired into `PrefabFiles` — leave it
 alone unless asked to finish it), `wunnyicebox`, `wunnyrabbithouse`, and a set of Winona-styled structures
-(`wunny_catapult`, `wunny_spotlight`, `wunny_battery_low`, `wunny_battery_high`). These structures'
-**appearance is intentionally Winona's** (bank/build/atlas/icon reused from `winona_*` assets) — that's a
-deliberate art choice, don't rename those to `wunny_*` assets. Their *recipe names* are still `wunny_*`
-(registered via `AddRecipe` in `modmain.lua`), so any logic comparing against recipe/prefab names (deploy
-helper filters, `recipename ==` checks) must use the `wunny_*` names, not the `winona_*` ones used for
-assets.
+(`wunny_catapult`, `wunny_spotlight`, `wunny_battery_low`, `wunny_battery_high`). They have
+their own builds and icons (see below). Logic comparing recipe/prefab names must go through `Machines.Is`/`IsBattery`,
+which know the common and royal versions, the kits and the placers.
 
 ### Speech
 **`scripts/speech_wunny.lua`** (~3000 lines) — the full `STRINGS.CHARACTERS.WUNNY` speech table (examine
@@ -177,3 +176,10 @@ A tropa cava junto por `scripts/wunny_burrowarmy.lua`: só mergulha quem está l
 ## Itens que copiavam a arte de outros
 
 Geladeira, estilingue, bengalas e máquinas da Winona têm builds próprios, gerados por `tools/gen_bunny_copies_art.py` (animações do jogo, desenho novo). Zip, bank e placer precisam de nome próprio: com o nome do jogo eles substituem o original para todo mundo. As receitas com `product` de outro personagem (lança da Wigfrid, Bernie, casas dos merms...) entregam o item original, com a arte original.
+
+## Automação
+
+- **Estação de robôs** (`wunny_dronehub.lua`, opção `drones`): regras do que pegar e em qual baú em `scripts/wunny_dronerules.lua`, voo em `scripts/components/wunny_dronehub.lua`. O item nunca sai do mundo enquanto voa. Longe dos jogadores não há robô: a estação guarda um item por vez.
+- **Roda de Coelho** (`wunny_wheel.lua`, opção `wheel`): bateria do circuito da Winona; sem cenoura dorme e recupera até 25%. Entra na rede por `Machines.AddKind`.
+- **Canhão** (`wunny_cannon.lua`, opção `cannon`): números, estados e voo em `scripts/wunny_cannonrules.lua`; a mira do cliente em `scripts/wunny_cannonaim.lua`.
+- Arte em `tools/gen_automation_art.py`. Rodar `gen_bunnykit_art.py` regrava todos os zips: os de conteúdo igual mudam só na data, restaure-os.

@@ -1059,70 +1059,7 @@ AddRecipe("wunny_sewing_tape",
     nil, nil, nil,
     "sewing_tape")
 --end of sweing tape
---catapult
-AddRecipe("wunny_catapult",
-    { Ingredient("sewing_tape", 1)
-    , Ingredient("twigs", 3)
-    , Ingredient("rocks", 15)
-    },
-    RECIPETABS.WAR,
-    TECH.NONE,
-    nil,
-    nil,
-    nil,
-    nil,
-    "wunny",
-    "images/wunny_bunnykit.xml",
-    "wunny_catapult.tex")
---end catapult
---wunny_battery_low
-AddRecipe("wunny_battery_low",
-    { Ingredient("sewing_tape", 1)
-    , Ingredient("log", 2)
-    , Ingredient("nitre", 2)
-    },
-    RECIPETABS.WAR,
-    TECH.NONE,
-    nil,
-    nil,
-    nil,
-    nil,
-    "wunny",
-    "images/wunny_bunnykit.xml",
-    "wunny_battery_low.tex")
---end wunny_battery_low
---wunny_battery_high
-AddRecipe("wunny_battery_high",
-    { Ingredient("sewing_tape", 1)
-    , Ingredient("boards", 2)
-    , Ingredient("transistor", 2)
-    },
-    RECIPETABS.WAR,
-    TECH.NONE,
-    nil,
-    nil,
-    nil,
-    nil,
-    "wunny",
-    "images/wunny_bunnykit.xml",
-    "wunny_battery_high.tex")
---end wunny_battery_high
---wunny_spotlight
-AddRecipe("wunny_spotlight",
-    { Ingredient("sewing_tape", 1)
-    , Ingredient("goldnugget", 2)
-    , Ingredient("fireflies", 2)
-    },
-    RECIPETABS.WAR,
-    TECH.NONE,
-    nil,
-    nil,
-    nil,
-    nil,
-    "wunny",
-    "images/wunny_bunnykit.xml",
-    "wunny_spotlight.tex")
---end wunny_spotlight
+modimport("wunny_machines.lua") -- máquinas como as da Winona, e as reais
 
 AddRecipe("birchnuthat",
     { Ingredient("manrabbit_tail", 1)
@@ -2378,6 +2315,9 @@ modimport("wunny_craftfaces.lua") -- rostos dos personagens no menu de fabricar
 modimport("wunny_fairloot.lua") -- destruir devolve conforme o que foi pago
 modimport("wunny_depot.lua") -- toca que junta os baús numa janela
 modimport("wunny_movesack.lua") -- mudar construções de lugar
+modimport("wunny_dronehub.lua") -- robôs que guardam o que está no chão
+modimport("wunny_wheel.lua") -- energia movida a cenoura (depois das máquinas)
+modimport("wunny_cannon.lua") -- canhão que leva qualquer jogador
 modimport("wunny_nearglow.lua") -- mostrar quais estão no alcance (depois do nearcraft)
 modimport("wunny_teamstatus.lua") -- vida, fome e sanidade dos outros jogadores
 modimport("wunny_plans.lua") -- planos de construção em azul

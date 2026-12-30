@@ -29,6 +29,8 @@ local ITEMS = {
 	"wunnypickcane", "wunnyaxecane", "wunnypickaxecane", "wunnypickaxecanelantern", "wunnypicklucycane",
 	"wunnyslingshot", "bunnybat", "wunnyicebox",
 	"wunny_catapult", "wunny_battery_low", "wunny_battery_high", "wunny_spotlight",
+	"wunny_royalcatapult", "wunny_royalbattery_low", "wunny_royalbattery_high", "wunny_royalspotlight",
+	"wunny_dronehub", "wunny_royaldronehub", "wunny_wheel", "wunny_cannon",
 }
 
 for _, item in ipairs(ITEMS) do

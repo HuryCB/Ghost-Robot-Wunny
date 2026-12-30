@@ -8,7 +8,7 @@ import os, struct, subprocess, tempfile, zipfile
 import numpy as np
 from PIL import Image
 from gen_royal_art import smallhash
-from gen_bunnykit_art import Build, ROOT, ramp, straight, join, CARROT
+from gen_bunnykit_art import Build, ROOT, ramp, straight, join, CARROT, FUR
 from gen_bunny_structures_art import Canvas, Parts
 
 WHITE = [(0, (0, 0, 0)), (40, (58, 54, 60)), (85, (158, 150, 152)), (125, (216, 208, 204)), (170, (244, 238, 230)), (255, (255, 253, 248))]
@@ -147,18 +147,19 @@ def canes():
 
 
 def machines():
-    b = Parts("winona_catapult")
-    repaint(b, ("arm", "nut", "base_bottom", "base_back", "base", "scoop"))
-    b.save("wunny_catapult")
+    """As comuns em branco e cenoura; as reais em ouro e pelo roxo."""
+    for royal, metal_ramp, wood_ramp in (("", WHITE, CARROT), ("royal", GOLD, FUR)):
+        gain = 1 if royal else .8
 
-    for source, name, extra in (("winona_battery_low", "wunny_battery_low", ("body_2", "panel")), ("winona_battery_high", "wunny_battery_high", ("rack_base", "panel", "panel_back"))):
-        b = Parts(source)
-        repaint(b, ("body", "plug", "plug_off") + extra)
-        b.save(name)
+        def paint(source, name, symbols):
+            b = Parts(source)
+            repaint(b, symbols, metal_ramp, wood_ramp, gain)
+            b.save("wunny_" + royal + name)
 
-    b = Parts("winona_spotlight")
-    repaint(b, ["light_base", "cap_OL", "bracket1", "bracket2", "leg1", "leg2", "leg3", "swivel"])
-    b.save("wunny_spotlight")
+        paint("winona_catapult", "catapult", ("arm", "nut", "base_bottom", "base_back", "base", "scoop"))
+        paint("winona_battery_low", "battery_low", ("body", "plug", "plug_off", "body_2", "panel"))
+        paint("winona_battery_high", "battery_high", ("body", "plug", "plug_off", "rack_base", "panel", "panel_back"))
+        paint("winona_spotlight", "spotlight", ["light_base", "cap_OL", "bracket1", "bracket2", "leg1", "leg2", "leg3", "swivel"])
 
 
 def everything():
