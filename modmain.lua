@@ -2146,7 +2146,7 @@ AddClassPostConstruct("widgets/controls", function(self)
     if position ~= "off" then
         local WunnyHotkeyBar = GLOBAL.require("widgets/wunny_hotkeybar")
         local left = position == "left"
-        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(self.owner, left and "left" or "center", ORDERS_KEY))
+        self.wunny_hotkeybar = (left and self.topleft_root or self.top_root):AddChild(WunnyHotkeyBar(self.owner, left and "left" or "center", ORDERS_KEY, GetModConfigData("hotkey_bar_style", true) == "full"))
     end
 
     -- Seletor de formas (Shift+B). Existe mesmo com a barra desligada.
@@ -2379,6 +2379,7 @@ modimport("wunny_fairloot.lua") -- destruir devolve conforme o que foi pago
 modimport("wunny_depot.lua") -- toca que junta os baús numa janela
 modimport("wunny_movesack.lua") -- mudar construções de lugar
 modimport("wunny_nearglow.lua") -- mostrar quais estão no alcance (depois do nearcraft)
+modimport("wunny_teamstatus.lua") -- vida, fome e sanidade dos outros jogadores
 modimport("wunny_plans.lua") -- planos de construção em azul
 modimport("wunny_woby.lua") -- formas do Woby
 modimport("wunny_farm.lua") -- casa de criação de coelhos

@@ -1,9 +1,9 @@
 -- This information tells other players more about the mod
-version = "1.9.2"
+version = "1.9.3"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
-version_compatible = "1.9.2"
+version_compatible = "1.9.3"
 -- A versão vai no nome e na descrição, para dar para conferir na lista de mods do jogo.
 name = "Wunny " .. version .. ", 2026 version - Grande aumento de habilitades únicas"
 description = "Versão " .. version .. "\n\nWunny, 2026 version - Grande aumento de habilitades únicas"
@@ -46,6 +46,29 @@ configuration_options = {
 			{ description = "Desligada", data = "off", hover = "O painel completo continua abrindo com o H." },
 		},
 		default = "center",
+	},
+	{
+		name = "hotkey_bar_style",
+		client = true,
+		label = "Estilo da barra de atalhos",
+		hover = "Enxuta: só a tecla e a figura. Os nomes estão no painel do H.",
+		options = {
+			{ description = "Enxuta", data = "compact" },
+			{ description = "Com nomes", data = "full" },
+		},
+		default = "compact",
+	},
+	{
+		name = "team_status",
+		client = true,
+		label = "Status dos jogadores",
+		hover = "Vida, fome e sanidade dos outros, no alto da tela. Dá para arrastar. Não vale em PvP.",
+		options = {
+			{ description = "Sempre", data = "always" },
+			{ description = "Só quem está mal", data = "low", hover = "Aparece quando algo cai abaixo de 25%." },
+			{ description = "Desligado", data = "off" },
+		},
+		default = "always",
 	},
 	{
 		name = "orders_key",

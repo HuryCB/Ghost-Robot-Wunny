@@ -9,6 +9,8 @@
 	inventário e chat. Dá para mudar ou desligar na configuração do mod ("hotkey_bar"),
 	porque mods de barra de vida de chefe costumam usar o topo.
 
+	ENXUTA (padrão, "hotkey_bar_style"): só tecla e figura, sem a faixa atrás. Os nomes ficam no painel do H.
+
 	Só desenha: não consome clique. O único estado que lê é a forma de coelho escolhida, para
 	mostrar ao lado do B.
 ]]
@@ -43,15 +45,19 @@ local PAD, GAP, KEY_GAP = 10, 12, 4
 local ICON = 24
 local SCALE = .88 -- cabe entre o menu de fabricação e o relógio, mesmo com as figuras
 
-local WunnyHotkeyBar = Class(Widget, function(self, owner, align, orders_key)
+local WunnyHotkeyBar = Class(Widget, function(self, owner, align, orders_key, full)
 	Widget._ctor(self, "WunnyHotkeyBar")
 	self:SetClickable(false)
 
 	self.owner = owner
 	self.align = align
+	self.full = full
 
 	self.bg = self:AddChild(Image("images/global.xml", "square.tex"))
 	self.bg:SetTint(0, 0, 0, .45)
+	if not full then
+		self.bg:Hide()
+	end
 
 	self.root = self:AddChild(Widget("keys"))
 	self.keys = {}
@@ -96,9 +102,14 @@ function WunnyHotkeyBar:Refresh()
 		row.icon:SetPosition(x + ICON * .5, 0)
 		x = x + ICON + KEY_GAP
 
-		local w = row.desc:GetRegionSize()
-		row.desc:SetPosition(x + w * .5, 0)
-		x = x + w + GAP
+		if self.full then
+			local w = row.desc:GetRegionSize()
+			row.desc:SetPosition(x + w * .5, 0)
+			x = x + w + GAP
+		else
+			row.desc:Hide()
+			x = x - KEY_GAP + GAP
+		end
 	end
 
 	local width = (x - GAP + PAD) * SCALE
