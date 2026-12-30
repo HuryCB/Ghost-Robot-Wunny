@@ -1,5 +1,5 @@
 -- This information tells other players more about the mod
-version = "1.6.0"
+version = "1.7.0"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
@@ -116,6 +116,26 @@ configuration_options = {
 		options = {
 			{ description = "Ligados", data = true },
 			{ description = "Desligados", data = false, hover = "Os que já existem continuam guardados." },
+		},
+		default = true,
+	},
+	{
+		name = "bunnies_return", -- vale para o mundo todo
+		label = "Coelhos voltam para casa",
+		hover = "Coelho perdido longe de casa e de todos reaparece ao lado dela, com a armadura e o que carrega.",
+		options = {
+			{ description = "Sim", data = true, hover = "Também voltam da caverna." },
+			{ description = "Não", data = false, hover = "Ficam onde pararam, como no jogo original." },
+		},
+		default = true,
+	},
+	{
+		name = "keep_friends", -- vale para o mundo todo
+		label = "Amizade entre sessões",
+		hover = "Quem seguia a Wunny quando ela saiu volta a segui-la quando ela entrar.",
+		options = {
+			{ description = "Sim", data = true, hover = "O tempo de lealdade para enquanto ela está fora." },
+			{ description = "Não", data = false, hover = "Só quem estiver bem perto, como no jogo original." },
 		},
 		default = true,
 	},

@@ -8,6 +8,8 @@
 	Ficam: quem recebeu "Esperem aqui", quem está dentro de casa e os do livro de guerra, que duram pouco.
 	O carregador tem regra própria (wunny_packbunny.lua). Para desligar: opção "troop_travel" do mod.
 ]]
+local Home = require("wunny_homecoming")
+
 local Travel = { enabled = true }
 
 local TROOP = table.invert({
@@ -32,9 +34,13 @@ function Travel.OnDespawn(player, migrationdata)
 		end
 	end
 	for _, bunny in ipairs(bunnies) do
+		local house = Home.Leave(bunny) -- a casa espera por ele
 		table.insert(records, (bunny:GetSaveRecord()))
 		SpawnPrefab("small_puff").Transform:SetPosition(bunny.Transform:GetWorldPosition())
 		bunny:Remove()
+		if house ~= nil then
+			Home.Hold(house)
+		end
 	end
 	player._wunny_troop = records
 end
@@ -68,7 +74,9 @@ function Travel.OnLoad(player, data)
 				bunny.components.migrationpetsoverrider:SetOffsetFromFn(Spread)
 				table.insert(player.migrationpets, bunny) -- o jogo o leva até a saída da escada
 			end
+			bunny._wunny_friend = nil -- já está com ela
 			player.components.leader:AddFollower(bunny)
+			Home.Relink(bunny)
 		end
 	end
 end

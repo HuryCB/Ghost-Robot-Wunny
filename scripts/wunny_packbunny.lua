@@ -3,7 +3,7 @@
 	ele vira um "containerbunnyman", com um baú nas costas que ela abre clicando nele.
 
 	- Não luta, não veste armadura nem cochila: segue a dona, foge de inimigo e espera com o baú aberto.
-	- O que não couber no inventário da dona vai para o baú dele, se estiver perto.
+	- O que ela pega e não cabe no inventário vai para o baú dele, se estiver perto. Tirar coisas de baú não conta.
 	- Nas ordens só recolhe, segue e espera, e guarda no baú o que recolhe.
 	- Vai com ela para as cavernas e sai do mundo quando ela sai do servidor: é salvo junto com ela.
 	- Morto, larga tudo no chão, inclusive a mochila.
@@ -107,7 +107,9 @@ local function InstallPlayer(inst)
 	local inventory = inst.components.inventory
 	local _GiveItem = inventory.GiveItem
 	inventory.GiveItem = function(self, item, slot, src_pos, ...)
-		if slot == nil and item ~= nil and item:IsValid() and item.components.inventoryitem ~= nil
+		-- ignorefull: ela está passando algo de um baú para o inventário. O que não couber volta para o baú de origem;
+		-- mandá-lo ao carregador parecia sumiço.
+		if slot == nil and not self.ignorefull and item ~= nil and item:IsValid() and item.components.inventoryitem ~= nil
 			and not self:IsItemEquipped(item) and item ~= self.activeitem and self:CanAcceptCount(item, 1) == 0 then
 			for _, pack in ipairs(GetPacks(inst)) do
 				if pack:IsNear(inst, PACK.reach) and CanStow(pack, item) then

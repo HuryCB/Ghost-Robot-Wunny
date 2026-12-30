@@ -1033,6 +1033,19 @@ local function Command(player, index)
 	SendState(player)
 end
 
+-- Refaz o "Esperem aqui" de quem ficou para trás, cada um no seu posto: posts[coelho] = lugar.
+local function Hold(player, posts)
+	local army = {}
+	for bunny in pairs(posts) do
+		table.insert(army, bunny)
+	end
+	Give(player, army, "stay")
+	for bunny, post in pairs(posts) do
+		bunny._wunny_post = post
+	end
+	SendState(player)
+end
+
 local function OnSave(player, data)
 	data.wunny_orderprefs = player._wunny_orderprefs
 end
@@ -1065,6 +1078,7 @@ return {
 	end,
 	MakeState = MakeState,
 	Command = Command,
+	Hold = Hold,
 	FindEnemy = FindEnemy,
 	SendState = SendState,
 	OnSave = OnSave,
