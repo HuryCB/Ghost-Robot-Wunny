@@ -231,6 +231,7 @@ ICONS = {
     "wunny_carrotchest": ("treasure_chest", "closed", ("shadow",)),
     "wunny_royalchest": ("treasure_chest", "closed", ("shadow",)),
     "wunny_twinshrine": ("yotr_rabbitshrine", "idle", ("offering",)),
+    "wunny_depot": ("yotr_rabbitshrine", "idle", ("offering",)),
 }
 
 
@@ -297,5 +298,7 @@ if __name__ == "__main__":
     chests.everything()
     import gen_twinshrine_art as twins  # santuário dos gêmeos
     twins.twinshrine()
+    import gen_depot_art as store  # toca-depósito
+    store.depot()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()
