@@ -1,9 +1,7 @@
 --[[
 	Planos de construção: botão no menu de fabricação, posicionamento, ações e etiquetas (regras em
 	scripts/wunny_plans.lua). Para desligar, use a opção "plans" do mod ou tire o modimport do modmain.
-
-	O posicionamento é o do jogo (e o de mods como o Geometric Placement): o controle do jogador acredita
-	que a construção está pronta para colocar, só enquanto o plano está na mão, e o clique vira plano.
+	O desenho no mouse é o do jogo: scripts/wunny_placement.lua.
 ]]
 
 local require = GLOBAL.require
@@ -38,57 +36,17 @@ end)
 --------------------------------------------------------------------------------
 -- Cliente
 
-local current -- { recipe, skin, placer } do plano na mão
-local in_update = false
-
-local function IsPlanning(player, recipename)
-	return current ~= nil and player.components.playercontroller ~= nil
-		and player.components.playercontroller.placer == current.placer and current.placer ~= nil
-		and current.recipe.name == recipename
-end
+local Placement = require("wunny_placement")
 
 local function StartPlanning(player, recipe, skin)
-	local controller = player.components.playercontroller
-	controller:StartBuildPlacementMode(recipe, skin)
-	local placer = controller.placer
-	if placer == nil then
-		return
-	end
-	current = { recipe = recipe, skin = skin, placer = placer }
-	placer.components.placer.testfn = function(pt, rot)
+	Placement.Start(player, recipe, skin, function(pt, rot)
 		return Plans.CanPlaceAt(pt, recipe, rot, player)
-	end
-end
-
-local function Hook(player)
-	local controller, builder = player.components.playercontroller, player.replica.builder
-	if controller == nil or builder == nil or controller._wunny_plans then
-		return
-	end
-	controller._wunny_plans = true
-
-	-- O controle larga o que não está pago; só para ele, e só para o plano na mão, está pago.
-	local _OnUpdate = controller.OnUpdate
-	controller.OnUpdate = function(self, ...)
-		in_update = true
-		_OnUpdate(self, ...)
-		in_update = false
-	end
-	local _IsBuildBuffered = builder.IsBuildBuffered
-	builder.IsBuildBuffered = function(self, name, ...)
-		return in_update and IsPlanning(player, name) or _IsBuildBuffered(self, name, ...)
-	end
-	local _MakeRecipeAtPoint = builder.MakeRecipeAtPoint
-	builder.MakeRecipeAtPoint = function(self, recipe, pt, rot, skin, ...)
-		if recipe == nil or not IsPlanning(player, recipe.name) then
-			return _MakeRecipeAtPoint(self, recipe, pt, rot, skin, ...)
-		end
-		current = nil
-		SendModRPCToServer(GetModRPC(modname, "wunny_plan_place"), recipe.name, pt.x, pt.z, rot or 0, skin)
+	end, function(pt, rot)
+		SendModRPCToServer(GetModRPC(modname, "wunny_plan_place"), recipe.name, pt.x, pt.z, rot, skin)
 		if GLOBAL.TheInput:IsKeyDown(GLOBAL.KEY_SHIFT) then
 			player:DoTaskInTime(0, function() StartPlanning(player, recipe, skin) end)
 		end
-	end
+	end)
 end
 
 local function CanStart(owner, recipe)
@@ -129,7 +87,6 @@ AddClassPostConstruct("widgets/redux/craftingmenu_details", function(self)
 			if skin == recipe.name then
 				skin = nil
 			end
-			Hook(owner)
 			owner.HUD:CloseCrafting()
 			GLOBAL.SetCraftingAutopaused(false)
 			StartPlanning(owner, recipe, skin)

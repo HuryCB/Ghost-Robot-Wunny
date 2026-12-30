@@ -1,9 +1,9 @@
 -- This information tells other players more about the mod
-version = "1.9.1"
+version = "1.9.2"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
-version_compatible = "1.9.0"
+version_compatible = "1.9.2"
 -- A versão vai no nome e na descrição, para dar para conferir na lista de mods do jogo.
 name = "Wunny " .. version .. ", 2026 version - Grande aumento de habilitades únicas"
 description = "Versão " .. version .. "\n\nWunny, 2026 version - Grande aumento de habilitades únicas"
@@ -207,6 +207,17 @@ configuration_options = {
 			{ description = "Ligada", data = "on", hover = "Cada baú ligado custa 1 corda e 2 ouros, uma vez só." },
 			{ description = "Ligar de graça", data = "cheap", hover = "Só a construção e as melhorias custam." },
 			{ description = "Desligada", data = "off", hover = "Não dá para construir. A que já existe continua funcionando." },
+		},
+		default = "on",
+	},
+	{
+		name = "move_sack", -- vale para todos os jogadores
+		label = "Saco de Mudança",
+		hover = "Item da Wunny para levar construções nas costas, com tudo o que há dentro. O custo é o saco.",
+		options = {
+			{ description = "5 mudanças", data = "on", hover = "Cada saco aguenta 5 mudanças e rasga." },
+			{ description = "10 mudanças", data = "strong", hover = "Cada saco aguenta 10 mudanças e rasga." },
+			{ description = "Desligado", data = "off", hover = "Não dá para fabricar. Os que já existem continuam funcionando." },
 		},
 		default = "on",
 	},

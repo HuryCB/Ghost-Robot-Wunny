@@ -232,6 +232,8 @@ ICONS = {
     "wunny_royalchest": ("treasure_chest", "closed", ("shadow",)),
     "wunny_twinshrine": ("yotr_rabbitshrine", "idle", ("offering",)),
     "wunny_depot": ("yotr_rabbitshrine", "idle", ("offering",)),
+    "wunny_movesack": ("potato_sack", "xxx_idle_empty", ()),
+    "wunny_movesack_full": ("potato_sack", "idle_full", (), "wunny_movesack"),
 }
 
 
@@ -300,5 +302,7 @@ if __name__ == "__main__":
     twins.twinshrine()
     import gen_depot_art as store  # toca-depósito
     store.depot()
+    import gen_movesack_art as sack  # saco de mudança
+    sack.movesack()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

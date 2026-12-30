@@ -2377,6 +2377,7 @@ modimport("wunny_nearcraft.lua") -- fabricar com os baús por perto
 modimport("wunny_craftfaces.lua") -- rostos dos personagens no menu de fabricar
 modimport("wunny_fairloot.lua") -- destruir devolve conforme o que foi pago
 modimport("wunny_depot.lua") -- toca que junta os baús numa janela
+modimport("wunny_movesack.lua") -- mudar construções de lugar
 modimport("wunny_nearglow.lua") -- mostrar quais estão no alcance (depois do nearcraft)
 modimport("wunny_plans.lua") -- planos de construção em azul
 modimport("wunny_woby.lua") -- formas do Woby
