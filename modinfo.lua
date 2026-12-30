@@ -1,5 +1,5 @@
 -- This information tells other players more about the mod
-version = "1.8.0"
+version = "1.8.1"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
@@ -160,6 +160,26 @@ configuration_options = {
 			{ description = "Longe", data = 28, hover = "7 pisos." },
 		},
 		default = 16,
+	},
+	{
+		name = "near_kinds", -- vale para todos os jogadores
+		label = "Fabricar: de onde pegar",
+		hover = "O que está em uso (panela, varal, lampião) nunca entra.",
+		options = {
+			{ description = "Tudo que guarda", data = "all", hover = "Baús, geladeira, Chester, Woby, coelho carregador, mochila no chão e bolsas." },
+			{ description = "Só construções", data = "structures", hover = "Baús e geladeiras." },
+		},
+		default = "all",
+	},
+	{
+		name = "near_glow", -- vale para todos os jogadores
+		label = "Fabricar: mostrar o alcance",
+		hover = "Com o menu de fabricar aberto: azul está no alcance, verde tem material da receita.",
+		options = {
+			{ description = "Ligado", data = true },
+			{ description = "Desligado", data = false },
+		},
+		default = true,
 	},
 	{
 		name = "dupe_cost", -- vale para todos os jogadores

@@ -1,13 +1,20 @@
 --[[
-	Fabricar com os baús por perto, sem abrir: as contas (quem liga nos componentes é wunny_nearcraft.lua, na raiz).
-	Valem baús comuns de pé e destrancados, até RANGE da pessoa. Ficam de fora: panela e outros que só aceitam
-	certos itens, baú queimado ou pegando fogo, restrito a outro personagem, e baú de armadilha ainda não aberto.
-	Gasta primeiro o que está com a pessoa; depois, do baú mais perto para o mais longe.
+	Fabricar com o que está guardado por perto, sem abrir: as contas (quem liga nos componentes é wunny_nearcraft.lua, na raiz).
+	Vale tudo o que serve para GUARDAR, até RANGE da pessoa: baú, geladeira, Chester, Hutch, Woby, coelho carregador,
+	mochila no chão, e também a bolsa que ela carrega fechada e a montaria.
+	Fica de fora o que está EM USO (panela, varal, lampião, altar, comedouro...), o queimado ou pegando fogo, o restrito
+	a outro personagem, a mochila vestida por outro e o baú de armadilha ainda não aberto.
+	Gasta primeiro o que está com a pessoa; depois, do mais perto para o mais longe.
 ]]
-local Near = { RANGE = 16 }
+local Near = { RANGE = 16, ALL = true } -- ALL = false: só construções
 
 local CANT = { "INLIMBO", "burnt", "fire" }
 local PERIOD, CHUNK = .5, 40
+local IN_USE = { cooker = true, hand_inv = true, side_inv_behind = true, inv = true, top_rack = true } -- tipos de janela
+local NEVER = { -- o que está lá dentro é dos coelhos, ou anda sozinho
+	wunny_carrotfeeder = true, wunny_bunnyarmory = true, wunny_bunnyclinic = true, wunny_bunnyring = true, wunny_bunnygarden = true,
+	wx78_backupbody = true, wx78_drone_delivery = true, wx78_drone_delivery_small = true,
+}
 local known = {} -- cliente: { prefab -> quantos }, como o servidor contou
 local ingredients -- { prefab -> true } do que alguma receita usa, de fabricar ou de panela
 
@@ -17,10 +24,29 @@ end
 
 local function IsChest(ent, player)
 	local container = ent.components.container
-	return container ~= nil and container.canbeopened and container.type ~= "cooker" and not container.usespecificslotsforitems
-		and not container.excludefromcrafting and not container.readonlycontainer and not container:IsSideWidget()
+	return container ~= nil and container.widget ~= nil and container.canbeopened and not IN_USE[container.type] and not NEVER[ent.prefab]
+		and container.acceptsstacks ~= false and not container.usespecificslotsforitems
+		and not container.excludefromcrafting and not container.readonlycontainer
+		and (Near.ALL or (ent:HasTag("structure") and not container:IsSideWidget()))
 		and not container:IsRestricted(player) and ent.components.scenariorunner == nil
 		and not container:IsOpenedBy(player) -- o aberto o jogo já conta
+end
+
+-- Bolsas fechadas no inventário e na mochila dela, e o que a montaria leva.
+local function AddCarried(list, player)
+	local inventory, rider = player.components.inventory, player.components.rider
+	local pack = inventory ~= nil and inventory:GetOverflowContainer() or nil
+	for _, slots in ipairs({ inventory ~= nil and inventory.itemslots or {}, pack ~= nil and pack.slots or {} }) do
+		for _, item in pairs(slots) do
+			if IsChest(item, player) then
+				table.insert(list, item)
+			end
+		end
+	end
+	local mount = rider ~= nil and rider:GetMount() or nil
+	if mount ~= nil and IsChest(mount, player) then
+		table.insert(list, mount)
+	end
 end
 
 function Near.GetChests(player)
@@ -28,8 +54,11 @@ function Near.GetChests(player)
 	if Near.RANGE <= 0 or not player:IsValid() or player:HasTag("playerghost") then
 		return list
 	end
+	if Near.ALL then
+		AddCarried(list, player)
+	end
 	local x, y, z = player.Transform:GetWorldPosition()
-	for _, ent in ipairs(TheSim:FindEntities(x, y, z, Near.RANGE, { "_container", "structure" }, CANT)) do -- já vem do mais perto
+	for _, ent in ipairs(TheSim:FindEntities(x, y, z, Near.RANGE, { "_container" }, CANT)) do -- já vem do mais perto
 		if IsChest(ent, player) then
 			table.insert(list, ent)
 		end
@@ -83,7 +112,7 @@ end
 -- O baú de onde este item sairia: só se for um baú fechado, que o jogo não alcança sozinho.
 function Near.GetChestOf(player, item)
 	local owner = item ~= nil and item.components.inventoryitem ~= nil and item.components.inventoryitem.owner or nil
-	return owner ~= nil and owner ~= player and owner:HasTag("structure") and IsChest(owner, player) and owner or nil
+	return owner ~= nil and owner ~= player and IsChest(owner, player) and owner or nil
 end
 
 --------------------------------------------------------------------------------

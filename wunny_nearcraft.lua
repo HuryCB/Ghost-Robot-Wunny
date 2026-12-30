@@ -1,5 +1,5 @@
 --[[
-	Fabricar com os materiais dos baús por perto, sem abri-los. Vale para todos os jogadores do mundo.
+	Fabricar com os materiais guardados por perto (baú, bicho, bolsa), sem abrir. Vale para todos os jogadores do mundo.
 	Para desligar: opção "near_craft" do mod, ou tire o modimport do modmain. As contas estão em scripts/wunny_nearcraft.lua.
 
 	O jogo pergunta ao inventário "tem tanto disto?" (Has), "quais itens gastar?" (GetCraftingIngredient) e os retira
@@ -11,6 +11,7 @@ local Near = GLOBAL.require("wunny_nearcraft")
 AddClientModRPCHandler("wunny_nearcraft", "counts", Near.Receive)
 
 local range = GetModConfigData("near_craft")
+Near.ALL = GetModConfigData("near_kinds") ~= "structures"
 Near.RANGE = GLOBAL.type(range) == "number" and range or range == false and 0 or 16
 if Near.RANGE <= 0 then
 	return
