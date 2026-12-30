@@ -135,6 +135,7 @@ local function Reshape(inst)
 	if inst.belt_anim ~= anim then
 		inst.belt_anim = anim
 		inst.AnimState:PlayAnimation(anim, true)
+		inst.AnimState:SetSortOrder(anim == "straight" and 1 or 2) -- o toco da curva fica por cima das vizinhas
 	end
 end
 
