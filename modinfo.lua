@@ -182,6 +182,14 @@ configuration_options = {
 		default = true,
 	},
 	{
+		name = "craft_faces",
+		label = "Rostos no menu de fabricar",
+		hover = "Na categoria do personagem, uma fileira de rostos para ver só os itens de um personagem.",
+		options = { { description = "Ligado", data = true }, { description = "Desligado", data = false } },
+		default = true,
+		client = true,
+	},
+	{
 		name = "depot", -- vale para todos os jogadores
 		label = "Toca-Depósito",
 		hover = "Construção que liga os baús por perto e mostra tudo numa janela só. Os itens continuam nos baús.",

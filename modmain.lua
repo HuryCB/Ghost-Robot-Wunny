@@ -2374,6 +2374,7 @@ modimport("wunny_chests.lua") -- baús de 12 e 15 espaços
 modimport("wunny_homecoming.lua") -- ninguém fica perdido; a amizade dura entre as sessões
 GLOBAL.require("wunny_travel").enabled = GetModConfigData("troop_travel") ~= false -- a tropa atravessa a escada com ela
 modimport("wunny_nearcraft.lua") -- fabricar com os baús por perto
+modimport("wunny_craftfaces.lua") -- rostos dos personagens no menu de fabricar
 modimport("wunny_depot.lua") -- toca que junta os baús numa janela
 modimport("wunny_nearglow.lua") -- mostrar quais estão no alcance (depois do nearcraft)
 modimport("wunny_plans.lua") -- planos de construção em azul
