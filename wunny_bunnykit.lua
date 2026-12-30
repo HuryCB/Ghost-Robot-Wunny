@@ -23,8 +23,8 @@ TUNING.WUNNY_KIT = {
 	ARMOR_BEARDLORD = { uses = 650, absorb = .87, insulation = TUNING.INSULATION_MED, dapperness = -TUNING.DAPPERNESS_SMALL },
 	-- Bastão: dano sobe da sanidade cheia até a vazia; cada golpe custa sanidade
 	BAT = { min_damage = 51, max_damage = 76.5, sanity = -1, uses = 150 },
-	-- Torre
-	GUARD = { respawn = DAY / 2, watch = 20, leash = 12, damage = 1.25, health = 100, scale = 1.4 },
+	-- Torre. defend: também ataca qualquer bicho que mire um jogador na área vigiada (watch)
+	GUARD = { defend = true, respawn = DAY / 2, watch = 20, leash = 12, damage = 1.25, health = 100, scale = 1.4 },
 	-- Armaria
 	ARMORY = { range = 14, period = 3 },
 	-- Comedouro: segundos adiantados por segundo, e quantos segundos adiantados cada cenoura paga
