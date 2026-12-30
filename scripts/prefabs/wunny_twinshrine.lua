@@ -70,6 +70,8 @@ local function fn()
 
 	inst:AddComponent("inspectable")
 	inst:AddComponent("lootdropper")
+	inst.components.lootdropper.droprecipeloot = false -- a receita cheia daria lucro à Wunny, que paga menos
+	inst.components.lootdropper:SetLoot({ "cutstone", "goldnugget" })
 	inst:AddComponent("timer")
 	inst:AddComponent("container")
 	inst.components.container:WidgetSetup("wunny_twinshrine")

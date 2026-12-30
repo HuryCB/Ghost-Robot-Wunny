@@ -136,6 +136,8 @@ function Glow.Update(hud, ask)
 	end
 end
 
+Glow.Paint, Glow.IN_RANGE = Paint, IN_RANGE -- a Toca-Depósito também acende os dela
+
 -- Para os testes.
 function Glow.GetState()
 	return told, lit, badges

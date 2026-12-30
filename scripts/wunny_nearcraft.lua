@@ -22,14 +22,18 @@ local function GetSize(item)
 	return item.components.stackable ~= nil and item.components.stackable:StackSize() or 1
 end
 
-local function IsChest(ent, player)
+-- Serve para guardar? (aberto ou não)
+function Near.IsStorage(ent, player)
 	local container = ent.components.container
 	return container ~= nil and container.widget ~= nil and container.canbeopened and not IN_USE[container.type] and not NEVER[ent.prefab]
 		and container.acceptsstacks ~= false and not container.usespecificslotsforitems
 		and not container.excludefromcrafting and not container.readonlycontainer
 		and (Near.ALL or (ent:HasTag("structure") and not container:IsSideWidget()))
 		and not container:IsRestricted(player) and ent.components.scenariorunner == nil
-		and not container:IsOpenedBy(player) -- o aberto o jogo já conta
+end
+
+local function IsChest(ent, player)
+	return Near.IsStorage(ent, player) and not ent.components.container:IsOpenedBy(player) -- o aberto o jogo já conta
 end
 
 -- Bolsas fechadas no inventário e na mochila dela, e o que a montaria leva.

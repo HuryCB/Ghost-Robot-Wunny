@@ -1,9 +1,9 @@
 -- This information tells other players more about the mod
-version = "1.8.1"
+version = "1.9.0"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
-version_compatible = "1.8.0"
+version_compatible = "1.9.0"
 -- A versão vai no nome e na descrição, para dar para conferir na lista de mods do jogo.
 name = "Wunny " .. version .. ", 2026 version - Grande aumento de habilitades únicas"
 description = "Versão " .. version .. "\n\nWunny, 2026 version - Grande aumento de habilitades únicas"
@@ -180,6 +180,17 @@ configuration_options = {
 			{ description = "Desligado", data = false },
 		},
 		default = true,
+	},
+	{
+		name = "depot", -- vale para todos os jogadores
+		label = "Toca-Depósito",
+		hover = "Construção que liga os baús por perto e mostra tudo numa janela só. Os itens continuam nos baús.",
+		options = {
+			{ description = "Ligada", data = "on", hover = "Cada baú ligado custa 1 corda e 2 ouros, uma vez só." },
+			{ description = "Ligar de graça", data = "cheap", hover = "Só a construção e as melhorias custam." },
+			{ description = "Desligada", data = "off", hover = "Não dá para construir. A que já existe continua funcionando." },
+		},
+		default = "on",
 	},
 	{
 		name = "dupe_cost", -- vale para todos os jogadores

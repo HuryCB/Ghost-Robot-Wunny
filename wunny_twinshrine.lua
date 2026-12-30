@@ -75,6 +75,7 @@ if enabled then
 			builder_tag = "wunny",
 			placer = NAME .. "_placer",
 			min_spacing = 2,
+			no_deconstruction = true,
 			atlas = "images/wunny_bunnykit.xml",
 			image = NAME .. ".tex",
 		}, { "CHARACTER", "STRUCTURES", "MAGIC" })
