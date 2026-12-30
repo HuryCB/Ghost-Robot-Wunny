@@ -722,6 +722,7 @@ end
 
 local function OnDespawn(inst, migrationdata)
 	require("wunny_packbunny").OnDespawn(inst) -- primeiro: logo abaixo os seguidores são soltos
+	require("wunny_travel").OnDespawn(inst, migrationdata)
 	if inst.woby ~= nil then
 		inst.woby:OnPlayerLinkDespawn()
 		inst.woby:PushEvent("player_despawn")
@@ -1005,6 +1006,7 @@ local function onload(inst, data)
 	BunnyForm.OnLoad(inst, data)
 	require("wunny_orders").OnLoad(inst, data)
 	require("wunny_packbunny").OnLoad(inst, data)
+	require("wunny_travel").OnLoad(inst, data)
 	require("wunny_refuse").OnLoad(inst, data)
 	require("wunny_hug").OnLoad(inst, data)
 
@@ -2132,6 +2134,7 @@ local function OnSave(inst, data)
 	BunnyForm.OnSave(inst, data)
 	require("wunny_orders").OnSave(inst, data)
 	require("wunny_packbunny").OnSave(inst, data)
+	require("wunny_travel").OnSave(inst, data)
 	require("wunny_refuse").OnSave(inst, data)
 	require("wunny_hug").OnSave(inst, data)
 end

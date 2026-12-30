@@ -83,7 +83,10 @@ local function fn()
     inst.components.container.skipopensnd = true
 
     inst:AddComponent("preserver")
-	inst.components.preserver:SetPerishRateMultiplier(TUNING.PERISH_SALTBOX_MULT)
+	-- Com "preserver" o jogo deixa de aplicar a regra da geladeira ao que é congelado: gelo não estraga nela.
+	inst.components.preserver:SetPerishRateMultiplier(function(_, item)
+		return item ~= nil and item:HasTag("frozen") and TUNING.PERISH_COLD_FROZEN_MULT or TUNING.PERISH_SALTBOX_MULT
+	end)
 
     inst:AddComponent("lootdropper")
     inst:AddComponent("workable")

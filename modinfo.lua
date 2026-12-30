@@ -1,5 +1,5 @@
 -- This information tells other players more about the mod
-version = "1.5.1"
+version = "1.6.0"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
@@ -116,6 +116,16 @@ configuration_options = {
 		options = {
 			{ description = "Ligados", data = true },
 			{ description = "Desligados", data = false, hover = "Os que já existem continuam guardados." },
+		},
+		default = true,
+	},
+	{
+		name = "troop_travel", -- vale para o mundo todo
+		label = "Coelhos vão à caverna",
+		hover = "Os coelhos que seguem a Wunny descem e sobem a escada da caverna com ela.",
+		options = {
+			{ description = "Sim", data = true, hover = "Quem recebeu \"Esperem aqui\" fica." },
+			{ description = "Não", data = false, hover = "Ficam na escada, como no jogo original." },
 		},
 		default = true,
 	},

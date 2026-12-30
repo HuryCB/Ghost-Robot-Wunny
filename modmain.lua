@@ -2370,6 +2370,7 @@ GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 -- Depois de todos os nomes: põe "Wunny's" no nome dos itens próprios dela (pesquisa do menu)
 modimport("wunny_comforts.lua") -- itens recusados e abraço; depois dos painéis acima
 modimport("wunny_chests.lua") -- baús de 12 e 15 espaços
+GLOBAL.require("wunny_travel").enabled = GetModConfigData("troop_travel") ~= false -- a tropa atravessa a escada com ela
 modimport("wunny_nearcraft.lua") -- fabricar com os baús por perto
 modimport("wunny_plans.lua") -- planos de construção em azul
 modimport("wunny_woby.lua") -- formas do Woby
