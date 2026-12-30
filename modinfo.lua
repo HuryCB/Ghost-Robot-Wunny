@@ -1,9 +1,9 @@
 -- This information tells other players more about the mod
-version = "1.7.1"
+version = "1.8.0"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
-version_compatible = "1.4.0"
+version_compatible = "1.8.0"
 -- A versão vai no nome e na descrição, para dar para conferir na lista de mods do jogo.
 name = "Wunny " .. version .. ", 2026 version - Grande aumento de habilitades únicas"
 description = "Versão " .. version .. "\n\nWunny, 2026 version - Grande aumento de habilitades únicas"
@@ -160,6 +160,30 @@ configuration_options = {
 			{ description = "Longe", data = 28, hover = "7 pisos." },
 		},
 		default = 16,
+	},
+	{
+		name = "dupe_cost", -- vale para todos os jogadores
+		label = "Duplicar itens: custo",
+		hover = "Santuário dos Gêmeos: copia um item em troca de sanidade, vida e um pouco de ouro, pagos em grupo.",
+		options = {
+			{ description = "Desligado", data = 0, hover = "Não dá para construir. O que já existe continua funcionando." },
+			{ description = "Barato", data = .5, hover = "Metade do preço." },
+			{ description = "Normal", data = 1, hover = "Olho do Deerclops: 54 de sanidade, 36 de vida e 9 de ouro." },
+			{ description = "Caro", data = 2, hover = "O dobro do preço." },
+		},
+		default = 1,
+	},
+	{
+		name = "dupe_rest", -- vale para todos os jogadores
+		label = "Duplicar itens: descanso",
+		hover = "Quanto tempo o santuário descansa depois de cada cópia.",
+		options = {
+			{ description = "Nenhum", data = 0 },
+			{ description = "Meio dia", data = .5 },
+			{ description = "1 dia", data = 1 },
+			{ description = "3 dias", data = 3 },
+		},
+		default = 1,
 	},
 	{
 		name = "woby_forms", -- vale para o mundo todo

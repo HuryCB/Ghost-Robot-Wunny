@@ -230,6 +230,7 @@ ICONS = {
     "wunny_farmbow": ("books", "book_tentacles", ()),
     "wunny_carrotchest": ("treasure_chest", "closed", ("shadow",)),
     "wunny_royalchest": ("treasure_chest", "closed", ("shadow",)),
+    "wunny_twinshrine": ("yotr_rabbitshrine", "idle", ("offering",)),
 }
 
 
@@ -294,5 +295,7 @@ if __name__ == "__main__":
     farmbow.everything()
     import gen_chests_art as chests  # baús de 10 e 12 espaços
     chests.everything()
+    import gen_twinshrine_art as twins  # santuário dos gêmeos
+    twins.twinshrine()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

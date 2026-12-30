@@ -2892,6 +2892,9 @@ end
 
 local function OnHealthDelta(inst, data)
 	local overtime = data ~= nil and data.overtime or nil
+	if data.cause == "wunny_twinshrine" then
+		return -- a oferenda já cobra a sanidade à parte
+	end
 	if data.amount < 0 then
 		if not inst.isbeardlord then
 			inst.components.sanity:DoDelta(

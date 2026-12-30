@@ -21,7 +21,7 @@ local ITEMS = {
 	"ultrabunnyhouse", "bunnykinghouse", "wunnyrabbithouse", "wunny_burrow", "wunny_rabbithole", "cinnabunnfarm",
 	-- Exército
 	"wunny_bunnytower", "wunny_bunnyarmory", "wunny_carrotfeeder", "wunny_carrotlantern", "wunny_bunnyclinic",
-	"wunny_bunnyring", "wunny_carrotshrine", "wunny_bunnygarden", "wunny_carrotbomb",
+	"wunny_bunnyring", "wunny_carrotshrine", "wunny_twinshrine", "wunny_bunnygarden", "wunny_carrotbomb",
 	"armor_bunnyman", "armor_beardlord", "beardlordbat", "wunny_warbook", "wunny_farmbow",
 	-- Vestir e carregar
 	"birchnuthat", "beardlordhat", "coolerpack", "beardlordpack", "wunny_bunnypack", "wunny_carrotchest", "wunny_royalchest", "rabbitamulet",
