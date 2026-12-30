@@ -1,9 +1,9 @@
 -- This information tells other players more about the mod
-version = "1.9.4"
+version = "1.9.5"
 -- A versão mais antiga com que esta joga junto: quem atualizou antes ainda entra no servidor dos outros.
 -- Subir para a versão nova sempre que mudar algo que servidor e jogador precisam ter igual (prefabs,
 -- net_vars, RPCs, componentes, receitas, opções). O jogo compara como texto: "1.3.10" vem ANTES de "1.3.9".
-version_compatible = "1.9.4"
+version_compatible = "1.9.5"
 -- A versão vai no nome e na descrição, para dar para conferir na lista de mods do jogo.
 name = "Wunny " .. version .. ", 2026 version - Grande aumento de habilitades únicas"
 description = "Versão " .. version .. "\n\nWunny, 2026 version - Grande aumento de habilitades únicas"
@@ -272,6 +272,17 @@ configuration_options = {
 		options = {
 			{ description = "Ligado", data = true },
 			{ description = "Desligado", data = false, hover = "Não dá para construir. O que já existe continua funcionando." },
+		},
+		default = true,
+	},
+	{
+		name = "belt", -- vale para todos os jogadores
+		label = "Esteira",
+		hover = "Leva pelo chão o que estiver em cima e entrega no baú da ponta. Não gasta energia.",
+		options = {
+			{ description = "Ligada", data = true, hover = "Quem anda a favor vai um pouco mais rápido; contra, mais devagar." },
+			{ description = "Só itens", data = "items", hover = "Não muda a velocidade de quem anda em cima." },
+			{ description = "Desligada", data = false, hover = "Não dá para fabricar. A que já existe continua funcionando." },
 		},
 		default = true,
 	},

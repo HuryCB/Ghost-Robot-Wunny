@@ -60,25 +60,6 @@ function Hub:FindJob()
 	end
 end
 
--- Guarda o que couber; o resto volta ao chão ali mesmo
-local function Store(item, chest)
-	local c = chest.components.container
-	local size = item.components.stackable ~= nil and item.components.stackable:StackSize() or 1
-	local room = c:CanAcceptCount(item, size)
-	if room <= 0 then
-		return false
-	end
-	local part = room < size and item.components.stackable:Get(room) or item
-	if not c:GiveItem(part, nil, chest:GetPosition(), false) and part:IsValid() and not part.components.inventoryitem:IsHeld() then
-		if part ~= item then
-			part.Transform:SetPosition(chest.Transform:GetWorldPosition())
-			part.components.inventoryitem:OnDropped(true)
-		end
-		return false
-	end
-	return true
-end
-
 local function IsLoose(item)
 	return item ~= nil and item:IsValid() and not item:IsInLimbo() and item.components.inventoryitem ~= nil and not item.components.inventoryitem:IsHeld()
 end
@@ -156,7 +137,7 @@ function Hub:UpdateDrone(drone)
 				end
 			elseif FlyTo(self, drone, chest:GetPosition(), ARRIVE + chest:GetPhysicsRadius(0)) then
 				item:RemoveTag("NOCLICK")
-				if Store(item, chest) then
+				if Rules.Store(item, chest) then
 					drone.SoundEmitter:PlaySound("dontstarve/wilson/chest_close", nil, .3)
 				end
 				Release(drone)
@@ -210,7 +191,7 @@ function Hub:Update()
 		if self.on and self.ticks % FAR_TICKS == 0 then
 			local item, chest = self:FindJob()
 			if item ~= nil then
-				Store(item, chest)
+				Rules.Store(item, chest)
 			end
 		end
 		return

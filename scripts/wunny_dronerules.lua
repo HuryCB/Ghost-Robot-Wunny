@@ -33,6 +33,8 @@ local function Family(item)
 	return "material"
 end
 
+Rules.CHEST_MUST, Rules.CHEST_CANT = CHEST_MUST, CHEST_CANT
+
 function Rules.IsChest(ent)
 	local c = ent.components.container
 	return c ~= nil and c.type == "chest" and c.canbeopened and c.acceptsstacks ~= false and not c.usespecificslotsforitems
@@ -97,9 +99,29 @@ function Rules.FindChest(item, chests, avoid)
 	return best, rank, room
 end
 
+-- Guarda o que couber; o resto volta ao chão ali mesmo
+function Rules.Store(item, chest)
+	local c = chest.components.container
+	local size = item.components.stackable ~= nil and item.components.stackable:StackSize() or 1
+	local room = c:CanAcceptCount(item, size)
+	if room <= 0 then
+		return false
+	end
+	local part = room < size and item.components.stackable:Get(room) or item
+	if not c:GiveItem(part, nil, chest:GetPosition(), false) and part:IsValid() and not part.components.inventoryitem:IsHeld() then
+		if part ~= item then
+			part.Transform:SetPosition(chest.Transform:GetWorldPosition())
+			part.components.inventoryitem:OnDropped(true)
+		end
+		return false
+	end
+	return true
+end
+
 function Rules.CanTake(item, ignored)
 	local own, c = item.components.inventoryitem, item.components
-	return own ~= nil and own.canbepickedup and own.cangoincontainer and not own:IsHeld()
+	return own ~= nil and not item.wunny_onbelt -- quem está na esteira já tem destino
+		and own.canbepickedup and own.cangoincontainer and not own:IsHeld()
 		and not ignored[item.prefab]
 		and (Rules.TAKE_GEAR or c.equippable == nil)
 		and c.trap == nil and c.mine == nil and (c.bait == nil or c.bait.trap == nil)

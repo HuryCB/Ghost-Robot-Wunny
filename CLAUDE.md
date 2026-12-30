@@ -183,3 +183,4 @@ Geladeira, estilingue, bengalas e máquinas da Winona têm builds próprios, ger
 - **Roda de Coelho** (`wunny_wheel.lua`, opção `wheel`): bateria do circuito da Winona; sem cenoura dorme e recupera até 25%. Entra na rede por `Machines.AddKind`.
 - **Canhão** (`wunny_cannon.lua`, opção `cannon`): números, estados e voo em `scripts/wunny_cannonrules.lua`; a mira do cliente em `scripts/wunny_cannonaim.lua`.
 - Arte em `tools/gen_automation_art.py`. Rodar `gen_bunnykit_art.py` regrava todos os zips: os de conteúdo igual mudam só na data, restaure-os.
+- **Esteira** (`wunny_belt.lua`, opção `belt`): números, sentido, curva e transporte em `scripts/wunny_belts.lua`. O item continua no mundo e é empurrado; `item.wunny_onbelt` avisa a estação para não mexer. `Suggest` escolhe o sentido e vale igual no cliente (prévia) e no servidor. Arte e animação em `tools/gen_belt_art.py`; a velocidade do desenho acompanha `SPEED`.

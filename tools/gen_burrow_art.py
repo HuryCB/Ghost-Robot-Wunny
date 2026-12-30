@@ -24,11 +24,11 @@ def symbol_images(path, symbol):
     return {f[0]: frame_image(pages, verts[f[6]:f[6] + f[7]]) for f in frames if f[7]}
 
 
-def make_build(symbols):
+def make_build(symbols, name=None, size=512):
     """symbols: nome -> [(imagem premultiplicada, x, y)]; x, y do canto superior esquerdo até o pivô."""
-    size, x, y, row = 512, 2, 2, 0
+    x, y, row = 2, 2, 0
     atlas, verts, out, names = Image.new("RGBA", (size, size)), [], [], {}
-    for name, images in symbols.items():
+    for symbol, images in symbols.items():
         frames = []
         for i, (img, ox, oy) in enumerate(images):
             w, h = img.size
@@ -41,10 +41,10 @@ def make_build(symbols):
             frames.append((i, 1, ox + w / 2, oy + h / 2, w, h, len(verts), 6))
             verts += [a, b, c, b, d, c]
             x, row = x + w + 4, max(row, h)
-        names[smallhash(name)] = name
-        out.append((smallhash(name), frames))
+        names[smallhash(symbol)] = symbol
+        out.append((smallhash(symbol), frames))
     out.sort()
-    return write_build(6, NAME, ["atlas-0.tex"], out, np.array(verts), names), atlas
+    return write_build(6, name or NAME, ["atlas-0.tex"], out, np.array(verts), names), atlas
 
 
 def element(symbol, frame, x, y, angle=0, sx=1, sy=None):
@@ -54,10 +54,10 @@ def element(symbol, frame, x, y, angle=0, sx=1, sy=None):
     return [h, frame, h, c * sx, s * sx, -s * sy, c * sy, x, y]
 
 
-def animation(name, frames, box=(0, -90, 420, 420)):
+def animation(name, frames, box=(0, -90, 420, 420), bank=None):
     """frames: listas de elementos da FRENTE para trás."""
     out = [[box, [], [tuple(e) + (-5 + 10.0 * i / max(1, len(els)),) for i, e in enumerate(els)]] for els in frames]
-    return [name, 255, smallhash(NAME), float(FPS), out]
+    return [name, 255, smallhash(bank or NAME), float(FPS), out]
 
 
 def mound(size, shake=0, wobble=0, ears=1, lean=0, twitch=0):
