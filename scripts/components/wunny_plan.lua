@@ -36,6 +36,7 @@ function Plan:Setup(recipe, skin, player)
 	self.skin = skin
 	self.userid = player.userid
 	local mod = GetNaturalMod(player)
+	self.mod = mod
 	for _, v in ipairs(recipe.ingredients) do
 		if v.amount > 0 then
 			table.insert(self.needs, { type = v.type, need = math.max(1, RoundBiasedUp(v.amount * mod)), have = 0 })
@@ -146,7 +147,9 @@ function Plan:Build(doer)
 	-- Daqui em diante, o mesmo que Builder:DoBuild faz com uma construção
 	prod.Transform:SetPosition(pt:Get())
 	prod.Transform:SetRotation(rot)
-	builder:PushEvent("buildstructure", { item = prod, recipe = recipe, skin = self.skin })
+	-- O preço é o de quem planejou, seja quem for que termine
+	require("wunny_fairlootmark").Mark(prod, self.mod)
+	builder:PushEvent("buildstructure", { item = prod, recipe = recipe, skin = self.skin, wunny_plan = true })
 	prod:PushEvent("onbuilt", { builder = builder, pos = pt })
 	NotifyPlayerProgress("TotalItemsCrafted", 1, builder)
 	local component = builder.components.builder
@@ -179,12 +182,12 @@ function Plan:Cancel()
 end
 
 function Plan:OnSave()
-	return { recipe = self.recipe, skin = self.skin, userid = self.userid, needs = self.needs, records = self.records }
+	return { recipe = self.recipe, skin = self.skin, userid = self.userid, mod = self.mod, needs = self.needs, records = self.records }
 end
 
 function Plan:OnLoad(data)
 	self.recipe, self.skin, self.userid = data.recipe, data.skin, data.userid
-	self.needs, self.records = data.needs or {}, data.records or {}
+	self.needs, self.records, self.mod = data.needs or {}, data.records or {}, data.mod
 	local recipe = AllRecipes[self.recipe]
 	if recipe == nil or recipe.placer == nil then
 		-- O mod da construção saiu do mundo: devolve o material
