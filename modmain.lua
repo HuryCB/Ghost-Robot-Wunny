@@ -2319,6 +2319,7 @@ modimport("wunny_dronehub.lua") -- robôs que guardam o que está no chão
 modimport("wunny_wheel.lua") -- energia movida a cenoura (depois das máquinas)
 modimport("wunny_cannon.lua") -- canhão que leva qualquer jogador
 modimport("wunny_belt.lua") -- esteira
+modimport("wunny_arm.lua") -- braço que carrega e descarrega a esteira
 modimport("wunny_nearglow.lua") -- mostrar quais estão no alcance (depois do nearcraft)
 modimport("wunny_teamstatus.lua") -- vida, fome e sanidade dos outros jogadores
 modimport("wunny_plans.lua") -- planos de construção em azul

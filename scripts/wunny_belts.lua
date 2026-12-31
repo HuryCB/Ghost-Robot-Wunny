@@ -21,12 +21,16 @@ local Belts = {
 }
 
 local DX, DZ = { [0] = 1, 0, -1, 0 }, { [0] = 0, -1, 0, 1 }
+Belts.DX, Belts.DZ = DX, DZ
+
 local AREA = 6 -- lado, em células, de cada região procurada de uma vez
 local ITEM_MUST = { "_inventoryitem" }
 local ITEM_CANT = { "INLIMBO", "NOCLICK", "heavy", "mineactive", "minesprung", "catchable", "outofreach", "structure", "_health",
 	"spider", "projectile", "trap", "event_trigger", "knockbackdelayinteraction", "FX" }
+Belts.ITEM_MUST, Belts.ITEM_CANT = ITEM_MUST, ITEM_CANT
 local BLOCK_CANT = { "INLIMBO", "NOBLOCK", "FX", "DECOR", "player", "_inventoryitem", "wunny_belt", "NOCLICK", "locomotor" }
 local BELT_MUST = { "wunny_belt" }
+local ARM_MUST = { "wunny_arm" }
 local WALK_KEY = "wunny_belt"
 
 local cells, active, areas = {}, {}, {}
@@ -158,6 +162,26 @@ local function Free(item)
 	end
 end
 
+function Belts.Get(x, z)
+	return cells[Key(x, z)]
+end
+
+-- Cabe mais um item neste ponto sem encostar nos que já estão andando
+function Belts.HasRoom(x, z)
+	for item in pairs(active) do
+		if item:IsValid() and item:GetDistanceSqToPoint(x, 0, z) < Belts.GAP * Belts.GAP then
+			return false
+		end
+	end
+	return true
+end
+
+function Belts.Release(item)
+	if active[item] ~= nil then
+		Free(item)
+	end
+end
+
 local function CanCarry(item)
 	local own = item.components.inventoryitem
 	if own == nil or own:IsHeld() or not own.canbepickedup or item.components.complexprojectile ~= nil and item:HasTag("activeprojectile") then
@@ -166,6 +190,8 @@ local function CanCarry(item)
 	local bait, x, y, z = item.components.bait, item.Transform:GetWorldPosition()
 	return y < .15 and (bait == nil or bait.trap == nil) and item:GetCurrentPlatform() == nil
 end
+
+Belts.CanCarry = CanCarry
 
 -- O baú que a ponta da esteira toca
 local function FindChest(belt)
@@ -202,6 +228,9 @@ end
 -- Chegou na ponta. Devolve true se o item saiu da esteira.
 local function Finish(item, belt)
 	local x, z, d = belt.belt_x + .5, belt.belt_z + .5, belt.belt_dir
+	if #TheSim:FindEntities(x + DX[d], 0, z + DZ[d], .3, ARM_MUST) > 0 then
+		return false -- o braço da frente é quem pega
+	end
 	local chest = FindChest(belt)
 	if chest ~= nil then
 		if chest.components.container:CanTakeItemInSlot(item) then

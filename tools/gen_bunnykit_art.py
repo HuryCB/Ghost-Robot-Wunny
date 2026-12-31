@@ -275,6 +275,8 @@ def icons():
     ICONS.update(MENU_ICONS)
     from gen_belt_art import roll
     ICONS["wunny_belt_item"] = roll
+    from gen_arm_art import icon
+    ICONS["wunny_arm_item"] = icon
     cols = 16
     width, height = cols * k, k * 2 ** math.ceil(math.log2(math.ceil(len(ICONS) / cols)))
     sheet = Image.new("RGBA", (width, height))
