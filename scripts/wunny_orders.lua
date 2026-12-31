@@ -968,6 +968,9 @@ local function Command(player, index)
 	end
 
 	local army = GetArmy(player)
+	if (name == "follow" or #army == 0) and require("wunny_homecoming").Recall(player) > 0 then
+		army = GetArmy(player) -- vieram os que tinham se perdido
+	end
 	if #army == 0 then
 		Say(player, "Nenhum coelho está me seguindo.")
 	elseif name == "attack" then

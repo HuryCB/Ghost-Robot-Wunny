@@ -11,11 +11,16 @@
 	   outro. Perdido no outro mundo, ele é mandado de volta de servidor a servidor, e só some de lá depois que
 	   o lado de cá confirma.
 
+	4. Lealdade (Config.loyal). Quem segue a Wunny não vai embora com o tempo. Se ela morre, a tropa volta quando
+	   ela revive. Quem se soltou de outro jeito (_wunny_last) volta quando ela chama: ver Recall.
+	5. Porta (InstallHouse). Quem segue alguém não entra em casa, e casa nenhuma segura o morador fora da hora: a do
+	   sombrio só abria de manhã, quando ele quer entrar, e a do diurno pedia claridade, que não há na caverna.
+
 	Fora daqui: carregador (vai salvo com a dona), casa de criação, livro de guerra e quem está em toca ou limbo.
 ]]
 local Orders = require("wunny_orders")
 
-local Home = { Config = { homecoming = true, friends = true } }
+local Home = { Config = { homecoming = true, friends = true, loyal = true } }
 local Config = Home.Config
 
 local TROOP = {
@@ -30,6 +35,8 @@ Home.TROOP, Home.HOUSES = TROOP, HOUSES
 local CHECK = 20 -- de quantos em quantos segundos cada um se olha; volta na segunda vez seguida em que se vê perdido
 local FAR = 35 -- mais perto que isto da casa é passeio normal
 local HOLD = 5 * TUNING.TOTAL_DAY_TIME -- quanto a casa espera por quem viajou
+local LOST = 40 -- seguidor mais longe que isto vem na hora quando ela chama
+local DOOR = 5 -- de quantos em quantos segundos a casa confere a porta; abre na segunda vez seguida
 local REJOIN = 1 -- depois de a Wunny entrar, já no lugar certo
 
 local bunnies, houses = {}, {}
@@ -205,9 +212,8 @@ local function MakeMark(bunny, leader)
 	}
 end
 
--- Antes de o jogo soltar os seguidores: na saída e na viagem (então só restam os que esperam).
-function Home.OnDespawn(player)
-	if not Config.friends or player.userid == nil then
+local function MarkAll(player)
+	if player.userid == nil then
 		return
 	end
 	for bunny in pairs(player.components.leader.followers) do
@@ -217,19 +223,18 @@ function Home.OnDespawn(player)
 	end
 end
 
-local function Rejoin(player)
-	if not player:IsValid() or player:HasTag("playerghost") or not Config.friends then
-		return
+-- Antes de o jogo soltar os seguidores: na saída e na viagem (então só restam os que esperam).
+function Home.OnDespawn(player)
+	if Config.friends then
+		MarkAll(player)
 	end
-	local list, waiting = {}, {}
-	for bunny in pairs(bunnies) do
-		local friend = bunny._wunny_friend
-		if friend ~= nil and friend.id == player.userid and bunny:IsValid() and not bunny.components.health:IsDead() then
-			table.insert(list, bunny)
-		end
-	end
+end
+
+-- Traz estes para ela, até de dentro de casa. Quem tinha posto ("Esperem aqui") volta a ele.
+local function Gather(player, list)
+	local waiting = {}
 	for _, bunny in ipairs(list) do
-		local friend, follower = bunny._wunny_friend, bunny.components.follower
+		local friend, follower = bunny._wunny_friend or {}, bunny.components.follower
 		bunny._wunny_friend = nil
 		local house = bunny.entity:GetParent()
 		if house ~= nil and house.components.spawner ~= nil and house.components.spawner.child == bunny then
@@ -258,16 +263,137 @@ local function Rejoin(player)
 	end
 end
 
+local function CanGather(player)
+	return player:IsValid() and not player:HasTag("playerghost") and player.userid ~= nil
+end
+
+local function Rejoin(player)
+	if not CanGather(player) then
+		return
+	end
+	local list = {}
+	for bunny in pairs(bunnies) do
+		local friend = bunny._wunny_friend
+		if friend ~= nil and friend.id == player.userid and bunny:IsValid() and not bunny.components.health:IsDead() then
+			table.insert(list, bunny)
+		end
+	end
+	Gather(player, list)
+end
+
+-- "Parar e seguir": quem é dela e se perdeu neste mundo reaparece perto. Devolve quantos vieram.
+function Home.Recall(player)
+	if not Config.loyal or not CanGather(player) then
+		return 0
+	end
+	local list = {}
+	for bunny in pairs(bunnies) do
+		if bunny:IsValid() and not bunny.components.health:IsDead() and not bunny:HasTag("wunny_farmbunny") then
+			local leader, friend = bunny.components.follower:GetLeader(), bunny._wunny_friend
+			local lost
+			if leader == player then
+				lost = bunny:IsInLimbo() or not bunny:IsNear(player, LOST)
+			else
+				lost = leader == nil and (bunny._wunny_last == player.userid or (friend ~= nil and friend.id == player.userid))
+			end
+			if lost then
+				if friend ~= nil then
+					friend.x = nil -- ela chamou: larga o posto
+				end
+				table.insert(list, bunny)
+			end
+		end
+	end
+	Gather(player, list)
+	return #list
+end
+
+-- Na Wunny: ao morrer o jogo solta todos; ao reviver eles voltam.
+function Home.InstallPlayer(player)
+	local leader = player.components.leader
+	local _RemoveAll = leader.RemoveAllFollowersOnDeath
+	leader.RemoveAllFollowersOnDeath = function(self, ...)
+		if Config.loyal then
+			MarkAll(player)
+		end
+		return _RemoveAll(self, ...)
+	end
+	player:ListenForEvent("ms_respawnedfromghost", function()
+		if Config.loyal then
+			player:DoTaskInTime(REJOIN, Rejoin)
+		end
+	end)
+end
+
 function Home.OnLoad(player)
-	if not player.is_snapshot_user_session then
+	if not player.is_snapshot_user_session and Config.friends then
 		player:DoTaskInTime(REJOIN, Rejoin)
 	end
 end
 
 --------------------------------------------------------------------------------
+-- A hora de estar na rua, a mesma que o cérebro de cada um usa para ir para casa.
+local function ShouldBeOut(bunny)
+	if bunny.components.follower ~= nil and bunny.components.follower:GetLeader() ~= nil then
+		return true
+	elseif bunny.prefab == "daybunnyman" then
+		return TheWorld.state.isday
+	end
+	return bunny.prefab == "ultrabunnyman" or not TheWorld.state.iscaveday
+end
+
+local function CheckDoor(house)
+	local spawner = house.components.spawner
+	if spawner == nil or not spawner:IsOccupied() or house:HasTag("burnt") or not ShouldBeOut(spawner.child) then
+		house._wunny_stuck = nil
+	elseif not house._wunny_stuck then
+		house._wunny_stuck = true
+	else
+		house._wunny_stuck = nil
+		spawner:ReleaseChild()
+	end
+end
+
 function Home.InstallHouse(house)
 	houses[house] = true
 	house:ListenForEvent("onremove", function() houses[house] = nil end)
+	local spawner = house.components.spawner
+	if spawner == nil then
+		return
+	end
+	house:DoPeriodicTask(DOOR, CheckDoor, math.random() * DOOR)
+	-- Chamado no meio do caminho de casa, ele ainda terminava de entrar.
+	local _GoHome = spawner.GoHome
+	spawner.GoHome = function(self, child, ...)
+		if child ~= nil and child.components.follower ~= nil and child.components.follower:GetLeader() ~= nil then
+			child:PushEvent("gohomefailed", house)
+			return false
+		end
+		return _GoHome(self, child, ...)
+	end
+end
+
+-- O tempo de lealdade não tira ninguém da Wunny. Com outro jogador vale o do jogo.
+local function InstallLoyalty(bunny)
+	local follower = bunny.components.follower
+	local function Stays()
+		return Config.loyal and Orders.GetWunny(bunny) ~= nil
+	end
+	local _StopFollowing = follower.StopFollowing
+	follower.StopFollowing = function(self, ...)
+		if Stays() then
+			self:CancelLoyaltyTask()
+			return
+		end
+		return _StopFollowing(self, ...)
+	end
+	local _LongUpdate = follower.LongUpdate
+	follower.LongUpdate = function(self, dt, ...)
+		if self.targettime ~= nil and self.targettime - GetTime() - dt < 0 and Stays() then
+			self:CancelLoyaltyTask()
+		end
+		return _LongUpdate(self, dt, ...)
+	end
 end
 
 function Home.Install(bunny)
@@ -275,6 +401,7 @@ function Home.Install(bunny)
 		return
 	end
 	bunnies[bunny] = true
+	InstallLoyalty(bunny)
 	bunny:ListenForEvent("onremove", function() bunnies[bunny] = nil end)
 	bunny:DoPeriodicTask(CHECK, Check, math.random() * CHECK)
 	bunny:ListenForEvent("leaderchanged", function(_, data)
@@ -282,12 +409,18 @@ function Home.Install(bunny)
 		if friend ~= nil and leader ~= nil and leader.userid ~= friend.id then
 			bunny._wunny_friend = nil -- fez outro amigo
 		end
+		local old = data ~= nil and data.old or nil
+		if leader ~= nil then
+			bunny._wunny_last = nil
+		elseif old ~= nil and old.prefab == "wunny" then
+			bunny._wunny_last = old.userid
+		end
 	end)
 
 	local _OnSave, _OnLoad = bunny.OnSave, bunny.OnLoad
 	bunny.OnSave = function(_, data)
 		local leader = Orders.GetWunny(bunny)
-		data.wunny_home = bunny._wunny_home
+		data.wunny_home, data.wunny_last = bunny._wunny_home, bunny._wunny_last
 		-- Com a Wunny no jogo a marca também é salva: o servidor pode cair sem ela sair.
 		data.wunny_friend = leader ~= nil and leader.userid ~= nil and Config.friends and MakeMark(bunny, leader) or bunny._wunny_friend
 		if _OnSave ~= nil then
@@ -296,7 +429,7 @@ function Home.Install(bunny)
 	end
 	bunny.OnLoad = function(_, data, ...)
 		if data ~= nil then
-			bunny._wunny_home, bunny._wunny_friend = data.wunny_home, data.wunny_friend
+			bunny._wunny_home, bunny._wunny_friend, bunny._wunny_last = data.wunny_home, data.wunny_friend, data.wunny_last
 		end
 		if _OnLoad ~= nil then
 			return _OnLoad(bunny, data, ...)

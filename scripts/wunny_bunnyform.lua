@@ -1327,8 +1327,8 @@ end
 --------------------------------------------------------------------------------------
 -- Rede de segurança dos actionhandlers.
 --
--- fallback = nome do estado destino na forma, ou nil para desligar a ação (usado no
--- stategraph de cliente, onde só queremos suprimir a predição).
+-- fallback = nome do estado destino na forma, do lado em que roda. Cliente e servidor
+-- precisam dele: sem estado no cliente, o pedido nem chega ao servidor.
 --
 -- Preserva o handler vanilla intacto fora da forma. Estados que começam com
 -- "bunnyform_" passam direto: são nossos, e as animações deles existem no bank.
@@ -1385,6 +1385,9 @@ local function PatchAllActionHandlers(sg, fallback)
 				and (dest:sub(1, 10) == "bunnyform_"
 					or (SAFE_STATES_IN_FORM[dest] and sg.states[dest] ~= nil)) then
 				return dest
+			end
+			if act == ACTIONS.ATTACK then
+				return "bunnyform_attack"
 			end
 			return fallback
 		end)
@@ -1484,6 +1487,135 @@ local function PatchSoulhop(sg)
 			end
 		end
 	end
+end
+
+-- ATAQUE DA FORMA, nos dois lados. É o "attack" do Wilson com as animações do coelho: o bank tem
+-- "atk" (soco) e "atk_object" (com objeto na mão), mas não punch/atk_pre. Como lá, dá para andar depois
+-- do golpe e emendar outro; o ritmo é o min_attack_period da forma.
+--   servidor: acerta o alvo da ação.
+--   cliente: toca a mesma coisa na hora e AVISA o servidor (PerformPreviewBufferedAction). Sem estado
+--   aqui o aviso nunca sai, e quem entra na partida de outra pessoa não ataca.
+local ATTACK_HIT = 8 * FRAMES -- o golpe; dividido pelo ritmo da forma
+local ATTACK_ANIM = 1.5 -- a animação do coelho acerta no quadro 12: acelera para bater junto
+
+local function MakeAttackState(is_client)
+	local function Perform(inst)
+		if is_client then
+			inst:ClearBufferedAction()
+		else
+			inst:PerformBufferedAction()
+		end
+	end
+
+	return State{
+		name = "bunnyform_attack",
+		tags = is_client and { "attack", "notalking", "abouttoattack" }
+			or { "attack", "notalking", "abouttoattack", "autopredict" },
+
+		onenter = function(inst, data)
+			local combat = is_client and inst.replica.combat or inst.components.combat
+			if combat:InCooldown() then
+				inst.sg:RemoveStateTag("abouttoattack")
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle", true)
+				return
+			end
+			local action = inst:GetBufferedAction()
+			local target = action ~= nil and action.target or (data ~= nil and data.target) or nil
+			if not is_client then
+				combat:SetTarget(target)
+			end
+			combat:StartAttack()
+			inst.components.locomotor:Stop()
+
+			--SetDeltaTimeMultiplier acelera a IMAGEM, SetTimeout acelera a LÓGICA: andam juntos.
+			--O ritmo depende da forma, que só se sabe aqui: por isso nada de TimeEvent.
+			local form = GetForm(inst)
+			local rate = form ~= nil and form.attackrate or 1
+			inst.AnimState:PlayAnimation(combat:GetWeapon() ~= nil and "atk_object" or "atk")
+			inst.AnimState:SetDeltaTimeMultiplier(rate * ATTACK_ANIM)
+			inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_whoosh", nil, nil, true)
+			local period = is_client and combat:MinAttackPeriod() or combat.min_attack_period
+			inst.sg.statemem.rest = math.max(period - ATTACK_HIT / rate, FRAMES)
+			inst.sg:SetTimeout(ATTACK_HIT / rate)
+
+			if is_client then
+				inst:PerformPreviewBufferedAction()
+			elseif target ~= nil then
+				combat:BattleCry()
+			end
+			if target ~= nil and target:IsValid() then
+				inst:FacePoint(target:GetPosition())
+				inst.sg.statemem.attacktarget = target
+				inst.sg.statemem.retarget = target
+			end
+		end,
+
+		ontimeout = function(inst)
+			if inst.sg:HasStateTag("abouttoattack") then
+				Perform(inst)
+				if inst.sg.currentstate.name == "bunnyform_attack" then -- a ação pode ter trocado o estado
+					inst.sg:RemoveStateTag("abouttoattack")
+					inst.sg:SetTimeout(inst.sg.statemem.rest)
+				end
+			else
+				inst.sg:RemoveStateTag("attack")
+				inst.sg:AddStateTag("idle")
+			end
+		end,
+
+		events = {
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			inst.AnimState:SetDeltaTimeMultiplier(1)
+			local combat = is_client and inst.replica.combat or inst.components.combat
+			if not is_client then
+				combat:SetTarget(nil)
+			end
+			if inst.sg:HasStateTag("abouttoattack") then
+				combat:CancelAttack()
+			end
+		end,
+	}
+end
+
+--Cliente: toca a animação, avisa o servidor e espera ele chegar no estado dele (como o "doshortaction").
+local CLIENT_TIMEOUT = 2
+local function MakePreviewState(name, server_states, playanim)
+	return State{
+		name = name,
+		tags = { "doing", "busy" },
+		server_states = server_states,
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			playanim(inst)
+			inst.AnimState:PushAnimation("idle_loop", true)
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(CLIENT_TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.sg:GoToState("idle")
+		end,
+	}
 end
 
 local function PatchStategraph(sg)
@@ -1629,59 +1761,7 @@ local function PatchStategraph(sg)
 		end,
 	}
 
-	--Ataque próprio da forma: o bank tem "atk" (soco) e "atk_object" (com objeto na
-	--mão), mas não os atk_pre/punch/spearjab_pre que o estado "attack" do wilson usa.
-	sg.states["bunnyform_attack"] = State{
-		name = "bunnyform_attack",
-		tags = { "attack", "notalking", "abouttoattack", "busy" },
-
-		onenter = function(inst)
-			local target = inst.components.combat.target
-			if inst.components.combat:InCooldown() then
-				inst.sg:RemoveStateTag("abouttoattack")
-				inst:ClearBufferedAction()
-				inst.sg:GoToState("idle", true)
-				return
-			end
-			inst.components.combat:SetTarget(target)
-			inst.components.combat:StartAttack()
-			inst.components.locomotor:Stop()
-
-			local weapon = inst.components.combat:GetWeapon()
-			inst.AnimState:PlayAnimation(weapon ~= nil and "atk_object" or "atk")
-			inst.sg.statemem.target = target
-
-			--ACELERAÇÃO DO ATAQUE (mesmo par de alavancas do salto, wunny_jumpwall.lua:291):
-			--SetDeltaTimeMultiplier acelera a IMAGEM, SetTimeout acelera a LÓGICA. Os dois
-			--têm de andar juntos, senão o golpe sai fora de sincronia com a animação.
-			--
-			--O golpe é dado no ontimeout, não num TimeEvent: TimeEvent é fixado quando o
-			--estado é DEFINIDO, e a taxa depende do tier, que só se sabe aqui dentro.
-			local form = GetForm(inst)
-			local rate = form ~= nil and form.attackrate or 1
-			inst.AnimState:SetDeltaTimeMultiplier(rate)
-			inst.sg:SetTimeout(13 * FRAMES / rate)
-		end,
-
-		ontimeout = function(inst)
-			inst:PerformBufferedAction()
-			inst.sg:RemoveStateTag("abouttoattack")
-		end,
-
-		events = {
-			EventHandler("animover", function(inst)
-				if inst.AnimState:AnimDone() then
-					inst.sg:GoToState("idle")
-				end
-			end),
-		},
-
-		onexit = function(inst)
-			inst.AnimState:SetDeltaTimeMultiplier(1)
-			inst.components.combat:SetTarget(nil)
-			inst.sg:RemoveStateTag("abouttoattack")
-		end,
-	}
+	sg.states["bunnyform_attack"] = MakeAttackState(false)
 
 	--Comer: o bank tem "eat" mas não "eat_pre".
 	sg.states["bunnyform_eat"] = State{
@@ -1808,14 +1888,29 @@ end
 -- predição ligada) vê o "pickup"/"dolongaction" localmente e some da tela mesmo com o
 -- stategraph do servidor certo.
 --
--- Aqui não recriamos estados: devolver nil só desliga a predição daquela ação. O
--- servidor continua executando normalmente, a ação acontece, apenas sem antecipação
--- visual — que é exatamente o que queremos, já que a animação prevista não existe.
+-- Nunca devolver nil aqui para "deixar com o servidor": é o estado do cliente que manda o pedido
+-- (PerformPreviewBufferedAction). Sem estado o jogo descarta a ação e o servidor nunca fica sabendo:
+-- na partida dos outros ela não atacava, não cortava e não colhia. nil é só para o que é proibido.
 --------------------------------------------------------------------------------------
 local function PatchClientStategraph(sg)
 	AddAttuneActionHandler(sg)
-	--fallback nil: nenhuma predição. O servidor decide e a animação vem de lá.
-	PatchAllActionHandlers(sg, nil)
+	sg.states["bunnyform_attack"] = MakeAttackState(true)
+	sg.states["bunnyform_eat"] = MakePreviewState("bunnyform_eat", { "bunnyform_eat" }, function(inst)
+		inst.AnimState:PlayAnimation("eat")
+	end)
+	--Serve também às ações de SAFE_STATES_IN_FORM que não têm estado no cliente (o salto).
+	sg.states["bunnyform_action"] = MakePreviewState("bunnyform_action",
+		{ "bunnyform_action", "wunny_jumpwall", "portal_jumpin_pre", "portal_jumpin" }, function(inst)
+		inst.AnimState:PlayAnimation(inst.replica.combat:GetWeapon() ~= nil and "atk_object" or "atk")
+	end)
+	local eat = sg.actionhandlers[ACTIONS.EAT]
+	sg.actionhandlers[ACTIONS.EAT] = ActionHandler(ACTIONS.EAT, function(inst, action)
+		if inst:HasTag("bunnyform") then
+			return "bunnyform_eat"
+		end
+		return eat ~= nil and eat.deststate(inst, action) or nil
+	end)
+	PatchAllActionHandlers(sg, "bunnyform_action")
 	PatchEquipEvents(sg)
 	PatchTalkAndIdle(sg, true)
 end

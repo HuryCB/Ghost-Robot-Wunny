@@ -163,6 +163,16 @@ configuration_options = {
 		default = true,
 	},
 	{
+		name = "loyal_bunnies", -- vale para o mundo todo
+		label = "Coelhos leais",
+		hover = "Quem segue a Wunny não vai embora com o tempo, volta quando ela revive e vem quando ela chama (Parar e seguir).",
+		options = {
+			{ description = "Sim", data = true, hover = "Os perdidos reaparecem perto dela." },
+			{ description = "Não", data = false, hover = "Lealdade com tempo e soltos na morte, como no jogo original." },
+		},
+		default = true,
+	},
+	{
 		name = "troop_travel", -- vale para o mundo todo
 		label = "Coelhos vão à caverna",
 		hover = "Os coelhos que seguem a Wunny descem e sobem a escada da caverna com ela.",
@@ -330,6 +340,16 @@ configuration_options = {
 			{ description = "3 dias", data = 3 },
 		},
 		default = 1,
+	},
+	{
+		name = "woby_fetch", -- vale para o mundo todo
+		label = "Woby e o que a Wunny larga",
+		hover = "O Woby busca itens do chão sozinho (habilidade do Walter). Aqui se escolhe se ele pega o que ela largou de propósito.",
+		options = {
+			{ description = "Deixa no chão", data = false, hover = "Continua buscando o resto." },
+			{ description = "Pega também", data = true, hover = "Como no jogo original." },
+		},
+		default = false,
 	},
 	{
 		name = "woby_forms", -- vale para o mundo todo

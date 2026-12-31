@@ -188,3 +188,10 @@ Geladeira, estilingue, bengalas e máquinas da Winona têm builds próprios, ger
 - **Automação robótica** (`wunny_robotics.lua`, opção `automation_look`): as mesmas regras com outra aparência. Esteira, braço e roda têm uma lista `LOOKS` no prefab; estações entram em `VERSIONS` de `scripts/wunny_dronerules.lua`. Arte em `tools/gen_robot_art.py` (uma `Skin` por aparência). Regra nova vale para as duas.
 - **Coisas do próprio jogo** (`wunny_vanilla.lua`): só por cima, com `AddPrefabPostInit`. Nunca crie em `scripts/prefabs` um arquivo com o nome de um do jogo: ele esconde o original para todos os jogadores, mesmo fora de `PrefabFiles`.
 - `inst.prefab` ainda é nil dentro do construtor do prefab e dos componentes que ele adiciona: passe a versão por fora.
+
+## Coisas que já custaram uma partida
+
+- **Estado no cliente.** Quem entra na partida de outro só manda a ação ao servidor por `PerformPreviewBufferedAction`, dentro de um estado do `SGwilson_client`. Um actionhandler de cliente que devolve nil cancela a ação em silêncio (na forma de bunnyman ela não atacava). Teste ação nova com um cliente de verdade, não só no servidor.
+- **Lealdade** (`scripts/wunny_homecoming.lua`, opção `loyal_bunnies`): seguidor da Wunny não expira, volta quando ela revive e vem com "Parar e seguir" (`Home.Recall`).
+- **Porta das casas** (`CheckDoor`, no mesmo arquivo): a hora de sair (`ShouldBeOut`) tem de ser a mesma em que o cérebro dele não quer entrar. Bunnyman novo com outro horário precisa entrar ali.
+- **Woby**: busca sozinho o que está no chão (habilidade do Walter). O que a Wunny larga de propósito fica marcado (`_wunny_leftbehind`, `wunny_woby.lua`) e ele deixa; a marca não é salva.

@@ -22,6 +22,7 @@ local SOUND = Dash.SETTINGS.SOUND
 local JOIN_DIST = 20 -- mais longe que isto ele primeiro chega perto dela, por cima
 local FOLLOW_NEAR, FOLLOW_FAR = 3.5, 5.5 -- mais perto que isso eles se empurram
 local CATCH_UP_DIST, CATCH_UP = 6, 1.7 -- quem ficou para trás cava mais rápido: ela não espera
+local LOST_CHECKS = 4 -- segundos embaixo sem ela até ser puxado para fora, mesmo com o cérebro parado
 local MAX_DELAY = .35 -- não mergulham todos no mesmo instante
 
 -- A Wunny que ele segue, se ela está embaixo da terra e quer companhia.
@@ -67,6 +68,10 @@ local function Finish(inst)
 		return
 	end
 	inst._wunny_burrowed = nil
+	if inst._wunny_burrowwatch ~= nil then
+		inst._wunny_burrowwatch:Cancel()
+		inst._wunny_burrowwatch = nil
+	end
 	Dash.StopTravel(inst)
 	Dash.RemoveFx(inst, "_burrowdash_mound")
 	Dash.RemoveFx(inst, "_burrowdash_hole")
@@ -81,6 +86,23 @@ local function Finish(inst)
 	end
 end
 
+-- Quem manda subir é o cérebro, que para quando ele dorme, congela ou fica longe de todos.
+local function StartWatch(inst)
+	local lost = 0
+	if inst._wunny_burrowwatch ~= nil then
+		inst._wunny_burrowwatch:Cancel()
+	end
+	inst._wunny_burrowwatch = inst:DoPeriodicTask(1, function()
+		lost = GetHiddenLeader(inst) == nil and lost + 1 or 0
+		if lost >= LOST_CHECKS then
+			Finish(inst)
+			if inst.sg:HasStateTag("wunny_burrow") then
+				inst.sg:GoToState("idle")
+			end
+		end
+	end)
+end
+
 local function PatchStategraph(sg)
 	local function Add(state)
 		sg.states[state.name] = state
@@ -93,6 +115,7 @@ local function PatchStategraph(sg)
 		onenter = function(inst)
 			inst.components.locomotor:Stop()
 			inst._wunny_burrowed = true
+			StartWatch(inst)
 			inst.AnimState:PlayAnimation(ANIMS.enter)
 			inst.AnimState:SetTime(ANIMS.enter_from * FRAMES)
 			Dash.SpawnAt(inst, "wunny_burrowdash_burst", "dig")
