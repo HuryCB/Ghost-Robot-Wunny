@@ -177,6 +177,7 @@ require("wunny_modactionguard").Install()
 -- _G.speedMultiplier = 1
 
 modimport("strings.lua")
+modimport("wunny_vanilla.lua") -- o que muda nas coisas do próprio jogo
 modimport("wunny_bunnykit.lua") -- torre, armaria, comedouro, lampião, armaduras e bastão
 
 local containers = require "containers"
@@ -538,9 +539,6 @@ local skin_modes = {
 --idk
 local spacing = 2
 
-GLOBAL.teste = function()
-    print("teste")
-end
 --function of rabbithole recipe
 local function rabbithole_recipe(ingredients, level)
     local recipe = AddRecipe("rabbithole", ingredients, RECIPETABS.SURVIVAL, level,
@@ -740,10 +738,6 @@ end)
 
 GLOBAL.ACTIONS.WUNNY_BUNNYFORM_ATTUNE.fn = function(act)
     local doer, target = act.doer, act.target
-    -- Primeira linha de propósito: se este print não sai no log quando a ação é usada, o
-    -- problema está ANTES daqui (coleta/validação da ação no servidor) e não no módulo.
-    print("[wunny/bunnyform] ACTIONS.WUNNY_BUNNYFORM_ATTUNE.fn doer=" .. tostring(doer)
-        .. " target=" .. tostring(target ~= nil and target.prefab or nil))
     if doer == nil or target == nil or not doer:HasTag("wunny") then
         return false
     end
@@ -1613,11 +1607,11 @@ AddPrefabPostInit("rabbithole", function(inst)
         inst.hiddenglobalicon:TrackEntity(inst, nil, "rabbit_hole.tex")
     end)
 
-    inst.OnRemoveEntity = function(inst)
+    inst:ListenForEvent("onremove", function(inst)
         if inst.hiddenglobalicon ~= nil then
             inst.hiddenglobalicon:Remove()
         end
-    end
+    end)
 end)
 
 --------------------------------------------------------------------------
@@ -1689,7 +1683,6 @@ local function TryReacquireLeader(inst)
     for _, wunny in ipairs(ents) do
         if wunny.components.leader ~= nil then
             wunny.components.leader:AddFollower(inst)
-            print("[wunny] coelho follower reencontrou a Wunny:", tostring(wunny))
             return
         end
     end
@@ -1730,8 +1723,6 @@ local function RecruitWunnyBunnyFollower(inst, giver)
 
     SetUpWunnyBunnyFollower(inst)
     giver.components.leader:AddFollower(inst)
-    print("[wunny] coelho recrutado com cenoura; leader:",
-        tostring(inst.components.follower.leader))
 end
 
 -- O stategraph vanilla do rabbit só tem actionhandler pra EAT e GOHOME; sem
@@ -1755,17 +1746,6 @@ AddPrefabPostInit("rabbit", function(inst)
         end
     end)
 
-    -- Diagnóstico: confirma se o loot do PICK realmente entra no inventário do
-    -- coelho (é o que a brain usa pra decidir entre coletar e entregar).
-    inst:ListenForEvent("picksomething", function(inst, data)
-        if inst._wunny_recruited then
-            print("[wunny] coelho coletou:", data ~= nil and tostring(data.loot) or "nil",
-                "| no inventario:",
-                tostring(inst.components.inventory ~= nil
-                    and inst.components.inventory:FindItem(function() return true end)))
-        end
-    end)
-
     -- OnPreLoad roda antes dos dados dos componentes serem aplicados, então o
     -- componente follower já existe quando Follower:OnLoad restaura o vínculo
     -- em cache com a Wunny.
@@ -1776,7 +1756,6 @@ AddPrefabPostInit("rabbit", function(inst)
         end
         if data ~= nil and data.wunny_recruited then
             SetUpWunnyBunnyFollower(inst)
-            print("[wunny] coelho follower restaurado do save")
         end
     end
 
@@ -2117,12 +2096,6 @@ GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_H, function()
     end
 end)
 
--- AddPrefabPostInit("butterflywings", function(inst)
---     inst:AddComponent("edible")
---     inst.components.edible.foodtype = FOODTYPE.GOODIES
---n funciona
--- end)
-
 local DidSkinnerPostInit = false
 AddComponentPostInit("skinner", function(self, inst)
     -- Only do this if we haven't done this
@@ -2167,36 +2140,6 @@ end)
 
 -- end)
 -- Add mod character to mod character list. Also specify a gender. Possible genders are MALE, FEMALE, ROBOT, NEUTRAL, and PLURAL.
-local function NewQuickAction(inst, action)
-    -- if action.target ~= nil and action.target.prefab == "berrybush_juicy" then return "dojostleaction" end
-    -- local quick = false
-    -- if inst and inst:HasTag("wunny") then
-    --     quick = true
-    -- end
-    -- if quick then
-    --     return "doshortaction"
-    -- else
-    --     return "dolongaction"
-    -- end
-
-    if inst and inst:HasTag("wunny") then
-        return "doshortaction"
-    end
-
-    return (inst.replica.rider ~= nil and inst.replica.rider:IsRiding() and "dolongaction")
-        or (action.target:HasTag("jostlepick") and "dojostleaction")
-        or (action.target:HasTag("quickpick") and "doshortaction")
-        or (inst:HasTag("fastpicker") and "doshortaction")
-        or (inst:HasTag("quagmire_fasthands") and "domediumaction")
-        or "dolongaction"
-end
-
--- AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.PICK, NewQuickAction))
--- AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.TAKEITEM, NewQuickAction))
--- AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.HARVEST, NewQuickAction))
--- AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.PICK, NewQuickAction))
--- AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.TAKEITEM, NewQuickAction))
--- AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.HARVEST, NewQuickAction))
 
 -- local function GetGameMode(game_mode)
 --     return GAME_MODES[game_mode] or GameModeError(game_mode)
@@ -2297,11 +2240,6 @@ AddStategraphPostInit("wilson_client", function(sg)
     GLOBAL.require("wunny_bunnyform").PatchClientStategraph(sg)
 end)
 
--- AddStategraphPostInit("wilson", ActionHandler(ACTIONS.TAKEITEM, NewQuickAction))
--- AddStategraphPostInit("wilson", ActionHandler(ACTIONS.HARVEST, NewQuickAction))
--- AddStategraphPostInit("wilson_client", ActionHandler(ACTIONS.PICK, NewQuickAction))
--- AddStategraphPostInit("wilson_client", ActionHandler(ACTIONS.TAKEITEM, NewQuickAction))
--- AddStategraphPostInit("wilson_client", ActionHandler(ACTIONS.HARVEST, NewQuickAction))
 GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 
 -- Depois de todos os nomes: põe "Wunny's" no nome dos itens próprios dela (pesquisa do menu)

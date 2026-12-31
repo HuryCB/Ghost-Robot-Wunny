@@ -7,7 +7,7 @@ local assets =
     -- Asset("ATLAS", "images/inventoryimages/coolerpack.xml"),
     -- Asset("IMAGE", "images/inventoryimages/coolerpack.tex"),
 }
-prefabs = {
+local prefabs = {
 }
 
 local function onequip(inst, owner)

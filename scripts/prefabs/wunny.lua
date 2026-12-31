@@ -110,20 +110,6 @@ TUNING.WUNNY_HEALTH = 65
 TUNING.WUNNY_HUNGER = 140
 TUNING.WUNNY_SANITY = 140
 
-PrefabFiles = {
-	-- "smallmeat",
-	-- "cookedsmallmeat",
-	-- "cookedmonstermeat",
-	-- "beardhair",
-	-- "monstermeat",
-	-- "nightmarefuel",
-	-- "carrot",
-	-- "boards",
-	-- "manrabbit_tail",
-	-- "carrot_cooked",
-	-- "wunnyslingshot",
-}
-
 local BEARDLORD_SKINS = {
 	"beardlord_skin",
 }
@@ -2456,10 +2442,6 @@ local surfaceBehaviour = function(inst)
 	inst:WatchWorldState("isnight", surfaceNight)
 end
 
-local function CarrotPreserverRate(inst, item)
-	return (item ~= nil and item == "carrot" or item == "carrot_cooked") and TUNING.WURT_FISH_PRESERVER_RATE or nil
-end
-
 local function OnResetBeard(inst)
 	inst.nivelDaBarba = 0
 
@@ -2468,6 +2450,10 @@ end
 
 local BEARD_DAYS = { 4, 8, 12 } --mudar depois para 4, 8 ,16
 local BEARD_BITS = { 1, 3, 6 }
+
+local function BeardBuild(inst)
+	return inst.isbeardlord and "beard" or "bunnybeard"
+end
 
 local function OnGrowShortBeard(inst, skinname)
 	inst.nivelDaBarba = 1
@@ -2483,8 +2469,7 @@ local function OnGrowShortBeard(inst, skinname)
 	-- end
 	-- if not inst.isbeardlord then
 	if skinname == nil then
-		inst.AnimState:OverrideSymbol("beard", "bunnybeard", "beard_short")
-		-- inst.AnimState:OverrideSymbol("beard", "wilson_beard_ice", "beard_short")
+		inst.AnimState:OverrideSymbol("beard", BeardBuild(inst), "beard_short")
 		-- ThePlayer.components.beard.daysgrowth = 16ThePlayer.components.beard.bits = 9ThePlayer.AnimState:OverrideSymbol("beard", "wilson_beard_ice", "beard_long")
 	else
 		inst.AnimState:OverrideSkinSymbol("beard", skinname, "beard_short")
@@ -2498,8 +2483,7 @@ local function OnGrowMediumBeard(inst, skinname)
 	-- print("teste barba medi")
 	-- print(inst.nivelDaBarba)
 	if skinname == nil then
-		inst.AnimState:OverrideSymbol("beard", "bunnybeard", "beard_medium")
-		-- inst.AnimState:OverrideSymbol("beard", "wilson_beard_ice", "beard_medium")
+		inst.AnimState:OverrideSymbol("beard", BeardBuild(inst), "beard_medium")
 	else
 		inst.AnimState:OverrideSkinSymbol("beard", skinname, "beard_medium")
 	end
@@ -2511,8 +2495,7 @@ local function OnGrowLongBeard(inst, skinname)
 	-- print("teste barba long")
 	-- print(inst.nivelDaBarba)
 	if skinname == nil then
-		inst.AnimState:OverrideSymbol("beard", "bunnybeard", "beard_long")
-		-- inst.AnimState:OverrideSymbol("beard", "wilson_beard_ice", "beard_long")
+		inst.AnimState:OverrideSymbol("beard", BeardBuild(inst), "beard_long")
 	else
 		inst.AnimState:OverrideSkinSymbol("beard", skinname, "beard_long")
 	end
@@ -2843,8 +2826,9 @@ local function OnEquip(inst, data)
 	local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
 	-- local weaponDamage = 0
 	if hasWeapon then
-		hasWeapon:RemoveComponent("tradable")
-		hasWeapon:AddComponent("tradable")
+		if hasWeapon.components.tradable == nil then
+			hasWeapon:AddComponent("tradable")
+		end
 		-- weaponDamage = hasWeapon.components.weapon.damage
 		-- hasWeapon.components.weapon:SetDamage((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier + weaponDamage/2)
 	end
@@ -2852,8 +2836,9 @@ local function OnEquip(inst, data)
 	local hasArmor = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY)
 	-- local weaponDamage = 0
 	if hasArmor then
-		hasArmor:RemoveComponent("tradable")
-		hasArmor:AddComponent("tradable")
+		if hasArmor.components.tradable == nil then
+			hasArmor:AddComponent("tradable")
+		end
 		-- weaponDamage = hasWeapon.components.weapon.damage
 		-- hasWeapon.components.weapon:SetDamage((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier + weaponDamage/2)
 	end
@@ -3156,25 +3141,16 @@ local master_postinit = function(inst)
 	-- Sanity rate
 	-- inst.components.sanity.night_drain_mult = 0
 
-	function AwardPlayerAchievement(name, player)
-		if IsConsole() then
-			if player ~= nil and player:HasTag("player") then
-				TheGameService:AwardAchievement(name, tostring(player.userid))
-			else
-				print("AwardPlayerAchievement Error:", name, "to", tostring(player))
-			end
-		end
-	end
-
 	inst:DoPeriodicTask(0.2, function()
-		if inst.components.inventory == nil then
+		if inst.components.inventory == nil or inst:HasTag("playerghost") or inst.components.health:IsDead() then
 			return
 		end
-		local pos = Vector3(inst.Transform:GetWorldPosition())
-		local ents = TheSim:FindEntities(pos.x, pos.y, pos.z, 6)
+		local x, y, z = inst.Transform:GetWorldPosition()
+		local ents = TheSim:FindEntities(x, y, z, 6, nil, { "INLIMBO", "FX", "NOCLICK" })
 		-- local isNearbyRabbit = false
 		for k, v in pairs(ents) do
-			if v.prefab then
+			-- o bunnyman vampiro do Halloween é inimigo: nem segue nem vai no colo
+			if v.prefab and not v.vampire and not (v.components.health ~= nil and v.components.health:IsDead()) then
 				-- if
 				-- then
 				-- 	if v.components.follower.leader == nil
@@ -3220,7 +3196,7 @@ local master_postinit = function(inst)
 						end
 					end
 					--end of beardlordhat
-					if v.components.follower.leader == nil and not v:HasTag("wunny_farmbunny") then
+					if v.components.follower ~= nil and v.components.follower:GetLeader() == nil and not v:HasTag("wunny_farmbunny") then
 						if v.components.combat:TargetIs(inst) then
 							v.components.combat:SetTarget(nil)
 						end
@@ -3232,7 +3208,9 @@ local master_postinit = function(inst)
 					-- 	v.components.inventoryitem.canbepickedup = true
 					-- end
 				elseif v.prefab == "rabbit" then
-					v.components.inventoryitem.canbepickedup = true
+					if v.components.inventoryitem ~= nil then
+						v.components.inventoryitem.canbepickedup = true
+					end
 				elseif v.prefab == "researchlab" and inst.components.builder.science_bonus < 1 then
 					inst.components.builder.science_bonus = 1
 				elseif v.prefab == "researchlab2" and inst.components.builder.science_bonus < 2 then
@@ -3257,8 +3235,6 @@ local master_postinit = function(inst)
 					-- and inst.components.builder.fishing_bonus < 1
 				then
 					inst.components.builder.fishing_bonus = 1
-				elseif v.prefab == "butterflywings" and v.components.edible.foodtype ~= FOODTYPE.GOODIES then
-					v.components.edible.foodtype = FOODTYPE.GOODIES
 				end
 				-- elseif v.prefab == "turfcraftingstation"
 				-- 	and inst.components.builder.fishing_bonus < 2

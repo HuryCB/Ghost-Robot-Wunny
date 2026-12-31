@@ -117,7 +117,9 @@ end
 local function IsFriend(inst, target)
 	if IS_BUNNY[inst.prefab] then
 		if target.isplayer then
+			-- Vestida de coelha, o bunnyman comum a toma por um deles mesmo depois de um golpe sem querer.
 			return IsSparedPlayer(inst, target)
+				or (inst.prefab == "bunnyman" and not inst.vampire and target:HasTag("bunnyform"))
 		end
 		return IsSpider(target) and AreAtPeace(inst, target)
 	end

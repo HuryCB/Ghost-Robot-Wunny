@@ -101,19 +101,6 @@ local function FindTreeToChopAction(inst)
     end
 end
 
-function FindEntity(inst, radius, fn, musttags, canttags, mustoneoftags)
-    if inst ~= nil and inst:IsValid() then
-        local x, y, z = inst.Transform:GetWorldPosition()
-        --print("FIND", inst, radius, musttags and #musttags or 0, canttags and #canttags or 0, mustoneoftags and #mustoneoftags or 0)
-        local ents = TheSim:FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags) -- or we could include a flag to the search?
-        for i, v in ipairs(ents) do
-            if v ~= inst and v.entity:IsVisible() and (fn == nil or fn(v, inst)) then
-                return v
-            end
-        end
-    end
-end
-
 ------MINING-----
 
 local function KeepMiningAction(inst)

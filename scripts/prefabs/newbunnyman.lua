@@ -93,7 +93,6 @@ local function SetObserverdBeardLord(inst)
     inst.components.combat:SetDefaultDamage(60)
     if inst.clearbeardlordtask ~= nil then
         inst.clearbeardlordtask:Cancel()
-        inst.components.combat:SetDefaultDamage(TUNING.BUNNYMAN_DAMAGE * 100 / 100)
     end
     inst.clearbeardlordtask = inst:DoTaskInTime(5, ClearObservedBeardlord)
 end

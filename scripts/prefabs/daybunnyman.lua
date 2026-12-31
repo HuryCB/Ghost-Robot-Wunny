@@ -327,32 +327,11 @@ local function OnLoad(inst)
     end
 end
 
-local function SleepTest()
-    return false
-end
-
-function StandardWakeChecks(inst)
-    return (inst.components.combat ~= nil and inst.components.combat.target ~= nil)
-        or (inst.components.burnable ~= nil and inst.components.burnable:IsBurning())
-        or (inst.components.freezable ~= nil and inst.components.freezable:IsFrozen())
-        or (inst.components.teamattacker ~= nil and inst.components.teamattacker.inteam)
-        or (inst.components.health ~= nil and inst.components.health.takingfiredamage)
-end
-
 local CAMPFIRE_TAGS = { "campfire", "fire" }
 local function NormalShouldSleep(inst)
     return DefaultSleepTest(inst)
         and (inst.components.follower == nil or inst.components.follower.leader == nil
             or (FindEntity(inst, 6, nil, CAMPFIRE_TAGS) ~= nil and inst:IsInLight()))
-end
-
-function DefaultSleepTest(inst)
-    local watchlight = inst.LightWatcher ~= nil or (inst.components.sleeper and inst.components.sleeper.watchlight)
-    return StandardSleepChecks(inst)
-        -- sleep in the overworld at night
-        and (not TheWorld:HasTag("cave") and TheWorld.state.isnight
-            -- in caves, sleep at night if we have a lightwatcher and are in the dark
-            or (TheWorld:HasTag("cave") and TheWorld.state.iscavenight and (not watchlight or not inst:IsInLight())))
 end
 
 local function ShouldSleep(inst)
@@ -364,16 +343,6 @@ local function ShouldSleep(inst)
     if sleeper.sleeptestfn ~= nil and sleeper.sleeptestfn(inst) then
         sleeper:GoToSleep()
     end
-end
-
-function DefaultWakeTest(inst)
-    local watchlight = inst.LightWatcher ~= nil or (inst.components.sleeper and inst.components.sleeper.watchlight)
-
-    return StandardWakeChecks(inst)
-        -- wake when it's not night
-        or (not TheWorld:HasTag("cave") and not TheWorld.state.isnight)
-        -- in caves, wake if it's not night and we've got a light shining on us
-        or (TheWorld:HasTag("cave") and not TheWorld.state.iscavenight and (not watchlight or inst:IsInLight()))
 end
 
 local function fn()

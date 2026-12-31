@@ -10,16 +10,6 @@ local assets =
 local prefabs = 
 {
 }
---
-local function procfn(inst, data)
-	if data.attacker ~= nil then
-		local dtatk = data.attacker
-		if dtatk and dtatk.components.health and dtatk.components.combat then
-			dtatk.components.combat:GetAttacked(inst, 6) -- Damage done to attacker		
-		end
-	end -- IT SHOULD WORK NOW.
-end
---
 
 
 local function OnEquip(inst, owner, data) 
@@ -86,12 +76,11 @@ local function fn()
 
 	if TheSim:GetGameID()=="DST" then
 		inst.entity:AddNetwork()
+		inst.entity:SetPristine()
 		
 		if not TheWorld.ismastersim then
 			return inst
 		end
-		
-		inst.entity:SetPristine()
 		
 	    MakeHauntableLaunch(inst)
 	end

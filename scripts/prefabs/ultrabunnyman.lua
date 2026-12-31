@@ -34,120 +34,10 @@ local brain = require("brains/ultrabunnymanbrain")
 local MAX_TARGET_SHARES = 5
 local globalFunctions = require("wunny_globalfunctions")
 local SHARE_TARGET_DIST = 30
-local weaponDamage = 0
-
-local function OnDeath(inst)
-    -- print("coelho morrendo")
-    -- local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    -- print("tem arma? ", hasWeapon)
-    -- if hasWeapon then
-    --     print("desequipando arma")
-    --     inst.components.inventory:UnEquip(hasWeapon)
-    -- end
-end
-
-function SetBunnyDamage(inst, multiplier, unequip)
-    if inst == nil then return end
-
-    local beardLordDamage = 0
-    if inst.beardlord ~= nil then
-        beardLordDamage = 20
-    end
-
-    if multiplier == nil then multiplier = 1 end
-
-    local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    -- local weaponDamage = 0
-
-    if hasWeapon then
-        -- weaponDamage = hasWeapon.components.weapon.damage
-        -- hasWeapon.components.weapon:SetDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier) +
-        --     (weaponDamage / 2))
-        -- hasWeapon.components.weapon:SetDamage(weaponDamage * 4)
-        -- hasWeapon.components.weapon:SetDamage(80)
-        -- print("novo dano da arma: ",
-        --     hasWeapon.components.weapon:GetDamage())
-        -- inst.components.combat:SetDefaultDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier) +
-        --     (weaponDamage / 2))
-        -- inst.components.combat:SetDefaultDamage()
-    else
-        -- inst.components.combat:SetDefaultDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier))
-        inst.components.combat:SetDefaultDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier))
-    end
-
-    if unequip then
-        if hasWeapon then
-            -- weaponDamage = hasWeapon.components.weapon.damage
-            -- hasWeapon.components.weapon:SetDamage(weaponDamage)
-            weaponDamage = 0
-        end
-    end
-    -- print(TUNING.BUNNYMAN_DAMAGE)
-    -- print(beardLordDamage)
-    -- print(multiplier)
-    -- print(weaponDamage / 2)
-    -- print("setando dano para  ", ((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier) + (weaponDamage / 2))
-end
-
--- local function SetDamage(inst)
---     local weaponDamage = 0
---     local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
---     if weapon then
---         print(weapon)
---         print("weapon damage ", weapon.components.weapon.damage)
---         weaponDamage = weapon.components.weapon.damage
---     end
--- end
-
-local function OnEquip(inst, data)
-    local hasWeapon = false
-    if inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS).components.weapon ~= nil
-    then
-        hasWeapon = true
-    end
-    -- local weaponDamage = 0
-    if hasWeapon then
-        -- weaponDamage = hasWeapon.components.weapon.damage
-        -- hasWeapon.components.weapon:SetDamage(((TUNING.BUNNYMAN_DAMAGE + beardLordDamage) * multiplier) +
-        --     (weaponDamage / 2))
-    end
-    SetBunnyDamage(inst, 1.1)
-    -- print("coelho equipou kkkk ", data)
-    -- print(data)
-    -- if data.item ~= nil then
-    --     print(data.item)
-    -- end
-    -- if data.weapon ~= nil then
-    --     print(data.weapon)
-    -- end
-    -- local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    -- if weapon then
-    --     print(weapon)
-    --     print("weapon damage ", weapon.components.weapon.damage)
-    -- end
-
-    -- if data.weapon.components.weapon.damage ~= nil then
-    --     print(data.weapon.components.weapon.damage)
-    -- end
-    -- if data.weapon.damage ~= nil then
-    --     print(data.weapon.damage)
-    -- end
-    -- if data.item.weapon ~= nil then
-    --     print(data.item.weapon)
-    -- end
-    -- print("equipou e ", inst.components.locomotor:GetSpeedMultiplier())
-    -- _G.speedMultiplier = inst.components.locomotor:GetSpeedMultiplier()
-    -- if data.eslot == EQUIPSLOTS.HEAD and not data.item:HasTag("open_top_hat") then
-    --     --V2C: HAH! There"s no "beard" in "player_wormwood" build.
-    --     --     This hides the flower, which uses the beard symbol.
-    --     inst.AnimState:OverrideSymbol("beard", "player_wormwood", "beard")
-    -- end
-end
-
-local function OnUnEquip(inst, data)
-    local hasWeapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    -- weaponDamage = 0
-    SetBunnyDamage(inst, 1.1, true)
+-- Com arma de verdade na mão, o combate usa o dano dela; este vale para o resto.
+local function SetBunnyDamage(inst)
+    local beardlorddamage = inst.beardlord and 20 or 0
+    inst.components.combat:SetDefaultDamage((TUNING.BUNNYMAN_DAMAGE + beardlorddamage) * 1.1)
 end
 
 local function SuggestTreeTarget(inst, data)
@@ -199,19 +89,14 @@ local function ClearObservedBeardlord(inst)
     inst.clearbeardlordtask = nil
     if not IsForcedNightmare(inst) then
         inst.beardlord = nil
-        -- local hasWepon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        -- if hasWeapon then
-        --     SetBunnyDamage(inst, 1.1)(TUNING.BUNNYMAN_DAMAGE * 110 / 100) + hasWepon.damage)
-        -- else
-        -- SetBunnyDamage(inst, 1.1)
-        -- end
+        SetBunnyDamage(inst)
         inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_ATTACK_PERIOD * 50 / 100)
     end
 end
 
 local function SetObserverdBeardLord(inst)
     inst.beardlord = true
-    SetBunnyDamage(inst, 1.1)
+    SetBunnyDamage(inst)
     inst.components.combat:SetAttackPeriod(0.5)
     if inst.clearbeardlordtask ~= nil then
         inst.clearbeardlordtask:Cancel()
@@ -232,7 +117,7 @@ local function OnTimerDone(inst, data)
         inst.AnimState:SetBuild(require("wunny_royal").GetBunnyBuild(inst, "ultramanrabbit_build"))
         if inst.clearbeardlordtask == nil then
             inst.beardlord = nil
-            -- SetBunnyDamage(inst, 1.1)
+            SetBunnyDamage(inst)
             inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_ATTACK_PERIOD * 50 / 100)
         end
     end
@@ -254,7 +139,7 @@ local function SetForcedBeardLord(inst, duration)
         inst.components.timer:StartTimer("forcenightmare", duration)
     end
     inst.beardlord = true
-    -- SetBunnyDamage(inst, 1.1)
+    SetBunnyDamage(inst)
     inst.components.combat:SetAttackPeriod(0.5)
     inst.AnimState:SetBuild("manrabbit_beard_build")
     inst:ListenForEvent("timerdone", OnTimerDone)
@@ -464,56 +349,6 @@ local function OnLoad(inst)
     end
 end
 
-local function SleepTest()
-    return false
-end
-
-function StandardWakeChecks(inst)
-    return (inst.components.combat ~= nil and inst.components.combat.target ~= nil)
-        or (inst.components.burnable ~= nil and inst.components.burnable:IsBurning())
-        or (inst.components.freezable ~= nil and inst.components.freezable:IsFrozen())
-        or (inst.components.teamattacker ~= nil and inst.components.teamattacker.inteam)
-        or (inst.components.health ~= nil and inst.components.health.takingfiredamage)
-end
-
-local CAMPFIRE_TAGS = { "campfire", "fire" }
-local function NormalShouldSleep(inst)
-    return DefaultSleepTest(inst)
-        and (inst.components.follower == nil or inst.components.follower.leader == nil
-        or (FindEntity(inst, 6, nil, CAMPFIRE_TAGS) ~= nil and inst:IsInLight()))
-end
-
-function DefaultSleepTest(inst)
-    local watchlight = inst.LightWatcher ~= nil or (inst.components.sleeper and inst.components.sleeper.watchlight)
-    return StandardSleepChecks(inst)
-        -- sleep in the overworld at night
-        and (not TheWorld:HasTag("cave") and TheWorld.state.isnight
-        -- in caves, sleep at night if we have a lightwatcher and are in the dark
-        or (TheWorld:HasTag("cave") and TheWorld.state.iscavenight and (not watchlight or not inst:IsInLight())))
-end
-
-local function ShouldSleep(inst)
-    return
-    -- local sleeper = inst.components.sleeper
-    -- if sleeper == nil then
-    --     return
-    -- end
-    -- sleeper.lasttesttime = GetTime()
-    -- if sleeper.sleeptestfn ~= nil and sleeper.sleeptestfn(inst) then
-    --     sleeper:GoToSleep()
-    -- end
-end
-
-function DefaultWakeTest(inst)
-    local watchlight = inst.LightWatcher ~= nil or (inst.components.sleeper and inst.components.sleeper.watchlight)
-
-    return StandardWakeChecks(inst)
-        -- wake when it"s not night
-        or (not TheWorld:HasTag("cave") and not TheWorld.state.isnight)
-        -- in caves, wake if it"s not night and we"ve got a light shining on us
-        or (TheWorld:HasTag("cave") and not TheWorld.state.iscavenight and (not watchlight or inst:IsInLight()))
-end
-
 local function fn()
     local inst = CreateEntity()
 
@@ -672,7 +507,7 @@ local function fn()
     -- inst.components.sleeper.sleeptestfn = NormalShouldSleep
     -- inst.components.sleeper.waketestfn = DefaultWakeTest
 
-    SetBunnyDamage(inst, 1.1)
+    SetBunnyDamage(inst)
     inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_ATTACK_PERIOD * 50 / 100)
     inst.components.combat:SetKeepTargetFunction(NormalKeepTargetFn)
     inst.components.combat:SetRetargetFunction(3, NormalRetargetFn)
@@ -694,9 +529,6 @@ local function fn()
 
     inst.OnLoad = OnLoad
 
-    inst:ListenForEvent("equip", OnEquip)
-    inst:ListenForEvent("equip", OnUnEquip)
-    inst:ListenForEvent("death", OnDeath)
 
        globalFunctions.PickUpRabbit(inst)
 

@@ -40,24 +40,6 @@ local KingGifts = require("wunny_kinggifts")
 local MAX_TARGET_SHARES = 5
 local SHARE_TARGET_DIST = 30
 
-local isStarving = false
-
-local function SpawnSnake(inst)
-    local snake = SpawnPrefab("snakeking")
-    local spawnpos = inst:GetPosition()
-    -- local offset = FindWalkableOffset(spawnpos, math.random() * 2 * PI, 1, 8, true, false, IsPositionValidForEnt(inst, 2))
-    -- spawnpos = offset ~= nil and spawnpos + offset or spawnpos
-    snake.Transform:SetPosition(spawnpos:Get())
-end
-
-local function OnDeath(inst)
-    -- "onbunnykingdestroyed" sai de globalFunctions.RegisterKing
-    -- print(lootdropper)
-    -- print(inst.components.inventory.lootdropper)--pode crashar
-    -- TheWorld:DoTaskInTime(5000, SpawnSnake(inst))
-
-end
-
 local function DoShadowFx(inst, isnightmare)
     local x, y, z = inst.Transform:GetWorldPosition()
     local fx = SpawnPrefab("statue_transition_2")
@@ -379,11 +361,6 @@ local function HungerDelta(inst, data)
             inst.components.timer:StartTimer("hungrytalk_cooldown", time)
         end
 
-        if data.newpercent <= 0 then
-            -- inst.components.health:StopRegen()
-            isStarving = true
-        end
-
         -- if data.oldpercent and data.oldpercent == 0 and data.newpercent > data.oldpercent then
         --     inst.components.health:StartRegen(TUNING.MERM_KING_HEALTH_REGEN, TUNING.MERM_KING_HEALTH_REGEN_PERIOD)
         -- end
@@ -564,7 +541,6 @@ local function fn()
     inst.OnLoad = OnLoad
 
     ------
-    inst:ListenForEvent("death", OnDeath)
     KingGifts.InstallKing(inst)
     globalFunctions.RegisterKing(inst)
 

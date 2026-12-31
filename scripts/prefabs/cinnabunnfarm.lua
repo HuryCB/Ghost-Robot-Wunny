@@ -15,7 +15,7 @@ local prefabs =
 
 -- Constants
 local CINNABUNNFARM_MAX_HARVESTS = 3 
-CINNABUNNFARM_FULL_GROW_TIME = 480 * 4 -- 4 days
+local CINNABUNNFARM_FULL_GROW_TIME = 480 * 4 -- 4 days
 
 local levels =
 {
