@@ -31,6 +31,7 @@ local ITEMS = {
 	"wunny_catapult", "wunny_battery_low", "wunny_battery_high", "wunny_spotlight",
 	"wunny_royalcatapult", "wunny_royalbattery_low", "wunny_royalbattery_high", "wunny_royalspotlight",
 	"wunny_dronehub", "wunny_royaldronehub", "wunny_wheel", "wunny_cannon", "wunny_belt", "wunny_belt_item", "wunny_arm", "wunny_arm_item",
+	"wunny_robohub", "wunny_robohub2", "wunny_robowheel", "wunny_robocannon", "wunny_robobelt", "wunny_robobelt_item", "wunny_roboarm", "wunny_roboarm_item",
 }
 
 for _, item in ipairs(ITEMS) do

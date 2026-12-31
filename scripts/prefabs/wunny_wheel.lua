@@ -15,8 +15,15 @@ local FREE_LIMIT, FREE_RATE = .25, CAPACITY * .25 / DAY -- sem comer: recupera 1
 local WAKE_AT = .1
 local PERIOD = .5
 
+-- Cada aparência é um prefab com as mesmas regras. O que cada uma come está em wunny_wheel.lua e wunny_robotics.lua, na raiz.
+local LOOKS = {
+	{ name = "wunny_wheel", fx = "wood", eat = "dontstarve/creatures/together/bunnyman/eat", built = "dontstarve/common/rabbit_hutch_craft" },
+	{ name = "wunny_robowheel", fx = "metal", eat = "dontstarve/common/fireAddFuel", built = "dontstarve/common/together/battery/place" },
+}
+
 local assets = {
 	Asset("ANIM", "anim/wunny_wheel.zip"), Asset("ANIM", "anim/wunny_wheelrunner.zip"),
+	Asset("ANIM", "anim/wunny_robowheel.zip"), Asset("ANIM", "anim/wunny_robowheelrunner.zip"),
 	Asset("ANIM", "anim/yotc_carrat_gym_speed.zip"), Asset("ANIM", "anim/winona_battery_placement.zip"),
 }
 local RUNNER = { "carrat_tail", "carrat_ear", "carrat_leg", "carrat_feet", "carrat_body", "carrat_head", "carrat_whiskers", "carrat_eye" }
@@ -89,7 +96,7 @@ local function Eat(inst)
 			one:Remove()
 			inst.components.fueled:DoDelta(CARROT)
 			if not inst:IsAsleep() then
-				inst.SoundEmitter:PlaySound("dontstarve/creatures/together/bunnyman/eat", nil, .4)
+				inst.SoundEmitter:PlaySound(inst.look.eat, nil, .4)
 			end
 			return true
 		end
@@ -132,7 +139,7 @@ local function OnHammered(inst)
 	inst.components.container:DropEverything()
 	local fx = SpawnPrefab("collapse_small")
 	fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
-	fx:SetMaterial("wood")
+	fx:SetMaterial(inst.look.fx)
 	inst:Remove()
 end
 
@@ -142,7 +149,7 @@ local function OnHit(inst)
 end
 
 local function OnBuilt(inst)
-	inst.SoundEmitter:PlaySound("dontstarve/common/rabbit_hutch_craft")
+	inst.SoundEmitter:PlaySound(inst.look.built)
 end
 
 local function MakeRing(parent, placerinst)
@@ -175,7 +182,7 @@ local function ShowRange(inst, on)
 	end
 end
 
-local function fn()
+local function MakeWheel(look)
 	local inst = CreateEntity()
 	inst.entity:AddTransform()
 	inst.entity:AddAnimState()
@@ -185,13 +192,14 @@ local function fn()
 
 	inst:SetPhysicsRadiusOverride(.7)
 	MakeObstaclePhysics(inst, .7)
-	inst.MiniMapEntity:SetIcon("wunny_wheel.tex")
+	inst.MiniMapEntity:SetIcon(look.name .. ".tex")
 	inst.AnimState:SetBank(BANK)
-	inst.AnimState:SetBuild("wunny_wheel")
+	inst.AnimState:SetBuild(look.name)
 	for _, symbol in ipairs(RUNNER) do
-		inst.AnimState:OverrideSymbol(symbol, "wunny_wheelrunner", symbol)
+		inst.AnimState:OverrideSymbol(symbol, look.name .. "runner", symbol)
 	end
 	inst.AnimState:PlayAnimation("idle_rat_sleeping", true)
+	inst.look = look
 	inst:AddTag("structure")
 	inst:AddTag("engineering")
 	inst:AddTag("engineeringbattery")
@@ -212,7 +220,7 @@ local function fn()
 	inst.components.inspectable.getstatus = GetStatus
 	inst:AddComponent("lootdropper")
 	inst:AddComponent("container")
-	inst.components.container:WidgetSetup("wunny_wheel")
+	inst.components.container:WidgetSetup(look.name)
 	inst.components.container.excludefromcrafting = true
 
 	inst:AddComponent("fueled") -- só guarda a carga: quem come é a roda, uma cenoura por vez
@@ -251,8 +259,12 @@ local function fn()
 	return inst
 end
 
-return Prefab("wunny_wheel", fn, assets, { "collapse_small" }),
-	MakePlacer("wunny_wheel_placer", BANK, "wunny_wheel", "idle", nil, nil, nil, nil, nil, nil, function(inst)
+local prefabs = {}
+for _, look in ipairs(LOOKS) do
+	table.insert(prefabs, Prefab(look.name, function() return MakeWheel(look) end, assets, { "collapse_small" }))
+	table.insert(prefabs, MakePlacer(look.name .. "_placer", BANK, look.name, "idle", nil, nil, nil, nil, nil, nil, function(inst)
 		inst.components.placer:LinkEntity(MakeRing(inst))
 		inst.deployhelper_key = "winona_battery_engineering"
-	end)
+	end))
+end
+return unpack(prefabs)

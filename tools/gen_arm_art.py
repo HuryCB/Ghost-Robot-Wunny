@@ -12,7 +12,6 @@ from gen_burrow_art import ROOT, make_build, element, animation
 import gen_belt_art as belt
 from gen_belt_art import Sheet, SS, CELL, PAD, INK, WOOD, WOOD_DARK, SLATS, ROPE, ROPE_DARK, premultiply, carrot
 
-NAME = "wunny_arm"
 FUR, FUR_DARK, PINK = (232, 220, 196), (186, 170, 142), (206, 142, 130)
 REACH = 122  # do meio do toco até a palma
 
@@ -136,10 +135,21 @@ def swing(first, last, n, held):
     return out
 
 
-def everything():
+class Skin:
+    """Uma aparência do braço. Outra: gen_robot_art.py."""
+
+    def __init__(self, name, base, arm, head):
+        self.name, self.base, self.arm, self.head = name, base, arm, head
+
+
+BUNNY = Skin("wunny_arm", base, arm, head)
+
+
+def everything(skin=BUNNY):
+    NAME = skin.name
     half = lambda img: (img, -img.width / 2, -img.height / 2)
     build, atlas = make_build({
-        "arm_base": [half(base())], "arm_beam": [half(arm())], "arm_head": [half(head())],
+        "arm_base": [half(skin.base())], "arm_beam": [half(skin.arm())], "arm_head": [half(skin.head())],
         "held": [half(Image.new("RGBA", (64, 64)))],
     }, NAME, 512)
     box = (0, 0, 330, 330)
@@ -160,18 +170,18 @@ def everything():
     print(NAME, os.path.getsize(path), "bytes")
 
 
-def still(angle=180, tilt=0, size=(420, 220)):
+def still(angle=180, tilt=0, size=(420, 220), skin=BUNNY):
     """O desenho montado, para o ícone e para conferir sem abrir o jogo."""
     out = Image.new("RGBA", size)
     def put(img, x, turn):
         img = belt.unpremultiply(img).rotate(-turn, Image.BICUBIC, expand=True)
         out.alpha_composite(img, (int(size[0] / 2 + x - img.width / 2), int(size[1] / 2 - img.height / 2)))
-    put(base(), 0, 0), put(arm(), -6, angle), put(head(), -6, angle + tilt)
+    put(skin.base(), 0, 0), put(skin.arm(), -6, angle), put(skin.head(), -6, angle + tilt)
     return out
 
 
-def icon():
-    return still(-38, -8, (420, 420))
+def icon(skin=BUNNY):
+    return still(-38, -8, (420, 420), skin)
 
 
 if __name__ == "__main__":

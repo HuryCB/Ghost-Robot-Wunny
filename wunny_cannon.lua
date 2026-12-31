@@ -45,7 +45,7 @@ end)
 
 if not GLOBAL.TheNet:IsDedicated() then
 	local Aim = GLOBAL.require("wunny_cannonaim")
-	AddPrefabPostInit(NAME, function(inst)
+	local function WatchRider(inst)
 		inst.OnRider = function(_, rider)
 			local aim = Aim.Get()
 			if rider ~= nil and rider == GLOBAL.ThePlayer and rider.HUD ~= nil then
@@ -58,10 +58,12 @@ if not GLOBAL.TheNet:IsDedicated() then
 				Aim.Stop()
 			end
 		end
-	end)
+	end
+	AddPrefabPostInit(NAME, WatchRider)
+	AddPrefabPostInit("wunny_robocannon", WatchRider)
 end
 
-if GetModConfigData("cannon") ~= false then
+if GetModConfigData("cannon") ~= false and GetModConfigData("automation_look") ~= "robot" then
 	AddRecipe2(NAME, { Ingredient("boards", 16), Ingredient("goldnugget", 16), Ingredient("gunpowder", 4), Ingredient("rope", 8), Ingredient("manrabbit_tail", 4) },
 		GLOBAL.TECH.SCIENCE_TWO, {
 			builder_tag = "wunny", placer = NAME .. "_placer", min_spacing = 2, atlas = "images/wunny_bunnykit.xml", image = NAME .. ".tex",

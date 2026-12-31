@@ -17,7 +17,7 @@ local Arms = {
 	WATCH_CHEST = .5, -- e um baú, que não foge
 	REACH = .5, -- raio em volta do ponto onde pega
 	FEED_BELOW = .5, -- só abastece máquina com menos disto de combustível
-	FED = { wunny_wheel = true }, -- máquinas com espaço próprio para comida
+	FED = { wunny_wheel = true, wunny_robowheel = true }, -- máquinas com espaço próprio para comida
 }
 
 local DX, DZ = Belts.DX, Belts.DZ

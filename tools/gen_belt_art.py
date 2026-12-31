@@ -13,7 +13,6 @@ from gen_bunny_armor_anim import dump, smallhash
 from gen_royal_art import write_tex
 from gen_burrow_art import ROOT, make_build, element, animation
 
-NAME = "wunny_belt"
 CELL = 150  # uma unidade do mundo; também o período das texturas
 FRAMES = 10  # 150 unidades em 10 quadros = 3 unidades do mundo por segundo, a velocidade dos itens
 PAD = 14  # o que passa da célula: corda, tábua torta e riscos no chão
@@ -149,7 +148,7 @@ def rail(s, outer, side, rope=True):
             s.line(a - 5 + lean * t / RAIL, v(t + 4), a + 5.4 + lean * t / RAIL, v(t - 1), 3, .3, start=.9, end=.6)
 
 
-def rails(sides=(0, 1), rope=True):
+def rails(sides=(0, 1), rope=True, rail=rail):
     s = Sheet(23)
     if 0 in sides:
         rail(s, 0, 1, rope)
@@ -158,7 +157,13 @@ def rails(sides=(0, 1), rope=True):
     return s.array()
 
 
-TRACK, RAILS, OUTER = track(), rails(), rails((1,))
+class Skin:
+    """Uma aparência da esteira. Outra: gen_robot_art.py."""
+
+    def __init__(self, name, track, rail, post, sides):
+        self.name, self.make_track, self.make_rail, self.post = name, track, rail, post
+        self.track, self.rails, self.outer = track(), rails(rail=rail), rails((1,), rail=rail)
+        self.sides = sides  # grossura do pedaço que se carrega, em dois tons
 
 
 def pick(sheet, u, v):
@@ -166,9 +171,9 @@ def pick(sheet, u, v):
     return sheet[y, (np.mod(u, CELL) * SS).astype(int) % sheet.shape[1]]
 
 
-def surface(u, v, shift, over, under=None):
+def surface(u, v, shift, over, under):
     """Cor e transparência em cada ponto; u ao longo da esteira, v de um lado ao outro."""
-    base = pick(TRACK if under is None else under, u - shift, v).copy()
+    base = pick(under, u - shift, v).copy()
     base[..., 3] = 255.0 * ((v > 6) & (v < CELL - 6))
     top = pick(over, u, v)
     a = top[..., 3:] / 255
@@ -190,9 +195,9 @@ def grid(w, h, x0=0, y0=0):
     return (x + .5) / SS + x0, (y + .5) / SS + y0
 
 
-def straight_piece(shift, cells=1):
+def straight_piece(skin, shift, cells=1):
     x, y = grid(CELL * cells, CELL + 2 * PAD, 0, -PAD)
-    return finish(surface(x, y, shift, RAILS))
+    return finish(surface(x, y, shift, skin.rails, skin.track))
 
 
 def post():
@@ -221,13 +226,13 @@ def post():
     return np.asarray(img).astype(float)
 
 
-def curve_piece(shift):
+def curve_piece(skin, shift):
     """Entra por cima da imagem e sai pela direita."""
     x, y = grid(CELL + 2 * PAD, CELL + 2 * PAD, -PAD, -PAD)
     r, angle = np.hypot(CELL - x, y), np.arctan2(y, CELL - x)  # centro no canto superior direito
-    px = surface(np.clip(angle / (math.pi / 2), 0, 1) * (CELL - .01), r, shift, OUTER)
+    px = surface(np.clip(angle / (math.pi / 2), 0, 1) * (CELL - .01), r, shift, skin.outer, skin.track)
     px[..., 3] *= (x < CELL) & (y > 0)
-    stump = post()
+    stump = skin.post()
     n = stump.shape[0]
     x0, y0 = int((CELL - 13 + PAD) * SS - n / 2), int((13 + PAD) * SS - n / 2)
     box = px[max(0, y0):y0 + n, x0:x0 + n]
@@ -238,11 +243,12 @@ def curve_piece(shift):
     return finish(px)
 
 
-def roll():
+def roll(skin=None):
     """Um pedaço de esteira visto de lado: serve de ícone e de item no chão."""
+    skin = skin or BUNNY
     w, h = 150, CELL
     x, y = grid(w, h)
-    px = surface(x, y, 3, rails(rope=False), track(2.15))  # sem corda e com a cenoura maior: o ícone tem 64 pixels
+    px = surface(x, y, 3, rails(rope=False, rail=skin.make_rail), skin.make_track(2.15))  # sem corda e com a cenoura maior: o ícone tem 64 pixels
     px[..., 3] = 255
     top = finish(px)
     corners = [(0, 0), (w, 0), (0, h), (w, h)]
@@ -258,7 +264,7 @@ def roll():
     for dy in range(20, 0, -1):  # a grossura, em dois tons
         moved = np.zeros_like(alpha)
         moved[dy:] = alpha[:-dy]
-        side[moved] = SLATS[1] if dy > 8 else INK if dy > 4 else WOOD_DARK
+        side[moved] = skin.sides[0] if dy > 8 else INK if dy > 4 else skin.sides[1]
         solid |= moved
     solid |= alpha
     fat = Image.fromarray((solid * 255).astype("uint8")).filter(ImageFilter.MaxFilter(17))
@@ -280,13 +286,17 @@ def premultiply(img):
     return Image.fromarray(np.concatenate([a[..., :3] * a[..., 3:] / 255, a[..., 3:]], -1).round().astype("uint8"))
 
 
-def belt():
+BUNNY = Skin("wunny_belt", track, rail, post, (SLATS[1], WOOD_DARK))
+
+
+def belt(skin=BUNNY):
+    NAME = skin.name
     shifts = [i * CELL / FRAMES for i in range(FRAMES)]
     half = CELL / 2
-    straight = [straight_piece(s) for s in shifts]
-    curve = [curve_piece(s) for s in shifts]
+    straight = [straight_piece(skin, s) for s in shifts]
+    curve = [curve_piece(skin, s) for s in shifts]
     other = [c.transpose(Image.FLIP_TOP_BOTTOM) for c in curve]
-    item = roll()
+    item = roll(skin)
     item = premultiply(item.resize((int(item.width * .72), int(item.height * .72)), Image.LANCZOS))
     build, atlas = make_build({
         "belt_straight": [(i, -half, -half - PAD) for i in straight],

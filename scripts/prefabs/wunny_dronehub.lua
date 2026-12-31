@@ -110,6 +110,7 @@ local function MakeHub(name, version)
 		inst:AddComponent("preserver") -- a amostra não pode apodrecer: a lista perderia o item
 		inst.components.preserver:SetPerishRateMultiplier(0)
 		inst:AddComponent("wunny_dronehub")
+		inst.components.wunny_dronehub.version = version
 
 		inst:AddComponent("workable")
 		inst.components.workable:SetWorkAction(ACTIONS.HAMMER)

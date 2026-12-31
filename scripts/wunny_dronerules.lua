@@ -7,6 +7,9 @@ local Rules = {
 	VERSIONS = {
 		wunny_dronehub = { drones = 2, speed = 6, range = TUNING.FIRE_DETECTOR_RANGE, drone = "wunny_drone" },
 		wunny_royaldronehub = { drones = 4, speed = 9, range = TUNING.FIRE_DETECTOR_RANGE * 1.5, drone = "wunny_royaldrone" },
+		-- as mesmas, em versão robótica (wunny_robotics.lua)
+		wunny_robohub = { drones = 2, speed = 6, range = TUNING.FIRE_DETECTOR_RANGE, drone = "wunny_robodrone" },
+		wunny_robohub2 = { drones = 4, speed = 9, range = TUNING.FIRE_DETECTOR_RANGE * 1.5, drone = "wunny_robodrone2" },
 	},
 	SLOTS = 9, -- espaços da lista de itens a ignorar
 	WAIT = 4, -- segundos parado no chão antes de um robô ir buscar: quem largou ainda pode mudar de ideia

@@ -2,7 +2,7 @@
 require "prefabutil"
 local Rules = require("wunny_cannonrules")
 
-local assets = { Asset("ANIM", "anim/wunny_cannon.zip"), Asset("ANIM", "anim/boat_cannon.zip"), Asset("ANIM", "anim/firefighter_placement.zip") }
+local assets = { Asset("ANIM", "anim/wunny_cannon.zip"), Asset("ANIM", "anim/wunny_robocannon.zip"), Asset("ANIM", "anim/boat_cannon.zip"), Asset("ANIM", "anim/firefighter_placement.zip") }
 
 local function OnHammered(inst)
 	inst.components.lootdropper:DropLoot()
@@ -30,7 +30,7 @@ local function OnRiderDirty(inst)
 	end
 end
 
-local function fn()
+local function MakeCannon(name)
 	local inst = CreateEntity()
 	inst.entity:AddTransform()
 	inst.entity:AddAnimState()
@@ -39,10 +39,10 @@ local function fn()
 	inst.entity:AddNetwork()
 
 	MakeObstaclePhysics(inst, .4)
-	inst.MiniMapEntity:SetIcon("wunny_cannon.tex")
+	inst.MiniMapEntity:SetIcon(name .. ".tex")
 	inst.Transform:SetEightFaced()
 	inst.AnimState:SetBank("boat_cannon")
-	inst.AnimState:SetBuild("wunny_cannon")
+	inst.AnimState:SetBuild(name)
 	inst.AnimState:PlayAnimation("idle", true)
 	inst.AnimState:HideSymbol("cannon_flap_down")
 	inst:AddTag("structure")
@@ -70,8 +70,8 @@ local function fn()
 	return inst
 end
 
-return Prefab("wunny_cannon", fn, assets, { "collapse_small", "dirt_puff", "reticuleaoe" }),
-	MakePlacer("wunny_cannon_placer", "boat_cannon", "wunny_cannon", "idle", nil, nil, nil, nil, nil, "eight", function(inst)
+local function MakeCannonPlacer(name)
+	return MakePlacer(name .. "_placer", "boat_cannon", name, "idle", nil, nil, nil, nil, nil, "eight", function(inst)
 		inst.AnimState:HideSymbol("cannon_flap_down")
 		local ring = CreateEntity()
 		ring.persists = false
@@ -92,3 +92,11 @@ return Prefab("wunny_cannon", fn, assets, { "collapse_small", "dirt_puff", "reti
 		ring.entity:SetParent(inst.entity)
 		inst.components.placer:LinkEntity(ring)
 	end)
+end
+
+local prefabs = {}
+for _, name in ipairs({ "wunny_cannon", "wunny_robocannon" }) do -- cada aparência é um prefab com as mesmas regras
+	table.insert(prefabs, Prefab(name, function() return MakeCannon(name) end, assets, { "collapse_small", "dirt_puff", "reticuleaoe" }))
+	table.insert(prefabs, MakeCannonPlacer(name))
+end
+return unpack(prefabs)

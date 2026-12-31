@@ -277,6 +277,8 @@ def icons():
     ICONS["wunny_belt_item"] = roll
     from gen_arm_art import icon
     ICONS["wunny_arm_item"] = icon
+    from gen_robot_art import ICONS as ROBOT_ICONS
+    ICONS.update(ROBOT_ICONS)
     cols = 16
     width, height = cols * k, k * 2 ** math.ceil(math.log2(math.ceil(len(ICONS) / cols)))
     sheet = Image.new("RGBA", (width, height))
@@ -320,5 +322,7 @@ if __name__ == "__main__":
     automation.everything()
     import gen_belt_art as conveyor  # esteira
     conveyor.belt()
+    import gen_robot_art as robots  # as automações em versão robótica
+    robots.everything()
     lantern(), armors(), bat(), clinic(), bell(), shrine(), bomb()
     icons()

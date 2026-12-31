@@ -16,7 +16,7 @@ STRINGS.NAMES.WUNNY_BELT_ITEM = "Conveyor Belt"
 STRINGS.RECIPE_DESC.WUNNY_BELT_ITEM = "Carries items along the ground and into the chest at its end. Place it again on a piece to turn it"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_BELT_ITEM = "Follow the carrots."
 
-if option ~= false then
+if option ~= false and GetModConfigData("automation_look") ~= "robot" then
 	AddRecipe2(NAME, { Ingredient("boards", 2), Ingredient("rope", 1) }, GLOBAL.TECH.SCIENCE_ONE, {
 		builder_tag = "wunny", numtogive = Belts.PER_CRAFT, atlas = "images/wunny_bunnykit.xml", image = NAME .. ".tex",
 	}, { "CHARACTER", "STRUCTURES" })

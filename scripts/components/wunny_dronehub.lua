@@ -19,7 +19,7 @@ local Hub = Class(function(self, inst)
 	self.drones = {}
 	self.seen = setmetatable({}, { __mode = "k" })
 	self.ticks = 0
-	self.version = Rules.VERSIONS[inst.prefab] or Rules.VERSIONS.wunny_dronehub
+	self.version = Rules.VERSIONS.wunny_dronehub -- quem cria a estação troca: aqui inst.prefab ainda não existe
 	self.task = inst:DoPeriodicTask(TICK, function() self:Update() end, math.random())
 end)
 

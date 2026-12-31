@@ -5,6 +5,7 @@ local Arms = require("wunny_arms")
 -- Cada aparência é um par de prefabs com as mesmas regras
 local LOOKS = {
 	{ name = "wunny_arm", fx = "wood" },
+	{ name = "wunny_roboarm", fx = "metal" },
 }
 
 local function MakeArm(look)

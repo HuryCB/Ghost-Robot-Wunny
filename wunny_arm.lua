@@ -13,7 +13,7 @@ STRINGS.RECIPE_DESC.WUNNY_ARM_ITEM = "Takes from behind and puts in front: chest
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_ARM = "It works for free. I should learn from it. Or not."
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.WUNNY_ARM_ITEM = "A helping paw."
 
-if GetModConfigData("arm") ~= false then
+if GetModConfigData("arm") ~= false and GetModConfigData("automation_look") ~= "robot" then
 	AddRecipe2(NAME, { Ingredient("boards", 2), Ingredient("rope", 1), Ingredient("goldnugget", 2) }, GLOBAL.TECH.SCIENCE_ONE, {
 		builder_tag = "wunny", atlas = "images/wunny_bunnykit.xml", image = NAME .. ".tex",
 	}, { "CHARACTER", "STRUCTURES" })

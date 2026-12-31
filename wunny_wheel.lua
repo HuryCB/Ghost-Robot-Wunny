@@ -33,7 +33,7 @@ GLOBAL.require("containers").params[NAME] = {
 }
 GLOBAL.require("wunny_machines").AddKind(NAME, "battery_low")
 
-if GetModConfigData("wheel") ~= false then
+if GetModConfigData("wheel") ~= false and GetModConfigData("automation_look") ~= "robot" then
 	AddRecipe2(NAME, { Ingredient("boards", 8), Ingredient("rope", 4), Ingredient("goldnugget", 8), Ingredient("transistor", 4), Ingredient("carrot", 12) },
 		GLOBAL.TECH.SCIENCE_TWO, {
 			builder_tag = "wunny", placer = NAME .. "_placer", min_spacing = 2, atlas = "images/wunny_bunnykit.xml", image = NAME .. ".tex",

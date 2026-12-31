@@ -438,7 +438,7 @@ function Belts.Register(inst)
 	local x, _, z = inst.Transform:GetWorldPosition()
 	local key = Key(x, z)
 	if cells[key] ~= nil then -- duas no mesmo lugar (outro mod moveu): fica a primeira, a outra vira item
-		SpawnPrefab("wunny_belt_item").Transform:SetPosition(x, 0, z)
+		SpawnPrefab(inst.prefab .. "_item").Transform:SetPosition(x, 0, z)
 		inst:Remove()
 		return
 	end
@@ -479,7 +479,7 @@ local function Remember(player, inst)
 end
 
 -- Põe uma peça, ou gira a que já está lá. Devolve true se gastou a peça.
-function Belts.Place(x, z, player, rot)
+function Belts.Place(x, z, player, rot, prefab)
 	x, z = Belts.Center(x, z)
 	local dir, bend, here = Belts.Suggest(x, z, player, math.floor((rot or 0) / 90 + .5) % 4)
 	if here ~= nil then
@@ -490,7 +490,7 @@ function Belts.Place(x, z, player, rot)
 		end
 		return false
 	end
-	local inst = SpawnPrefab("wunny_belt")
+	local inst = SpawnPrefab(prefab or "wunny_belt")
 	inst.Transform:SetPosition(x, 0, z)
 	inst.Transform:SetRotation(dir * 90)
 	Belts.Register(inst)

@@ -100,7 +100,7 @@ AddClassPostConstruct("widgets/containerwidget", function(self)
 	end
 end)
 
-if option ~= "off" then
+if option ~= "off" and GetModConfigData("automation_look") ~= "robot" then
 	local function Add(name, ingredients, tech)
 		AddRecipe2(name, ingredients, tech, {
 			builder_tag = "wunny", placer = name .. "_placer", min_spacing = 2, atlas = "images/wunny_bunnykit.xml", image = name .. ".tex",

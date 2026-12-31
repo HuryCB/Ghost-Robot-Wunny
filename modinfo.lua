@@ -297,6 +297,17 @@ configuration_options = {
 		default = true,
 	},
 	{
+		name = "automation_look", -- vale para todos os jogadores
+		label = "Automação: aparência",
+		hover = "Esteira, braço, estação de robôs, roda e canhão existem em versão coelho e em versão robótica.",
+		options = {
+			{ description = "As duas", data = "both", hover = "Você escolhe na hora de fabricar. Funcionam juntas." },
+			{ description = "Só coelho", data = "bunny" },
+			{ description = "Só robótica", data = "robot" },
+		},
+		default = "both",
+	},
+	{
 		name = "dupe_cost", -- vale para todos os jogadores
 		label = "Duplicar itens: custo",
 		hover = "Santuário dos Gêmeos: copia um item em troca de sanidade, vida e um pouco de ouro, pagos em grupo.",
