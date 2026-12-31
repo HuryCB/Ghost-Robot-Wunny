@@ -5,6 +5,11 @@
 	aqui, no servidor. Uma ordem é uma tabela dividida por todos os coelhos que a receberam, e
 	cada um procura o próprio serviço (FindJob) até ninguém achar mais nada.
 
+	Serviços se somam: order.jobs é a lista dos que estão acesos (order.type é o primeiro), e o mesmo
+	botão de novo apaga só aquele. Cada coelho começa a lista num ponto diferente, então a tropa se
+	divide; quem fica sem o seu ajuda no dos outros. "Atacar" não é ordem, é um estado que fica
+	ligado por cima de qualquer uma (prefs.attack, wunny_attackmode.lua).
+
 	A obediência é um nó no TOPO da árvore de comportamento de cada coelho (Install), então
 	passa na frente de ajudar, comer e seguir. O nó sai do caminho quando há perigo ou briga
 	(Yields) e volta depois. "Seguir" é a exceção: interrompe até a briga.
@@ -12,7 +17,7 @@
 	O que eles recolhem vai no inventário do coelho e é entregue à Wunny ou num baú perto dela.
 	"Continuar andando" (Keeps) deixa a ordem de trabalho acesa: longe do lugar, todos largam e
 	acompanham a Wunny; quando ela para, começam de novo ali. Acabou o serviço, esperam ao lado
-	dela. Mesmo botão de novo, ou "Parar e seguir", encerra. O relógio é Tick, um por Wunny.
+	dela. "Parar e seguir" encerra tudo. O relógio é Tick, um por Wunny.
 
 	Coelho sem ordem que ainda carrega algo (ordem interrompida, jogo recarregado) entrega.
 ]]
@@ -26,6 +31,7 @@ local ARMY = table.invert({
 
 local Pack = require("wunny_packbunny") -- o carregador só obedece a Pack.ORDERS
 local Refuse = require("wunny_refuse") -- o que ela não quer receber
+local Attack = require("wunny_attackmode") -- "Atacar" ligado
 
 local RANGE = 25 -- em volta da Wunny: andar com ela leva o serviço junto
 local STRAY = 35 -- até onde ela pode se afastar do que estava ao alcance
@@ -83,7 +89,7 @@ local NOTHING = {
 	collect = "Não vejo nada no chão para trazer.",
 }
 
-local DEFAULTS = { tree = 1, chest = false, bring = true, peaceful = false, dig = true, keep = false, defend = true }
+local DEFAULTS = { tree = 1, chest = false, bring = true, peaceful = false, dig = true, keep = false, defend = true, attack = false }
 
 local send -- function(jogadora, texto), ligada ao RPC pelo modmain
 local Drop
@@ -405,22 +411,65 @@ local FIND = {
 		}
 	end,
 
-	collect = function() return nil end, -- recolher é o passo comum, em FindJob
+	collect = function(bunny, order) return CollectJob(bunny, order, false) end,
 	deliver = function() return nil end,
 }
 
+-- Quem pode receber esta ordem; se não puder, a desculpa.
+local function CanObey(bunny, name)
+	if bunny.prefab == Pack.PREFAB and not Pack.ORDERS[name] then
+		return false, "O carregador só carrega."
+	elseif bunny._wunny_fightonly and not FIGHT_ORDERS[name] then
+		return false, "Os coelhos do livro só lutam."
+	end
+	return true
+end
+
+local function CanObeyAny(bunny, order)
+	for _, name in ipairs(order.jobs) do
+		if CanObey(bunny, name) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Deixam o que cair para recolher no fim? Quem planta não recolhe a própria semente.
+local function Brings(order)
+	for _, name in ipairs(order.jobs) do
+		if name ~= "plant" and name ~= "deliver" and name ~= "collect" then
+			return GetPrefs(order.leader).bring
+		end
+	end
+	return false
+end
+
 local function FindJob(bunny, order)
-	if order.type ~= "plant" and bunny.components.inventory:NumItems() >= FULL_SLOTS then
+	local onlyplant = order.type == "plant" and #order.jobs == 1
+	if not onlyplant and bunny.components.inventory:NumItems() >= FULL_SLOTS then
 		local job = DeliverJob(bunny, order)
 		if job ~= nil then
 			return job
 		end
 	end
-	local job = not (order.type == "plant" and order.full) and FIND[order.type](bunny, order) or nil
-	if job == nil and (order.type == "collect" or (order.type ~= "deliver" and order.type ~= "plant" and GetPrefs(order.leader).bring)) then
-		job = CollectJob(bunny, order, order.type ~= "collect")
+	-- Ponto de partida fixo por coelho: é o que divide a tropa entre os serviços.
+	if order.turns[bunny] == nil then
+		order.turns[bunny] = order.nextturn
+		order.nextturn = order.nextturn + 1
 	end
-	return job or DeliverJob(bunny, order)
+	local able = false
+	for i = 0, #order.jobs - 1 do
+		local name = order.jobs[(order.turns[bunny] + i) % #order.jobs + 1]
+		if CanObey(bunny, name) then
+			able = true
+			local job = not (name == "plant" and order.full) and FIND[name](bunny, order) or nil
+			if job ~= nil then
+				job.name = name
+				return job
+			end
+		end
+	end
+	return able and Brings(order) and CollectJob(bunny, order, true) or DeliverJob(bunny, order)
 end
 
 --------------------------------------------------------------------------------
@@ -444,6 +493,13 @@ local STATUS = {
 	plant = "plantando", collect = "recolhendo", follow = "voltando", stay = "esperando",
 }
 
+-- "cortando e minerando"; com mais de dois, "cortando e mais 2".
+local function DescribeJobs(order)
+	local jobs = order.jobs
+	local first = STATUS[jobs[1]]
+	return #jobs == 2 and first .. " e " .. STATUS[jobs[2]] or #jobs > 2 and first .. " e mais " .. (#jobs - 1) or first
+end
+
 local function SendState(player)
 	if send == nil then
 		return
@@ -453,12 +509,13 @@ local function SendState(player)
 	for _, bunny in ipairs(army) do
 		local order = bunny._wunny_order
 		if order ~= nil and status == nil then
-			status = order.away and FOLLOWING or order.waiting and WAITING or STATUS[order.type]
-			current = order.type
+			status = order.away and FOLLOWING or order.waiting and WAITING or DescribeJobs(order)
+			current = order.jobs
 		end
 	end
 	send(player, json.encode({
-		count = #army, status = status, order = current,
+		count = #army, status = status or (prefs.attack and #army > 0 and "prontos para atacar") or nil, orders = current or {},
+		attack = prefs.attack,
 		tree = prefs.tree, chest = prefs.chest, bring = prefs.bring, peaceful = prefs.peaceful, dig = prefs.dig,
 		keep = prefs.keep, defend = prefs.defend and not prefs.peaceful,
 	}))
@@ -485,13 +542,14 @@ end
 
 local function NewOrder(leader, type)
 	return {
-		type = type, leader = leader, started = GetTime(), anchor = leader:GetPosition(),
+		type = type, jobs = { type }, leader = leader, started = GetTime(), anchor = leader:GetPosition(),
 		members = {}, -- quem ainda não terminou
 		workers = {}, -- alvo -> quantos estão nele
 		claims = {}, -- item do chão -> { worker }, no formato de FindPickupableItem
 		ignore = {}, -- alvos impossíveis e itens que não couberam
 		spots = {}, -- lugar de plantio -> coelho
 		idle = {},
+		turns = {}, nextturn = 0, -- por qual serviço cada coelho começa
 	}
 end
 
@@ -530,16 +588,6 @@ end
 -- Ordem de trabalho que continua acesa quando a Wunny anda ou o serviço acaba.
 local function Keeps(order)
 	return FIND[order.type] ~= nil and order.type ~= "deliver" and GetPrefs(order.leader).keep
-end
-
--- Quem pode receber esta ordem; se não puder, a desculpa.
-local function CanObey(bunny, name)
-	if bunny.prefab == Pack.PREFAB and not Pack.ORDERS[name] then
-		return false, "O carregador só carrega."
-	elseif bunny._wunny_fightonly and not FIGHT_ORDERS[name] then
-		return false, "Os coelhos do livro só lutam."
-	end
-	return true
 end
 
 -- Encerra sem o aviso de que terminaram.
@@ -593,7 +641,7 @@ local function UpdateKeep(player, army)
 
 	-- Quem ela recrutou no caminho entra no serviço.
 	for _, bunny in ipairs(army) do
-		if bunny._wunny_order == nil and CanObey(bunny, order.type) then
+		if bunny._wunny_order == nil and CanObeyAny(bunny, order) then
 			bunny._wunny_order = order
 			order.members[bunny] = true
 		end
@@ -607,17 +655,18 @@ local function Tick(player)
 	local army = GetArmy(player)
 	UpdateKeep(player, army)
 	local prefs = GetPrefs(player)
-	if prefs.defend and not prefs.peaceful then
+	if (prefs.defend or prefs.attack) and not prefs.peaceful then
 		for i = #army, 1, -1 do
 			if army[i].prefab == Pack.PREFAB then
 				table.remove(army, i)
 			end
 		end
-		require("wunny_defend").Update(player, army, WakeUp)
+		(prefs.attack and Attack or require("wunny_defend")).Update(player, army, WakeUp)
 	end
 end
 
 local function InstallLeader(player)
+	Attack.InstallLeader(player)
 	player:DoPeriodicTask(TICK, function()
 		require("wunny_orders").Tick(player)
 	end)
@@ -869,6 +918,7 @@ local function Install(inst)
 		local _OnStart = brain.OnStart
 		brain.OnStart = function(self, ...)
 			_OnStart(self, ...)
+			Attack.InstallBrain(self.inst, self.bt.root)
 			local node = ObeyNode(self.inst)
 			node.parent = self.bt.root
 			table.insert(self.bt.root.children, 1, node)
@@ -913,7 +963,10 @@ local function FindEnemy(player)
 		return ent ~= nil and ent:IsValid() and ent.components.health ~= nil and not ent.components.health:IsDead()
 			and ent.components.combat ~= nil and combat:CanTarget(ent) and not combat:IsAlly(ent)
 	end
-	if good(combat.target) and player:IsNear(combat.target, RANGE) then
+	local focus = Attack.GetFocus(player)
+	if focus ~= nil then
+		return focus
+	elseif good(combat.target) and player:IsNear(combat.target, RANGE) then
 		return combat.target
 	end
 	local x, y, z = player.Transform:GetWorldPosition()
@@ -948,12 +1001,86 @@ local TOGGLES = {
 	toggle_fight = function(prefs, player)
 		prefs.peaceful = not prefs.peaceful
 		if prefs.peaceful then
+			prefs.attack = false
 			for _, bunny in ipairs(GetArmy(player)) do
 				bunny.components.combat:DropTarget()
 			end
 		end
 	end,
 }
+
+-- "Atacar" aceso: vale até apertar de novo, "Parar e seguir" ou "Lutar: não".
+local function StartAttack(player, army)
+	local prefs, enemy = GetPrefs(player), FindEnemy(player)
+	prefs.attack, prefs.peaceful = true, false
+	if enemy ~= nil then
+		Attack.SetFocus(player, enemy, true)
+	end
+	for _, bunny in ipairs(army) do
+		if bunny.prefab ~= Pack.PREFAB then
+			if bunny._wunny_order ~= nil and bunny._wunny_order.type == "follow" then
+				Drop(bunny)
+			end
+			if enemy ~= nil then
+				WakeUp(bunny)
+				if bunny._wunny_burrowed then -- está na toca com ela: sobe e ataca
+					require("wunny_burrowarmy").SurfaceToAttack(bunny, enemy)
+				else
+					bunny.components.combat:SetTarget(enemy)
+				end
+			end
+		end
+	end
+	Say(player, enemy ~= nil and "Peguem!" or "Fiquem de olho e ataquem o que aparecer!")
+end
+
+-- A ordem de serviço em vigor, se houver.
+local function GetWork(player, army)
+	for _, bunny in ipairs(army) do
+		local order = bunny._wunny_order
+		if order ~= nil and order.leader == player and FIND[order.type] ~= nil then
+			return order
+		end
+	end
+end
+
+local function RemoveWork(player, order, name)
+	if #order.jobs == 1 then
+		Cancel(player, order)
+		Say(player, "Podem parar.")
+		return
+	end
+	table.removearrayvalue(order.jobs, name)
+	order.type = order.jobs[1]
+	for bunny in pairs(shallowcopy(order.members)) do
+		if bunny._wunny_job ~= nil and bunny._wunny_job.name == name then
+			ReleaseJob(bunny, order)
+		end
+		if not CanObeyAny(bunny, order) then
+			Drop(bunny)
+		end
+	end
+	Say(player, "Chega disso, continuem o resto.")
+end
+
+-- Soma um serviço ao que a tropa já faz.
+local function AddWork(order, army, name)
+	table.insert(order.jobs, name)
+	order.idle, order.turns, order.nextturn = {}, {}, 0 -- divide a tropa de novo
+	order.waiting, order.told, order.full = nil, nil, nil
+	for _, bunny in ipairs(army) do
+		if bunny._wunny_order ~= order then
+			Drop(bunny)
+			bunny._wunny_order = order
+			require("wunny_training").Interrupt(bunny, false)
+		end
+		order.members[bunny] = true
+		if not order.away and bunny._wunny_job ~= nil then
+			ReleaseJob(bunny, order)
+		end
+		WakeUp(bunny)
+	end
+end
 
 local function Command(player, index)
 	local name = COMMANDS[index]
@@ -968,39 +1095,27 @@ local function Command(player, index)
 	end
 
 	local army = GetArmy(player)
+	if name == "attack" and GetPrefs(player).attack then
+		GetPrefs(player).attack = false
+		Say(player, "Chega de procurar briga.")
+		SendState(player)
+		return
+	end
 	if (name == "follow" or #army == 0) and require("wunny_homecoming").Recall(player) > 0 then
 		army = GetArmy(player) -- vieram os que tinham se perdido
 	end
 	if #army == 0 then
 		Say(player, "Nenhum coelho está me seguindo.")
 	elseif name == "attack" then
-		local enemy = FindEnemy(player)
-		if enemy == nil then
-			Say(player, "Não vejo inimigo por perto.")
-		else
-			GetPrefs(player).peaceful = false
-			for _, bunny in ipairs(army) do
-				if bunny._wunny_order ~= nil and bunny._wunny_order.type == "follow" then
-					Drop(bunny)
-				end
-				WakeUp(bunny)
-				if bunny._wunny_burrowed then -- está na toca com ela: sobe e ataca
-					require("wunny_burrowarmy").SurfaceToAttack(bunny, enemy)
-				else
-					bunny.components.combat:SetTarget(enemy)
-				end
-			end
-			Say(player, "Peguem!")
-		end
+		StartAttack(player, army)
 	else
-		for _, bunny in ipairs(army) do
-			local order = bunny._wunny_order
-			if order ~= nil and order.type == name and Keeps(order) then
-				Cancel(player, order)
-				Say(player, "Podem parar.")
-				SendState(player)
-				return
-			end
+		local work = FIND[name] ~= nil and GetWork(player, army) or nil
+		if work ~= nil and table.contains(work.jobs, name) then
+			RemoveWork(player, work, name)
+			SendState(player)
+			return
+		elseif name == "follow" then
+			GetPrefs(player).attack = false
 		end
 		local excuse
 		for i = #army, 1, -1 do
@@ -1019,7 +1134,6 @@ local function Command(player, index)
 			local trial = NewOrder(player, name)
 			local job = FIND[name](army[1], trial)
 			if job == nil and name == "collect" then
-				job = CollectJob(army[1], trial, false)
 				for _, bunny in ipairs(army) do
 					job = job or DeliverJob(bunny, trial)
 				end
@@ -1030,7 +1144,11 @@ local function Command(player, index)
 				return
 			end
 		end
-		Give(player, army, name)
+		if work ~= nil then
+			AddWork(work, army, name)
+		else
+			Give(player, army, name)
+		end
 		Say(player, PickLine(SAY[name], player))
 	end
 	SendState(player)

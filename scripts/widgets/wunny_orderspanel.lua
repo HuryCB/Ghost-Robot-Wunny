@@ -1,8 +1,8 @@
 --[[
 	PAINEL DE ORDENS PARA OS COELHOS — G abre e fecha.
 
-	Botões de ordem fecham o painel (a Wunny volta a andar e clicar livre); as opções de baixo
-	só trocam o valor e o deixam aberto. Desenha o estado enviado por wunny_orders.lua e devolve
+	Os da tropa fecham o painel (a Wunny volta a andar e clicar livre). Os de trabalho se somam e as
+	opções de baixo só trocam o valor: esses o deixam aberto. Verde é o que está ligado. Desenha o estado enviado por wunny_orders.lua e devolve
 	os cliques por `oncommand`, que o modmain liga ao RPC.
 ]]
 
@@ -16,7 +16,7 @@ local INDEX = table.invert(require("wunny_orders").COMMANDS)
 
 local ORDERS = {
 	{
-		title = "TRABALHO",
+		title = "TRABALHO (pode ligar vários; de novo desliga)", stay = true,
 		{ id = "chop", icon = "axe", text = "Cortar árvores", tip = "Só do tamanho escolhido embaixo" },
 		{ id = "mine", icon = "pickaxe", text = "Quebrar pedras", tip = "Pedras por perto; estátuas e construções ficam" },
 		{ id = "pick", icon = "berries", text = "Colher", tip = "Grama, gravetos, frutas, cogumelos e plantações prontas" },
@@ -28,7 +28,7 @@ local ORDERS = {
 		title = "TROPA",
 		{ id = "follow", icon = "onemanband", text = "Parar e seguir", tip = "Largam tudo, até a briga, e voltam para você" },
 		{ id = "stay", icon = "homesign", text = "Esperar aqui", tip = "Ficam neste lugar e o defendem até nova ordem" },
-		{ id = "attack", icon = "menu:filter_weapon", text = "Atacar", tip = "Seu alvo, ou o inimigo mais próximo" },
+		{ id = "attack", icon = "menu:filter_weapon", text = "Atacar", tip = "Fica ligado: atacam o que você atacar e os inimigos por perto, sem medo de chefe. De novo desliga" },
 	},
 }
 
@@ -51,7 +51,7 @@ local OPTIONS = {
 	{ id = "toggle_bring", text = function(s) return "Trazer o que cair: " .. (s.bring and "sim" or "não") end, icons = function(s) return Yes("log", s.bring) end, tip = "Depois de cortar, minerar ou arrancar, recolhem sozinhos" },
 	{ id = "toggle_fight", text = function(s) return "Lutar: " .. (s.peaceful and "não" or "sim") end, icons = function(s) return Yes("menu:filter_weapon", not s.peaceful) end, tip = "Em 'não', não atacam nem revidam" },
 	{ id = "toggle_defend", text = function(s) return "Me defender: " .. (s.defend and "sim" or "não") end, icons = function(s) return Yes("armorwood", s.defend) end, tip = "Atacam quem me escolher como alvo, antes do primeiro golpe" },
-	{ id = "toggle_keep", text = function(s) return "Continuar andando: " .. (s.keep and "sim" or "não") end, icons = function(s) return Yes("cane", s.keep) end, tip = "Eles me acompanham e repetem o trabalho onde eu parar. O mesmo botão de novo encerra" },
+	{ id = "toggle_keep", text = function(s) return "Continuar andando: " .. (s.keep and "sim" or "não") end, icons = function(s) return Yes("cane", s.keep) end, tip = "Eles me acompanham e repetem o trabalho onde eu parar" },
 	{ id = "toggle_dig", text = function(s) return "Cavar comigo (R): " .. (s.dig and "sim" or "não") end, icons = function(s) return Yes("kit:wunny_burrow", s.dig) end, tip = "Quem está ocupado ou lutando termina antes de descer" },
 }
 
@@ -150,7 +150,7 @@ local WunnyOrdersPanel = Class(Widget, function(self, owner, oncommand)
 	self.buttons = {}
 	for _, section in ipairs(ORDERS) do
 		AddHeader(section.title)
-		AddGrid(section, 3, function() self:Hide() end)
+		AddGrid(section, 3, section.stay and function() end or function() self:Hide() end)
 	end
 	AddHeader("COMO FAZER")
 	AddGrid(OPTIONS, 2, function() end)
@@ -165,9 +165,10 @@ function WunnyOrdersPanel:SetState(state)
 		or state.count == 1 and "ORDENS PARA 1 COELHO"
 		or "ORDENS PARA " .. state.count .. " COELHOS"
 	self.title:SetString(state.status ~= nil and (title .. " - " .. state.status) or title)
+	local on = table.invert(state.orders or {})
 	for _, section in ipairs(ORDERS) do
 		for _, data in ipairs(section) do
-			if data.id == state.order then -- a que eles estão cumprindo
+			if on[data.id] or (data.id == "attack" and state.attack) then
 				self.buttons[data.id]:SetImageNormalColour(.45, .85, .35, .4)
 			else
 				self.buttons[data.id]:SetImageNormalColour(1, .86, .38, .16)
