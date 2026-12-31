@@ -94,7 +94,7 @@ end
 local function SendBunnies(player, cannon, x, z)
 	local leader, count = player.components.leader, 0
 	for ent in pairs(leader ~= nil and leader.followers or {}) do
-		if count < Rules.BUNNIES and ent:HasTag("manrabbit") and ent.Physics ~= nil and ent.components.health ~= nil and ent.components.locomotor ~= nil
+		if count < Rules.BUNNIES and require("wunny_outfit").IsArmyPrefab(ent.prefab) and ent.Physics ~= nil and ent.components.health ~= nil and ent.components.locomotor ~= nil
 			and not (ent.components.sleeper ~= nil and ent.components.sleeper:IsAsleep())
 			and not require("wunny_orders").IsPaused(ent) and ent:IsNear(cannon, Rules.BUNNY_RADIUS) then
 			count = count + 1

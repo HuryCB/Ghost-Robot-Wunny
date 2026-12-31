@@ -16,7 +16,7 @@ local function HasPlayerLeader(ent)
 end
 
 local function IsArmy(ent)
-	return ent:HasTag("manrabbit")
+	return ent:HasTag("manrabbit") or require("wunny_outfit").IsArmyPrefab(ent.prefab) -- ultra e sombrio não têm a tag
 end
 
 --------------------------------------------------------------------------------

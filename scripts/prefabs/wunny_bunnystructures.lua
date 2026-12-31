@@ -192,7 +192,7 @@ local tower = {
 --------------------------------------------------------------------------------
 -- Armaria: veste quem está por perto com espaço vazio
 --------------------------------------------------------------------------------
-local BUNNY_TAGS = { "manrabbit" }
+local BUNNY_TAGS = { "character" } -- não "manrabbit": o ultra e o sombrio não têm; cada uso confere o prefab
 local NO_TAGS = { "INLIMBO" }
 
 local function DressNearby(inst)
