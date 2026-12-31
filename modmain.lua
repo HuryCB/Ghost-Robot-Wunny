@@ -2263,6 +2263,7 @@ modimport("wunny_nearglow.lua") -- mostrar quais estão no alcance (depois do ne
 modimport("wunny_teamstatus.lua") -- vida, fome e sanidade dos outros jogadores
 modimport("wunny_plans.lua") -- planos de construção em azul
 modimport("wunny_woby.lua") -- formas do Woby
+modimport("wunny_beardbag.lua") -- shift + clique não manda comida para a bolsa da barba
 modimport("wunny_farm.lua") -- casa de criação de coelhos
 GLOBAL.require("wunny_carry").CARRY.hat = GetModConfigData("carry_bunnies") == "hat"
 modimport("wunny_itemnames.lua")

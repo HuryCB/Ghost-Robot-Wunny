@@ -342,6 +342,17 @@ configuration_options = {
 		default = 1,
 	},
 	{
+		name = "beard_bag",
+		client = true,
+		label = "Shift + clique e a barba",
+		hover = "Com barba, a Wunny tem uma bolsa de comida na borda direita da tela. Aqui se escolhe se o shift + clique usa ela.",
+		options = {
+			{ description = "Não usa", data = false, hover = "Só vai comida para lá se você arrastar." },
+			{ description = "Usa", data = true, hover = "Como no jogo: sem outro baú aberto, a comida vai para a barba." },
+		},
+		default = false,
+	},
+	{
 		name = "woby_fetch", -- vale para o mundo todo
 		label = "Woby e o que a Wunny larga",
 		hover = "O Woby busca itens do chão sozinho (habilidade do Walter). Aqui se escolhe se ele pega o que ela largou de propósito.",
