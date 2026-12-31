@@ -5,7 +5,7 @@
 	e tirar dela com shift + clique continuam valendo.
 	Para desligar, use a opção "beard_bag" ou tire o modimport do modmain.
 ]]
-if GetModConfigData("beard_bag") then
+if GLOBAL.TheNet:IsDedicated() or GetModConfigData("beard_bag", true) then -- true: a escolha de cada jogador
 	return
 end
 

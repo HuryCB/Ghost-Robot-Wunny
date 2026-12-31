@@ -264,6 +264,43 @@ local function ClickSlot(player, index)
 	Refresh(player)
 end
 
+local function GetSlotIndex(eslot)
+	for i, slot in ipairs(SLOTS) do
+		if slot == eslot then
+			return i
+		end
+	end
+end
+
+-- Shift + clique (wunny_outfitclick.lua): veste direto do inventário, da mochila ou de um baú aberto. `item` vem do cliente.
+local function WearItem(player, item)
+	Refresh(player)
+	local session = sessions[player]
+	local invitem = type(item) == "table" and item.IsValid ~= nil and item:IsValid() and item.components.inventoryitem or nil
+	if session == nil or invitem == nil or item.components.equippable == nil or invitem.islockedinslot then
+		return
+	end
+	local owner, slot = invitem.owner, GetSlotIndex(item.components.equippable.equipslot)
+	local box = owner ~= nil and (owner == player and player.components.inventory or owner.components.container) or nil
+	if slot == nil or box == nil or box.readonlycontainer or not box:IsOpenedBy(player) then
+		return
+	end
+	local bunny = session.bunny
+	local worn = bunny.components.inventory:GetEquippedItem(SLOTS[slot])
+	if not CanWear(bunny, item) or item.components.equippable:IsRestricted(bunny)
+		or (worn ~= nil and worn.components.equippable:ShouldPreventUnequipping()) then
+		Say(player, "Isso ele não veste.")
+		return
+	end
+	-- Sai do lugar antes da troca: com tudo cheio, é nele que cabe o que o coelho devolve.
+	local index = box:GetItemSlot(item)
+	item = invitem:RemoveFromOwner(item.components.equippable.equipstack) or item
+	if not Wear(bunny, player, item) then
+		box:GiveItem(item, index)
+	end
+	Refresh(player)
+end
+
 local ACTIONS_FN = {
 	DressOne = function(player, bunny)
 		if DressFromBag(bunny, player) == 0 then
@@ -304,6 +341,8 @@ return {
 	Toggle = Toggle,
 	Close = Close,
 	ClickSlot = ClickSlot,
+	GetSlotIndex = GetSlotIndex,
+	WearItem = WearItem,
 	Command = Command,
 	SetSender = function(fn) send = fn end,
 }

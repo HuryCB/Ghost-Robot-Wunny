@@ -100,6 +100,7 @@ end)
 
 -- state: tabela de Describe() em wunny_outfit.lua, ou nil para fechar.
 function WunnyOutfitPanel:SetState(state)
+	self.state = state
 	if state == nil then
 		self:Hide()
 		return
@@ -120,10 +121,16 @@ function WunnyOutfitPanel:SetState(state)
 			slot.item:Hide()
 			slot.label:SetString(SLOT_LABELS[i])
 			slot.label:SetColour(unpack(DIM))
-			slot:SetTooltip(data.locked and "Este coelho não usa" or "Clique aqui com um item no cursor")
+			slot:SetTooltip(data.locked and "Este coelho não usa" or "Clique aqui com um item no cursor, ou Shift + clique no item")
 		end
 	end
 	self:Show()
+end
+
+-- O coelho do painel usa alguma coisa neste espaço?
+function WunnyOutfitPanel:Accepts(index)
+	local slot = self.state ~= nil and index ~= nil and self.state.slots[index] or nil
+	return slot ~= nil and not slot.locked
 end
 
 return WunnyOutfitPanel

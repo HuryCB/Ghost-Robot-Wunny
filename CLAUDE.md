@@ -143,7 +143,7 @@ line, not at load time, so they're easy to miss without in-game testing of the s
 
 ## Equipar bunnymen
 
-`scripts/wunny_outfit.lua` (servidor) + `widgets/wunny_outfitpanel.lua` (cliente). A ação `WUNNY_OUTFIT` usa o único slot de coletor `("SCENE", "trader")` do mod: ação nova sobre `trader` entra nele. Todo item vestido passa por `Outfit.Wear`, que devolve o antigo a quem deu.
+`scripts/wunny_outfit.lua` (servidor) + `widgets/wunny_outfitpanel.lua` (cliente). A ação `WUNNY_OUTFIT` usa o único slot de coletor `("SCENE", "trader")` do mod: ação nova sobre `trader` entra nele. Todo item vestido passa por `Outfit.Wear`, que devolve o antigo a quem deu. Com o painel aberto, `wunny_outfitclick.lua` desvia o shift + clique para `WearItem`.
 
 ## Ordens para os coelhos
 

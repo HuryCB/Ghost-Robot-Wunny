@@ -342,6 +342,17 @@ configuration_options = {
 		default = 1,
 	},
 	{
+		name = "outfit_click",
+		client = true,
+		label = "Shift + clique veste o coelho",
+		hover = "Com o painel de equipar um coelho aberto, o shift + clique manda para ele chapéus, armaduras e armas.",
+		options = {
+			{ description = "Ligado", data = true, hover = "O que ele usava volta para você." },
+			{ description = "Desligado", data = false, hover = "O shift + clique age como sempre." },
+		},
+		default = true,
+	},
+	{
 		name = "beard_bag",
 		client = true,
 		label = "Shift + clique e a barba",
