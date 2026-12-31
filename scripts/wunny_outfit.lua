@@ -334,6 +334,7 @@ end
 
 return {
 	COMMANDS = COMMANDS,
+	BUNNIES = BUNNIES,
 	CanOutfit = CanOutfit,
 	Wear = Wear,
 	DressFromContainer = DressFromContainer,

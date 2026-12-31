@@ -342,6 +342,16 @@ configuration_options = {
 		default = 1,
 	},
 	{
+		name = "bunny_weapon", -- vale para o mundo todo
+		label = "Arma na mão dos coelhos",
+		hover = "Como a arma conta no dano do coelho que a segura.",
+		options = {
+			{ description = "Soma metade", data = true, hover = "O golpe dele mais metade do dano da arma, e nunca menos que a arma sozinha." },
+			{ description = "Só a arma", data = false, hover = "Como no jogo original: arma fraca deixa o coelho mais fraco." },
+		},
+		default = true,
+	},
+	{
 		name = "outfit_click",
 		client = true,
 		label = "Shift + clique veste o coelho",

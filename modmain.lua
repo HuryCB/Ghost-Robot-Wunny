@@ -2264,6 +2264,7 @@ modimport("wunny_teamstatus.lua") -- vida, fome e sanidade dos outros jogadores
 modimport("wunny_plans.lua") -- planos de construção em azul
 modimport("wunny_woby.lua") -- formas do Woby
 modimport("wunny_beardbag.lua") -- shift + clique não manda comida para a bolsa da barba
+modimport("wunny_bunnyweapon.lua") -- arma soma ao golpe do coelho
 modimport("wunny_outfitclick.lua") -- shift + clique veste o coelho do painel aberto
 modimport("wunny_farm.lua") -- casa de criação de coelhos
 GLOBAL.require("wunny_carry").CARRY.hat = GetModConfigData("carry_bunnies") == "hat"
