@@ -177,6 +177,10 @@ A tropa cava junto por `scripts/wunny_burrowarmy.lua`: só mergulha quem está l
 
 Geladeira, estilingue, bengalas e máquinas da Winona têm builds próprios, gerados por `tools/gen_bunny_copies_art.py` (animações do jogo, desenho novo). Zip, bank e placer precisam de nome próprio: com o nome do jogo eles substituem o original para todo mundo. As receitas com `product` de outro personagem (lança da Wigfrid, Bernie, casas dos merms...) entregam o item original, com a arte original.
 
+## Fome e dano da Wunny
+
+Opções `wunny_hunger`, `hunger_costs` e `wunny_damage`: `wunny_balance.lua` (raiz) põe os números em TUNING e `scripts/wunny_balance.lua` cuida do dano (reduzido só fora das formas; `UpdateFrailty` o atualiza) e da fome máxima do save, que é guardada pronta: mudou a base, `GetSavedMax` soma a diferença.
+
 ## Automação
 
 - **Estação de robôs** (`wunny_dronehub.lua`, opção `drones`): regras do que pegar e em qual baú em `scripts/wunny_dronerules.lua`, voo em `scripts/components/wunny_dronehub.lua`. O item nunca sai do mundo enquanto voa. Longe dos jogadores não há robô: a estação guarda um item por vez.

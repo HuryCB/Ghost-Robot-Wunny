@@ -107,7 +107,7 @@ local KillPet
 -- referência lá viraria uma global nil.
 
 TUNING.WUNNY_HEALTH = 65
-TUNING.WUNNY_HUNGER = 140
+-- TUNING.WUNNY_HUNGER: opção do mod, em wunny_balance.lua
 TUNING.WUNNY_SANITY = 140
 
 local BEARDLORD_SKINS = {
@@ -945,7 +945,7 @@ local function onload(inst, data)
 			inst.components.health:SetMaxHealth(data.maxHealth)
 		end
 		if data.maxHunger ~= nil then
-			inst.components.hunger:SetMax(data.maxHunger)
+			inst.components.hunger:SetMax(require("wunny_balance").GetSavedMax(data))
 		end
 		if data.maxSanity ~= nil then
 			inst.components.sanity:SetMax(data.maxSanity)
@@ -965,7 +965,7 @@ local function onload(inst, data)
 		end
 
 		if data._wx78_hunger then
-			inst.components.hunger.current = data._wx78_hunger
+			inst.components.hunger.current = math.min(data._wx78_hunger, inst.components.hunger.max)
 		end
 	end
 
@@ -2026,7 +2026,7 @@ local common_postinit = function(inst)
 		if data.victim.components.lootdropper then
 			if data.victim.components.freezable or data.victim:HasTag("monster") then
 				data.victim.components.lootdropper:DropLoot()
-				inst.components.hunger:DoDelta(-5) --te
+				inst.components.hunger:DoDelta(TUNING.WUNNY_KILL_HUNGER)
 				-- inst.components.health:DoDelta(-5) --te
 				inst.components.sanity:DoDelta(-5) --te
 			end
@@ -2112,6 +2112,7 @@ local function OnSave(inst, data)
 	data.maxHealth = inst.components.health.maxhealth
 	data.maxSanity = inst.components.sanity.max
 	data.maxHunger = inst.components.hunger.max
+	data.baseHunger = TUNING.WUNNY_HUNGER
 	if inst.questghost ~= nil then
 		data.questghost = inst.questghost:GetSaveRecord()
 	end
@@ -2204,9 +2205,6 @@ local function OnSanityDelta(inst, data)
 		BunnyForm.SetBaseAttackPeriod(inst, 0.5)
 		-- inst.components.sanity:DoDelta(-TUNING.WUNNY_SANITY)
 		inst.components.sanity:SetPercent(0)
-		-- inst.components.combat.damagemultiplier = 0.81
-		-- inst.components.combat.damagemultiplier = 0.81
-		inst.components.combat.externaldamagemultipliers:SetModifier("wunnyDamageMultiplier", 1.2)
 		BunnyForm.UpdateFrailty(inst)
 
 		inst.components.beard.prize = "beardhair"
@@ -2254,12 +2252,6 @@ local function OnSanityDelta(inst, data)
 
 		BunnyForm.UpdateFrailty(inst)
 		BunnyForm.SetBaseAttackPeriod(inst, TUNING.WILSON_ATTACK_PERIOD)
-		-- if TheWorld:HasTag("cave") then
-		-- 	inst.components.combat.damagemultiplier = 0.4
-		-- else
-		-- inst.components.combat.damagemultiplier = 0.28
-		inst.components.combat.externaldamagemultipliers:SetModifier("wunnyDamageMultiplier", 1)
-		-- end
 		inst.components.beard.prize = "manrabbit_tail"
 		-- inst:RemoveTag("playermonster")
 		-- inst:RemoveTag("monster")
@@ -3202,7 +3194,7 @@ local master_postinit = function(inst)
 						end
 						inst.components.leader:AddFollower(v)
 						--lose hunger on befriending
-						inst.components.hunger:DoDelta(-12.5)
+						inst.components.hunger:DoDelta(TUNING.WUNNY_RECRUIT_HUNGER)
 					end
 					-- if v.prefab == "dwarfbunnyman" then
 					-- 	v.components.inventoryitem.canbepickedup = true

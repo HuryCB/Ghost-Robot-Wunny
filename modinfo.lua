@@ -342,6 +342,42 @@ configuration_options = {
 		default = 1,
 	},
 	{
+		name = "wunny_hunger", -- vale para todos os jogadores
+		label = "Fome máxima da Wunny",
+		hover = "Quanto cabe na barriga dela. O rei coelho soma mais 50. Vale também para mundos já começados.",
+		options = {
+			{ description = "140", data = 140, hover = "Como era antes." },
+			{ description = "170", data = 170 },
+			{ description = "200", data = 200, hover = "Igual ao Wolfgang." },
+			{ description = "250", data = 250 },
+			{ description = "300", data = 300 },
+		},
+		default = 200,
+	},
+	{
+		name = "hunger_costs", -- vale para todos os jogadores
+		label = "Gastos de fome da Wunny",
+		hover = "O que ela gasta além da fome do dia a dia: ações rápidas, abates e coelhos recrutados.",
+		options = {
+			{ description = "Leves", data = "light", hover = "Ação rápida 0,25; construir 0,5; matar 1; recrutar 5." },
+			{ description = "Antigos", data = "old", hover = "Ação rápida 0,5; construir 1; matar 5; recrutar 12,5." },
+		},
+		default = "light",
+	},
+	{
+		name = "wunny_damage", -- vale para todos os jogadores
+		label = "Dano da Wunny",
+		hover = "O quanto ela mesma bate. Não muda as formas de coelho nem a tropa.",
+		options = {
+			{ description = "10%", data = .1, hover = "Quase só a tropa luta. Barbuda: 100%." },
+			{ description = "25%", data = .25, hover = "Barbuda: 100%." },
+			{ description = "50%", data = .5, hover = "Barbuda: 100%." },
+			{ description = "75%", data = .75, hover = "Como Wendy e Wes. Barbuda: 100%." },
+			{ description = "100%", data = 1, hover = "Como era antes. Barbuda: 120%." },
+		},
+		default = .5,
+	},
+	{
 		name = "bunny_weapon", -- vale para o mundo todo
 		label = "Arma na mão dos coelhos",
 		hover = "Como a arma conta no dano do coelho que a segura.",

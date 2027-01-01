@@ -391,6 +391,7 @@ STRINGS.CHARACTER_DESCRIPTIONS.wunny =
 STRINGS.CHARACTER_SURVIVABILITY.wunny = "Grim"
 
 --variables
+modimport("wunny_balance.lua") -- fome máxima, gastos de fome e dano dela (opções)
 TUNING.WUNNY_HUNGER_RATE = TUNING.WILSON_HUNGER_RATE * 0.8
 TUNING.WUNNY_SPEED = 6
 -- Fragilidade: absorção NEGATIVA = dano a mais (-0.25 = +25% de dano recebido). 0 desliga.
@@ -399,7 +400,6 @@ TUNING.WUNNY_ABSORB_BEARDLORD = -0.1
 TUNING.WUNNY_RUNNING_HUNGER_RATE = 1
 TUNING.BUNNYPACK_HUNGER = 1.15      --mudar para 1.1
 TUNING.BEARDLORDPACK_HUNGER = 1.175 --mudar para 1.1
-TUNING.WUNNY_QUICK_ACTION_HUNGER = -0.5
 TUNING.WUNNY_BURROW_HUNGER_PER_DIST = 0.03 -- fome perdida por unidade de distância cavada
 TUNING.WUNNY_BURROW_MIN_TRAVEL_DIST = 3    -- distância mínima pra valer a viagem (evita "viajar" pra toca ao lado)
 TUNING.WUNNY_BURROW_MAP_SELECT_RADIUS = 4  -- raio de tolerância do clique no mapa em torno do ícone da toca

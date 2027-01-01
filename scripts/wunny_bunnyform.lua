@@ -668,6 +668,7 @@ end
 --porque health.absorb é cortado em 0..1 (health.lua, DoDelta): negativo lá não faz nada.
 --Dentro da forma quem manda é form.absorption, então a fragilidade fica suspensa.
 local function UpdateFrailty(inst)
+	require("wunny_balance").UpdateDamage(inst) -- o dano dela muda nos mesmos momentos
 	local health = inst.components.health
 	if health == nil then
 		return
