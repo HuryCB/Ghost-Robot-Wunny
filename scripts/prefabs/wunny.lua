@@ -997,6 +997,7 @@ local function onload(inst, data)
 	require("wunny_homecoming").OnLoad(inst)
 	require("wunny_refuse").OnLoad(inst, data)
 	require("wunny_hug").OnLoad(inst, data)
+	require("wunny_sacrifice").OnLoad(inst, data)
 
 	-- Alinha o bônus de +50/+50/+50 com o rei (ele pode ter morrido com ela offline).
 	-- Adiado para rodar com os máximos do save já restaurados.
@@ -1979,6 +1980,7 @@ local function OnSave(inst, data)
 	require("wunny_travel").OnSave(inst, data)
 	require("wunny_refuse").OnSave(inst, data)
 	require("wunny_hug").OnSave(inst, data)
+	require("wunny_sacrifice").OnSave(inst, data)
 end
 
 local function OnLightningStrike(inst)

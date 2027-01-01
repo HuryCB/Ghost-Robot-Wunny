@@ -2233,6 +2233,7 @@ GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 
 -- Depois de todos os nomes: põe "Wunny's" no nome dos itens próprios dela (pesquisa do menu)
 modimport("wunny_comforts.lua") -- itens recusados e abraço; depois dos painéis acima
+modimport("wunny_sacrifice.lua") -- altar: itens viram atributos permanentes (depois dos outros painéis)
 modimport("wunny_twinshrine.lua") -- duplicar itens por sanidade, vida e ouro
 modimport("wunny_chests.lua") -- baús de 12 e 15 espaços
 modimport("wunny_homecoming.lua") -- ninguém fica perdido; a amizade dura entre as sessões

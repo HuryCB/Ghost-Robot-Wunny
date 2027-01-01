@@ -181,6 +181,13 @@ Geladeira, estilingue, bengalas e máquinas da Winona têm builds próprios, ger
 
 Opções `wunny_hunger`, `hunger_costs` e `wunny_damage`: `wunny_balance.lua` (raiz) põe os números em TUNING e `scripts/wunny_balance.lua` cuida do dano (reduzido só fora das formas; `UpdateFrailty` o atualiza) e da fome máxima do save, que é guardada pronta: mudou a base, `GetSavedMax` soma a diferença.
 
+## Altar de Sacrifício
+
+Opções `sacrifice`, `sacrifice_growth` e `sacrifice_gain` (`wunny_sacrifice.lua` na raiz: receita, RPCs e janela). Regras em `scripts/wunny_sacrifice.lua`; atributo novo é uma entrada no FIM de `KINDS` (a janela e a mensagem usam a posição; o save usa o `id`). `how`: `up` soma, `down` reduz o que resta, `max` pontos no máximo, `day` pontos por dia de jogo.
+- Os máximos salvos pelo jogo já incluem os pontos: `applied` guarda quanto foi somado, e `Apply` só mexe na diferença. Chame `Apply` depois de mudar níveis, `GAIN` ou `ENABLED`.
+- Morta, os máximos não mudam; `ms_respawnedfromghost` aplica o que faltou.
+- O altar usa o `activatable` do próprio jogo. Arte em `tools/gen_sacrifice_art.py`.
+
 ## Automação
 
 - **Estação de robôs** (`wunny_dronehub.lua`, opção `drones`): regras do que pegar e em qual baú em `scripts/wunny_dronerules.lua`, voo em `scripts/components/wunny_dronehub.lua`. O item nunca sai do mundo enquanto voa. Longe dos jogadores não há robô: a estação guarda um item por vez.

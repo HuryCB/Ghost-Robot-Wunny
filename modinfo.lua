@@ -378,6 +378,40 @@ configuration_options = {
 		default = .5,
 	},
 	{
+		name = "sacrifice", -- vale para todos os jogadores
+		label = "Altar de Sacrifício",
+		hover = "Um altar em que a Wunny troca itens bons por atributos permanentes, sem limite de nível.",
+		options = {
+			{ description = "Ligado", data = true },
+			{ description = "Desligado", data = false, hover = "Os níveis já ganhos ficam guardados, sem efeito." },
+		},
+		default = true,
+	},
+	{
+		name = "sacrifice_growth", -- vale para todos os jogadores
+		label = "Preço dos sacrifícios",
+		hover = "De quantos em quantos níveis o próximo passa a pedir mais um item.",
+		options = {
+			{ description = "A cada 5", data = 5, hover = "Encarece rápido." },
+			{ description = "A cada 10", data = 10, hover = "Nível 10: 10 itens no total. 20: 30 itens. 30: 60 itens." },
+			{ description = "A cada 20", data = 20 },
+			{ description = "Fixo", data = 0, hover = "Sempre 1 item por nível." },
+		},
+		default = 10,
+	},
+	{
+		name = "sacrifice_gain", -- vale para todos os jogadores
+		label = "Ganho dos sacrifícios",
+		hover = "Quanto cada nível melhora. Vale também para os níveis que ela já tem.",
+		options = {
+			{ description = "Metade", data = .5, hover = "0,5% ou meio ponto." },
+			{ description = "Normal", data = 1, hover = "1% ou 1 ponto; por dia, 1 de sanidade e 0,5 de vida." },
+			{ description = "Dobro", data = 2, hover = "2% ou 2 pontos." },
+			{ description = "Triplo", data = 3, hover = "3% ou 3 pontos." },
+		},
+		default = 1,
+	},
+	{
 		name = "bunny_weapon", -- vale para o mundo todo
 		label = "Arma na mão dos coelhos",
 		hover = "Como a arma conta no dano do coelho que a segura.",

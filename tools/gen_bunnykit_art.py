@@ -240,6 +240,7 @@ ICONS = {
     "wunny_royalspotlight": ("winona_spotlight", "idle", ("shadow", "wire")),
     "wunny_dronehub": ("yotr_rabbitshrine", "idle", ("offering",)),
     "wunny_royaldronehub": ("yotr_rabbitshrine", "idle", ("offering",)),
+    "wunny_sacrificealtar": ("yotr_rabbitshrine", "idle", ("offering",)),
     "wunny_wheel": ("yotc_carrat_gym_speed", "idle", ("shadow",)),
     "wunny_cannon": ("boat_cannon", "idle", ("shadow",)),
 }
@@ -314,6 +315,8 @@ if __name__ == "__main__":
     chests.everything()
     import gen_twinshrine_art as twins  # santuário dos gêmeos
     twins.twinshrine()
+    import gen_sacrifice_art as altar  # altar de sacrifício
+    altar.sacrifice()
     import gen_depot_art as store  # toca-depósito
     store.depot()
     import gen_movesack_art as sack  # saco de mudança
