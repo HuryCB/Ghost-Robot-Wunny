@@ -53,14 +53,6 @@ end
 -- Tags descartadas de vez: o vanilla as aplica mas nada nunca as consulta.
 --------------------------------------------------------------------------------
 local IGNORED = ToSet({
-	-- widgets/mightybadge.lua é o único consumidor e testa numa cadeia
-	-- if/elseif começando por wolfgang_overbuff_5. Como a Wunny recebe TODAS as
-	-- skills, _5 está sempre presente e os outros ramos são inalcançáveis.
-	-- wolfgang_overbuff_5 continua (virtual) porque é o que o badge lê.
-	"wolfgang_overbuff_1",
-	"wolfgang_overbuff_2",
-	"wolfgang_overbuff_3",
-	"wolfgang_overbuff_4",
 })
 
 --------------------------------------------------------------------------------
@@ -76,7 +68,6 @@ local IGNORED = ToSet({
 --                    components/lunarhailmanager.lua usam em canttags
 --   shadow_aligned   prefabs/fused_shadeling*.lua e shadowthrall_projectile_fx.lua
 --                    usam em canttags
---   mightiness_*     é dinâmica (alterna normal/mighty/wimpy pelo componente)
 --   wunny            identidade do personagem; outros mods e o debug procuram por ela
 --------------------------------------------------------------------------------
 local VIRTUAL = ToSet({
@@ -89,10 +80,6 @@ local VIRTUAL = ToSet({
 	"bernieowner",
 	"ember_master",
 	"controlled_burner",
-	-- Wolfgang
-	"strongman",
-	"wolfgang_coach",
-	"wolfgang_overbuff_5",
 	-- Woodie
 	"woodcutter",
 	"toughworker",

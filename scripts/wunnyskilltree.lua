@@ -51,6 +51,11 @@ local SKILL_SOURCE_CHARACTERS = {
 -- permanente antes de chamar um método que a Wunny não tem — é aqui que ela entra.
 local SKIPPED_ONACTIVATE_SKILLS = {}
 
+-- A força do Wolfgang (músculos, treino, halteres) não combina com ela: dele só ficam as alianças de lua e sombra.
+local function IsWanted(character, skill_name)
+	return character ~= "wolfgang" or skill_name:find("^wolfgang_allegiance") ~= nil
+end
+
 local function ApplyAllSkillTreeEffects(inst)
 	if not TheWorld.ismastersim then
 		return
@@ -62,7 +67,7 @@ local function ApplyAllSkillTreeEffects(inst)
 		local skills = skilltreedefs.SKILLTREE_DEFS[character]
 		if skills then
 			for skill_name, skill in pairs(skills) do
-				if skill.onactivate and not SKIPPED_ONACTIVATE_SKILLS[skill_name] then
+				if skill.onactivate and IsWanted(character, skill_name) and not SKIPPED_ONACTIVATE_SKILLS[skill_name] then
 					-- fromload = true: mesma semântica que o jogo usa ao
 					-- reaplicar skills já concedidas (ex.: ao carregar um
 					-- save), em vez de uma ativação "ao vivo" pela UI.

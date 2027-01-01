@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A Don't Starve Together (DST) character mod adding **Wunny**, a rabbit-like character whose kit deliberately
-reimplements abilities from most of the vanilla DST cast (Wilson's beard, Wolfgang's mighty form, WX-78's
+reimplements abilities from most of the vanilla DST cast (Wilson's beard, WX-78's
 battery/charge system, Wickerbottom's books, Wortox's soul mechanics, Wormwood, Walter's slingshot/Woby,
 Wurt's merm stuff, Warly's cooking, Winona's structures, etc.) plus an original "bunny army" companion
 system (bunnyman variants, bunny houses, a bunny king). This is a data/script mod for the game, not a
